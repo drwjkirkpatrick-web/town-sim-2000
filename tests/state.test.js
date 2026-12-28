@@ -12,8 +12,8 @@ function fresh(over = {}) {
   return createCityState({ name: 'Testville', seed: 2000, difficulty: 'medium', ...over });
 }
 // A flat dry 10x10 patch found deterministically near the founding basin.
-function drySpot(state, w = 1, h = 1) {
-  for (let y = 2; y < state.size - h - 2; y++) for (let x = 2; x < state.size - w - 2; x++) {
+function drySpot(state, w = 1, h = 1, startX = 2, startY = 2) {
+  for (let y = startY; y < state.size - h - 2; y++) for (let x = startX; x < state.size - w - 2; x++) {
     let dry = true;
     for (let yy = y; yy < y + h && dry; yy++) for (let xx = x; xx < x + w; xx++) {
       const i = idx(state, xx, yy);
@@ -71,7 +71,7 @@ test('roads, bridges, rails, wires and pipes charge correctly and are no-ops twi
   const r = placeRoad(s, x, y);
   assert.equal(r.cost, COSTS.road); assert.equal(tileAt(s, x, y).road, true);
   assert.equal(placeRoad(s, x, y).cost, 0);
-  const land = drySpot(s, 2, 2);
+  const land = drySpot(s, 2, 2, 20, 20);
   const b = placeRoad(s, land.x, land.y);
   assert.equal(tileAt(s, land.x, land.y).road, true);
   assert.equal(b.bridge, false);
