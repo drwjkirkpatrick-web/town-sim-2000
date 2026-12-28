@@ -111,8 +111,8 @@
       "dependsOn": [
         3
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "node --test tests/terrain.test.js — 4/4 pass; 24-seed invariants; 64×64 coast/hills/trees"
     },
     {
       "id": 5,
