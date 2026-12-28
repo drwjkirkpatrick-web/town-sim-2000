@@ -537,6 +537,31 @@ button { cursor: pointer; }
 .hall-text strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
 .hall-text p { margin: 3px 0 0; line-height: 1.35; font-size: 11px; }
 
+/* ---- The Town Crier ---------------------------------------------------- */
+.paper-wrap { display: flex; flex-direction: column; gap: 6px; }
+.paper-toolbar { display: flex; align-items: center; gap: 6px; }
+.paper-archive-label { display: flex; align-items: center; gap: 6px; font: 800 10px var(--font-mono); letter-spacing: .5px; color: #333; }
+.paper-select { max-width: 420px; height: 24px; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); background: #f4f1e4; font: 700 10px var(--font-ui); }
+.newspaper { padding: 12px 16px 10px; background: #f1ead4; color: #1c1a15; border: 1px solid #7c7460; box-shadow: inset 0 0 0 3px #f1ead4, inset 0 0 0 4px #b8ae92; font-family: Georgia, "Times New Roman", "DejaVu Serif", serif; }
+.paper-topline { display: flex; justify-content: space-between; font: 700 8px var(--font-mono); letter-spacing: .5px; border-bottom: 1px solid #1c1a15; padding-bottom: 3px; }
+.paper-masthead { margin: 6px 0 2px; text-align: center; font-family: Georgia, "Times New Roman", serif; font-weight: 900; font-size: 38px; letter-spacing: 1px; line-height: 1; text-transform: uppercase; }
+.paper-rule { height: 4px; border-top: 2px solid #1c1a15; border-bottom: 1px solid #1c1a15; margin-bottom: 4px; }
+.paper-dateline { text-align: center; font: 700 8px var(--font-mono); letter-spacing: .8px; margin-bottom: 8px; }
+.paper-headline { margin: 4px 0 3px; text-align: center; font-size: 27px; line-height: 1.02; letter-spacing: -.3px; font-weight: 900; }
+.paper-deck { margin: 0 0 8px; text-align: center; font-style: italic; font-size: 12px; color: #3a362d; }
+.paper-lead { column-count: 2; column-gap: 18px; column-rule: 1px solid #a79d85; font-size: 11px; line-height: 1.45; text-align: justify; border-top: 1px solid #1c1a15; border-bottom: 1px solid #1c1a15; padding: 6px 0; }
+.paper-lead p { margin: 0 0 5px; }
+.paper-dropcap { float: left; font-size: 34px; line-height: .8; padding: 3px 5px 0 0; font-weight: 900; }
+.paper-lower { display: grid; grid-template-columns: 1.5fr 1fr; gap: 14px; padding-top: 7px; }
+.paper-briefs h3, .paper-advice h3 { margin: 0 0 4px; font: 900 11px Georgia, serif; letter-spacing: .5px; border-bottom: 2px solid #1c1a15; padding-bottom: 2px; text-transform: uppercase; }
+.paper-brief { margin-bottom: 4px; }
+.paper-brief strong { font: 800 8px var(--font-mono); letter-spacing: .5px; }
+.paper-brief p { margin: 1px 0 0; font-size: 10px; line-height: 1.35; }
+.paper-advice { padding: 6px 8px; background: #e7dec4; border: 1px solid #9e9378; box-shadow: 3px 3px 0 rgba(0,0,0,.16); position: relative; }
+.paper-advice p { margin: 0; font-size: 11px; line-height: 1.45; font-style: italic; }
+.paper-seal { width: 24px; height: 24px; margin: 6px auto 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid #8e3327; color: #8e3327; font-size: 12px; }
+.paper-footer { margin-top: 8px; padding-top: 4px; border-top: 1px solid #1c1a15; text-align: center; font: 7px var(--font-mono); letter-spacing: .6px; text-transform: uppercase; color: #4a4438; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

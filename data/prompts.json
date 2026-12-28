@@ -626,8 +626,8 @@
         22,
         29
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 113/113 incl. 4 natural-disaster tests; tornado/earthquake/flood/meteor, No Disasters toggle and FX wired"
     },
     {
       "id": 31,
@@ -647,8 +647,8 @@
         28,
         30
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 116/116 incl. 3 newspaper tests; Chromium Town Crier front page + archive reviewed; docs/qa/prompt-31.png"
     },
     {
       "id": 32,

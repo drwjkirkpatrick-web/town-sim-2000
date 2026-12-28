@@ -11,6 +11,7 @@ import { openSaveWindow } from './ui/saveWindow.js';
 import { openBudgetWindow } from './ui/budgetWindow.js';
 import { openOrdinanceWindow } from './ui/ordinanceWindow.js';
 import { openCityHall } from './ui/cityHall.js';
+import { openNewspaperWindow } from './ui/newspaperWindow.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -28,6 +29,7 @@ import { computeApproval } from './core/approval.js';
 import { createRng } from './core/rng.js';
 import { DIFFICULTY } from './core/catalog.js';
 import { igniteRandomBuilding, dispatchEmergency, spreadFires, rollFireIgnition, triggerRandomHazard, triggerTornado, triggerEarthquake, triggerFlood, triggerMeteor } from './core/disasters.js';
+import { publishIssue, publishExtra, ensureIssue, latestIssue } from './core/newspaper.js';
 import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER, SERVICE_BY_ID, STATION } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
@@ -432,6 +434,10 @@ function continueLatest() {
   startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
 }
 
+function openNewspaperFlow(archive = false) {
+  return openNewspaperWindow(modalLayer, { getState: () => state, archive });
+}
+
 function openCityHallFlow() {
   refreshUtilities();
   return openCityHall(modalLayer, {
@@ -495,6 +501,8 @@ function runDisaster(kind) {
   afterDisaster();
   const names = { tornado: 'Tornado', earthquake: 'Earthquake', flood: 'Flood', meteor: 'Meteor strike' };
   const extra = res.destroyed != null ? ` ${res.destroyed} destroyed, ${res.damaged} damaged.` : '';
+  const heads = { tornado: 'TORNADO CUTS SWATH THROUGH TOWN', earthquake: 'QUAKE SHATTERS VALLEY', flood: 'FLOODWATERS SWAMP SHORELINE', meteor: 'METEOR STRIKES CITY' };
+  publishExtra(state, heads[kind], `${names[kind]} struck ${state.name} this month.${extra} Emergency crews are assessing the damage and City Hall has promised to rebuild.`, 'Disaster extra');
   statusHint.textContent = `${names[kind]}!${extra}`;
 }
 
@@ -623,6 +631,8 @@ const handlers = {
   'open-budget': () => openBudgetFlow(),
   'open-ordinances': () => openOrdinanceFlow(),
   'open-cityhall': () => openCityHallFlow(),
+  'open-newspaper': () => openNewspaperFlow(false),
+  'open-newspaper-archive': () => openNewspaperFlow(true),
   'open-save': () => openSaveFlow(),
   'disaster-fire': () => disasterFireFlow(),
   'dispatch-emergency': () => dispatchFlow(),
@@ -697,6 +707,11 @@ function clockLoop(now) {
       if (state.tornadoFx) { state.tornadoFx.monthsLeft = (state.tornadoFx.monthsLeft || 0) - 1; if (state.tornadoFx.monthsLeft <= 0) state.tornadoFx = null; }
       refreshUtilities();
       updateChrome();
+      if (fireSweep.burned > 0) publishExtra(state, 'FIRE GUTS CITY BLOCK', `A blaze destroyed ${fireSweep.burned} building${fireSweep.burned === 1 ? '' : 's'} this month. The fire department urges residents to check smoke alarms and keep hydrants clear.`);
+      if (state.monthIndex > 0 && state.monthIndex % 12 === 0) {
+        publishIssue(state, { reason: 'annual' });
+        statusHint.textContent = `A new edition of The Town Crier is on the stands — ${state.name}'s year in review.`;
+      }
       window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth, budget, fireSweep } }));
       if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
         autosave(localStorage, state);
@@ -726,7 +741,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };
