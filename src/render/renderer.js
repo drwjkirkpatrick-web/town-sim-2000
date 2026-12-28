@@ -3,7 +3,7 @@
 // painter-sorted frame loop.
 import {
   TILE_W, TILE_H, HALF_W, HALF_H, ELEV_H,
-  rotateGrid, tileToScreen, footprintGeometry, pointInTile,
+  rotateGrid, tileToScreen, footprintGeometry, pointInTile, pickTile, screenToTile,
 } from '../core/iso.js';
 import { hash2d } from '../core/rng.js';
 import { PALETTE } from './palette.js';
@@ -99,13 +99,33 @@ export class CityRenderer {
   clampCamera() {
     if (!this.terrain) return;
     const s = this.terrain.size;
-    const extent = (s * TILE_W) / 2;
-    const cx = ((s - 1) / 2) * HALF_W * 0; // city is centred near origin in rotated coords
-    // In rotated coords the diamond spans +/- (s-1)*HALF_W on x and 0..(s-1)*TILE_H on y.
-    const xMin = -extent * 0.55, xMax = extent * 0.55;
-    const yMin = -TILE_H * 2, yMax = (s - 1) * TILE_H + TILE_H * 2;
-    this.camera.x = Math.max(xMin, Math.min(xMax, this.camera.x));
-    this.camera.y = Math.max(yMin, Math.min(yMax, this.camera.y));
+    // In rotated coords the map diamond spans +/- (s-1)*HALF_W on x and
+    // 0..(s-1)*TILE_H on y. Leave a little breathing room past the shoreline.
+    const xMax = (s - 1) * HALF_W;
+    const yMax = (s - 1) * TILE_H;
+    this.camera.x = Math.max(-xMax, Math.min(xMax, this.camera.x));
+    this.camera.y = Math.max(-TILE_H * 2, Math.min(yMax + TILE_H * 2, this.camera.y));
+  }
+
+  // Pick the visible tile under a canvas-local CSS pixel coordinate.
+  tileAtScreen(sx, sy) {
+    if (!this.terrain) return null;
+    const w = this.screenToWorld(sx, sy);
+    const t = this.terrain;
+    const elevationAt = (x, y) => t.height[y * t.size + x] || 0;
+    return pickTile(w.x, w.y, { size: t.size, rot: this.camera.rot, elevationAt, radius: 6 });
+  }
+
+  // Rotate 90° while keeping the tile at the centre of the view in view.
+  rotate(delta) {
+    if (!this.terrain) return;
+    const s = this.terrain.size;
+    const approx = screenToTile(this.camera.x, this.camera.y, { size: s, rot: this.camera.rot });
+    this.camera.rot = ((this.camera.rot + delta) % 4 + 4) % 4;
+    const x = Math.max(0, Math.min(s - 1, approx.x));
+    const y = Math.max(0, Math.min(s - 1, approx.y));
+    this.centerOn(x, y, this.camera.zoom);
+    this.render();
   }
 
   setZoom(zoom, anchorScreen = null) {
@@ -322,9 +342,25 @@ export class CityRenderer {
     drawTree(ctx, c.x + ox, c.y + oy + 6 * zoom, variant, zoom);
   }
 
-  // Hooks filled in by later prompts.
+  // Gold hover diamond + hard black/white outline, drawn above the world so
+  // the selected tile stays readable over trees and later over buildings.
   drawHover() {
-    // Prompt 06 implements the selection polygon.
+    const ctx = this.ctx;
+    const t = this.terrain, h = this.hover;
+    if (!t || !h) return;
+    const x = Math.floor(h.x), y = Math.floor(h.y);
+    if (x < 0 || y < 0 || x >= t.size || y >= t.size) return;
+    const elev = t.height[y * t.size + x] || 0;
+    const g = footprintGeometry(x, y, h.w || 1, h.h || 1, { size: t.size, rot: this.camera.rot, elevation: elev });
+    const pts = g.polygon.map(p => this.worldToScreen(p.x, p.y));
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+    ctx.closePath();
+    ctx.fillStyle = h.valid === false ? 'rgba(255,80,60,0.28)' : 'rgba(255,238,150,0.30)';
+    ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = '#1b1b1b'; ctx.stroke();
+    ctx.lineWidth = 1; ctx.strokeStyle = h.valid === false ? '#ffb0a6' : '#fff7c2'; ctx.stroke();
   }
 
   drawFrameOverlays() {

@@ -151,8 +151,8 @@
         4,
         5
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Chromium interaction probe — elevation hover, right-drag pan, wheel zoom, Q/E rotate and keyboard pan pass; docs/qa/prompt-06.png"
     },
     {
       "id": 7,
