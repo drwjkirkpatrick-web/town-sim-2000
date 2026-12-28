@@ -9,6 +9,7 @@ import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
 import { openSaveWindow } from './ui/saveWindow.js';
 import { openBudgetWindow } from './ui/budgetWindow.js';
+import { openOrdinanceWindow } from './ui/ordinanceWindow.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -21,6 +22,7 @@ import { updateDemand } from './core/demand.js';
 import { computeFields } from './core/fields.js';
 import { computePopulationSnapshot, updatePopulation } from './core/population.js';
 import { monthlyBudget, projectBudget } from './core/budget.js';
+import { updateOrdinances } from './core/ordinances.js';
 import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER, SERVICE_BY_ID, STATION } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
@@ -382,6 +384,7 @@ function refreshUtilities() {
   computePower(state);
   computeWater(state);
   computePopulationSnapshot(state);
+  updateOrdinances(state);
   computeFields(state);
   updateDemand(state);
 }
@@ -420,6 +423,13 @@ function continueLatest() {
   const res = loadFromSlot(localStorage, latest.slot);
   if (!res.ok) { statusHint.textContent = res.error; return; }
   startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
+}
+
+function openOrdinanceFlow() {
+  return openOrdinanceWindow(modalLayer, {
+    getState: () => state,
+    onChange: () => { refreshUtilities(); updateChrome(); renderer.render(); },
+  });
 }
 
 function openBudgetFlow() {
@@ -552,6 +562,7 @@ const handlers = {
   'open-about': () => openHelp('about'),
   'open-handbook': () => openHelp('howto'),
   'open-budget': () => openBudgetFlow(),
+  'open-ordinances': () => openOrdinanceFlow(),
   'open-save': () => openSaveFlow(),
   'open-load': () => openSaveFlow(),
   'export-city': () => openSaveFlow(),
@@ -638,7 +649,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

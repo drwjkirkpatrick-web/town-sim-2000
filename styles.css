@@ -500,6 +500,24 @@ button { cursor: pointer; }
 .budget-notice { min-height: 16px; font-weight: 700; color: #1d5c2c; }
 .budget-notice.error { color: #9a1d16; }
 
+/* ---- Ordinance window -------------------------------------------------- */
+.ord-body { display: flex; flex-direction: column; gap: 8px; font-size: 11px; }
+.ord-list { display: flex; flex-direction: column; gap: 7px; }
+.ord-category { padding: 5px 7px 4px; background: #d2d0c8; border: 2px solid; border-color: var(--silver-hi) var(--silver-dark) var(--silver-dark) var(--silver-hi); }
+.ord-cat-title { margin: 0 0 3px; font: 800 9px var(--font-mono); letter-spacing: .8px; text-transform: uppercase; color: #1f3f8f; }
+.ord-row { display: grid; grid-template-columns: 20px 1fr 70px; gap: 6px; align-items: center; padding: 3px 2px; border-top: 1px dotted #aaa; cursor: pointer; }
+.ord-row:first-of-type { border-top: 0; }
+.ord-row input { width: 14px; height: 14px; accent-color: #1f3f8f; }
+.ord-text strong { display: block; font-size: 11px; }
+.ord-text small { display: block; color: #4a4a45; font-size: 10px; line-height: 1.25; }
+.ord-cost { text-align: right; font: 800 11px var(--font-mono); white-space: nowrap; }
+.ord-cost.rev { color: #1d5c2c; }
+.ord-cost.exp { color: #8a2a20; }
+.ord-summary { padding: 6px 8px; background: #eee9d4; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); font-family: var(--font-mono); font-size: 11px; }
+.ord-summary.rev strong { color: #1d5c2c; }
+.ord-summary:not(.rev) strong { color: #8a2a20; }
+.ord-summary small { color: #555; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

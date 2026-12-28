@@ -2,6 +2,7 @@
 // proximity produce per-tile maps used by growth, query, overlays and approval.
 import { inMap, idx, setDerived } from './state.js';
 import { SERVICE_BY_ID } from './catalog.js';
+import { ordinanceModifiers } from './ordinances.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -46,7 +47,7 @@ export function computeFields(state, opts = {}) {
     healthIndex: new Uint8Array(n), landValue: new Uint8Array(n),
   };
   const funding = state.funding || {};
-  const ord = opts.modifiers || (opts.modifiers = null);
+  const mods = ordinanceModifiers(state);
   for (const b of state.buildings) {
     if (b.abandoned) continue;
     const fKey = b.serviceZone || b.kind;
@@ -88,13 +89,16 @@ export function computeFields(state, opts = {}) {
       if (inMap(state, x + dx, y + dy) && state.terrain.water[idx(state, x + dx, y + dy)]) { waterNear[i] = 1; break; }
     }
   }
+  // Ordinance modifiers reshape the raw fields
+  if (mods.pollutionFactor !== 1) for (let i = 0; i < n; i++) F.pollution[i] = Math.round(F.pollution[i] * mods.pollutionFactor);
+  if (mods.fireBonus) for (let i = 0; i < n; i++) if (!state.terrain.water[i]) F.fire[i] = Math.min(100, F.fire[i] + mods.fireBonus);
   // Derived indices
   for (let i = 0; i < n; i++) {
     if (state.terrain.water[i]) { F.landValue[i] = 0; F.education[i] = 0; F.healthIndex[i] = 0; F.crime[i] = 0; continue; }
-    F.education[i] = Math.min(100, Math.round(F.school[i] * 0.9 + 6));
-    F.healthIndex[i] = clamp(Math.round(F.health[i] * 0.9 + 8 - F.pollution[i] * 0.22), 0, 100);
+    F.education[i] = clamp(Math.round(F.school[i] * 0.9 + 6 + mods.education), 0, 100);
+    F.healthIndex[i] = clamp(Math.round(F.health[i] * 0.9 + 8 + mods.health - F.pollution[i] * 0.22), 0, 100);
     let lv = 46 + F.park[i] * 0.18 + F.stadium[i] * 0.08 + F.transit[i] * 0.16 + (waterNear[i] ? 7 : 0)
-      + (F.education[i] - 50) * 0.10 + (F.healthIndex[i] - 50) * 0.08 - F.pollution[i] * 0.34;
+      + (F.education[i] - 50) * 0.10 + (F.healthIndex[i] - 50) * 0.08 - F.pollution[i] * 0.34 + mods.landValue;
     if (state.terrain.tree[i]) lv += 1;
     F.landValue[i] = clamp(Math.round(lv), 0, 100);
   }
@@ -104,7 +108,7 @@ export function computeFields(state, opts = {}) {
   for (let i = 0; i < n; i++) {
     if (state.terrain.water[i]) continue;
     const densityBoost = state.tiles[i].building != null ? 3 : 0;
-    F.crime[i] = clamp(Math.round(baseCrime + densityBoost - F.police[i] * 0.20), 0, 100);
+    F.crime[i] = clamp(Math.round(baseCrime + densityBoost - F.police[i] * 0.20 + mods.crime), 0, 100);
   }
   // City averages: prefer zoned/built land, fall back to buildable land.
   let total = 0, count = 0, lvSum = 0, lvCount = 0, polSum = 0, crimeSum = 0, eduSum = 0, hSum = 0, covSum = 0, covCount = 0;

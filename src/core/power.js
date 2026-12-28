@@ -76,6 +76,7 @@ export function computePower(state) {
     if (b.type === 'plant' || b.kind === 'plant') continue;
     load += powerDemandForBuilding(b);
   }
+  if (state.ordinances?.energyConservation) capacity = Math.round(capacity * 1.10);
   const shortage = load > capacity + 1e-9;
   for (const b of state.buildings) {
     if (b.type === 'plant' || b.kind === 'plant') { b.powered = true; continue; }

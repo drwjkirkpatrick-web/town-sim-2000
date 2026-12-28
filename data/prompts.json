@@ -565,8 +565,8 @@
         25,
         26
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 99/99 incl. 3 ordinance tests; Chromium toggled sales tax + pro-reading, 12 rows, live net; docs/qa/prompt-27.png reviewed"
     },
     {
       "id": 28,

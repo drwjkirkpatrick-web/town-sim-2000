@@ -1,6 +1,7 @@
 // RCI demand: what the town wants more of right now. Demand is a smoothed
 // pressure signal in [-100, 100]; growth reads it, the toolbar shows it.
 import { ZONE } from './catalog.js';
+import { ordinanceModifiers } from './ordinances.js';
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
@@ -52,10 +53,11 @@ export function demandTargets(state) {
   const iTarget = 25 + (workforce - jobs) * 0.34 + (100 - landValue) * 0.06 + approvalFactor * 0.8
     - iTax - vacant.I * 0.46 - Math.max(0, jobs - workforce) * 0.22;
 
+  const om = ordinanceModifiers(state).demand;
   return {
-    R: clamp(rTarget, -100, 100),
-    C: clamp(cTarget, -100, 100),
-    I: clamp(iTarget, -100, 100),
+    R: clamp(rTarget + (om.R || 0), -100, 100),
+    C: clamp(cTarget + (om.C || 0), -100, 100),
+    I: clamp(iTarget + (om.I || 0), -100, 100),
     reasons: { vacant, workforce, jobs, approval, landValue, tax: { ...tax } },
   };
 }

@@ -54,8 +54,8 @@ export function projectBudget(state) {
   let ordinanceRevenue = 0, ordinanceExpense = 0;
   if (state._ordinanceSummary) {
     const os = state._ordinanceSummary;
-    ordinanceRevenue = Math.max(0, os.net);
-    ordinanceExpense = Math.max(0, -os.net);
+    ordinanceRevenue = os.revenue || 0;
+    ordinanceExpense = os.expense || 0;
   }
   expenses.ordinance = round2(ordinanceExpense);
 
