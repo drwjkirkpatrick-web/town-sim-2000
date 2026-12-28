@@ -1,0 +1,14 @@
+{
+  "name": "town-sim-2000",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Town Sim 2000 — an original browser city builder in the spirit of 1990s isometric simulators.",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.js",
+    "prompts:render": "node scripts/render-prompts.mjs",
+    "prompts:verify": "node scripts/verify-prompts.mjs",
+    "complete": "node scripts/complete-prompt.mjs"
+  }
+}

@@ -1,0 +1,28 @@
+/* Town Sim 2000 — base styles. The full 1990s chrome arrives in prompt 02. */
+:root {
+  color-scheme: light;
+  --ink: #111;
+  --silver: #c8c8c8;
+  --paper: #efeee9;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  height: 100%;
+  background: #2a4a7a;
+  color: var(--ink);
+  font-family: "Trebuchet MS", "DejaVu Sans", Verdana, sans-serif;
+  overflow: hidden;
+}
+#app { height: 100%; }
+.boot-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  text-align: center;
+  background: var(--silver);
+}
+.boot-card h1 { margin: 0; font-size: 34px; letter-spacing: 2px; }
+.boot-card p { margin: 0; font: 13px "Lucida Console", "Courier New", monospace; }

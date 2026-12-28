@@ -1,6 +1,6 @@
 {
   "project": "town-sim-2000",
-  "title": "Town Sim 2000 \u2014 50-Prompt Build Contract",
+  "title": "Town Sim 2000 — 50-Prompt Build Contract",
   "version": "1.0.0",
   "statusValues": [
     "pending",
@@ -11,31 +11,31 @@
     {
       "id": 1,
       "name": "Foundation & 1990s shell",
-      "range": "01\u201310",
+      "range": "01–10",
       "blurb": "A zero-dependency browser app, original pixel-art chrome, isometric math, terrain, renderer, input and clock."
     },
     {
       "id": 2,
       "name": "Zones, roads & utilities",
-      "range": "11\u201321",
+      "range": "11–21",
       "blurb": "Saving, road/rail networks, power, water, zoning, RCI pressure, zone growth and the procedural building set."
     },
     {
       "id": 3,
       "name": "The living city",
-      "range": "22\u201331",
+      "range": "22–31",
       "blurb": "Land value and services, population and jobs, budget, ordinances, approval, disasters and the newspaper."
     },
     {
       "id": 4,
       "name": "Information, windows & life",
-      "range": "32\u201341",
+      "range": "32–41",
       "blurb": "Minimap, query, graphs, draggable windows, sound, animated street life, handbook, scenarios, terrain tools and rewards."
     },
     {
       "id": 5,
       "name": "Polish, proof & release",
-      "range": "42\u201350",
+      "range": "42–50",
       "blurb": "Fidelity, touch, accessibility, performance, tests, browser QA, balance, documentation and launch."
     }
   ],
@@ -54,8 +54,8 @@
       ],
       "verify": "npm test && curl -sI http://127.0.0.1:4173/ | head -1",
       "dependsOn": [],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 3/3 pass; static server serves / and blocks traversal"
     },
     {
       "id": 2,
@@ -85,7 +85,7 @@
       "build": "src/core/rng.js (mulberry32, hash, pick, range) and src/core/iso.js (tileToScreen, screenToTile at ground level, 4-way rotation helpers, footprint diamond, tile picking candidates).",
       "acceptance": [
         "Same seed produces the same sequence",
-        "round-trip grid\u2192screen\u2192grid passes at every elevation",
+        "round-trip grid→screen→grid passes at every elevation",
         "four rotations are bijections and pick-consistent"
       ],
       "verify": "node --test tests/rng.test.js tests/iso.test.js",
@@ -100,10 +100,10 @@
       "phase": 1,
       "title": "Procedural terrain generator",
       "kind": "engine",
-      "summary": "Generate a 64\u00d764 tile region with coast, rolling hills, a buildable basin, beaches and trees.",
+      "summary": "Generate a 64×64 tile region with coast, rolling hills, a buildable basin, beaches and trees.",
       "build": "src/core/terrain.js: value-noise height field, coast/water mask, central grading mask, beach + tree placement, metadata seed. Expose generateTerrain(seed, opts) and heightAt helpers.",
       "acceptance": [
-        "64\u00d764 map always has land, water, buildable flat tiles and trees",
+        "64×64 map always has land, water, buildable flat tiles and trees",
         "generation is deterministic for a seed",
         "every tile has integer height 0..7 and water tiles are height 0"
       ],
@@ -140,7 +140,7 @@
       "title": "Elevation-aware picking & camera",
       "kind": "ui",
       "summary": "Let the player find any tile under the cursor and move around the city like it is 1992.",
-      "build": "Add screenToTile picking that searches nearby heights, footprint highlight polygons, hover tile readout, drag pan (right/middle/space), wheel zoom to cursor, keyboard pan, zoom limits and 90\u00b0 rotate actions.",
+      "build": "Add screenToTile picking that searches nearby heights, footprint highlight polygons, hover tile readout, drag pan (right/middle/space), wheel zoom to cursor, keyboard pan, zoom limits and 90° rotate actions.",
       "acceptance": [
         "Hover highlight hugs the top face of raised tiles",
         "wheel zoom keeps the tile under the cursor fixed",
@@ -159,7 +159,7 @@
       "phase": 1,
       "title": "Floating pixel-icon tool palette",
       "kind": "visual",
-      "summary": "Create the left-hand 3-column tool palette with original 16\u00d716 pixel icons and grouped tools.",
+      "summary": "Create the left-hand 3-column tool palette with original 16×16 pixel icons and grouped tools.",
       "build": "src/ui/icons.js with a compact pixel-map renderer; src/ui/toolbar.js builds grouped buttons (pointer, bulldoze, terrain, zones, networks, utilities, services, view), tooltips, active/disabled states and the RCI gauge slot.",
       "acceptance": [
         "Every tool has a distinct original pixel icon",
@@ -413,12 +413,12 @@
     {
       "id": 20,
       "phase": 2,
-      "title": "Dense 2\u00d72 landmarks & building lifecycle",
+      "title": "Dense 2×2 landmarks & building lifecycle",
       "kind": "visual",
-      "summary": "Let thriving dense districts sprout larger 2\u00d72 buildings, show construction and fade abandoned blocks.",
-      "build": "2\u00d72 growth path for dense zones when land value and demand are high; construction scaffold/crane overlay for N months; abandonment when services collapse; darkened abandoned sprite; smoke emitters on factories and plants.",
+      "summary": "Let thriving dense districts sprout larger 2×2 buildings, show construction and fade abandoned blocks.",
+      "build": "2×2 growth path for dense zones when land value and demand are high; construction scaffold/crane overlay for N months; abandonment when services collapse; darkened abandoned sprite; smoke emitters on factories and plants.",
       "acceptance": [
-        "2\u00d72 buildings reserve all four tiles and cannot overlap",
+        "2×2 buildings reserve all four tiles and cannot overlap",
         "construction completes on schedule and then houses residents",
         "abandoned buildings darken and stop contributing population"
       ],
@@ -436,7 +436,7 @@
       "title": "Civic services & special buildings",
       "kind": "engine",
       "summary": "Give the mayor real tools: police, fire, school, hospital, park and stadium.",
-      "build": "Catalog entries with footprint, cost, monthly upkeep and service radius; placement validation; 2\u00d72/3\u00d73 sprites with distinctive silhouettes; service tool picker; monthly cost hook; query metadata.",
+      "build": "Catalog entries with footprint, cost, monthly upkeep and service radius; placement validation; 2×2/3×3 sprites with distinctive silhouettes; service tool picker; monthly cost hook; query metadata.",
       "acceptance": [
         "each service reserves its full footprint and rejects overlaps/water",
         "placing a service deducts cost and adds monthly upkeep",
@@ -475,7 +475,7 @@
       "title": "Railways & transit",
       "kind": "engine",
       "summary": "Run rail tracks and stations that broaden commute access and lift nearby value.",
-      "build": "Rail tool with $20/tile straight/elevated track (bridge over water), 16-mask rail sprites, station placement (2\u00d72), commute coverage, traffic and land-value bonus, upkeep; integrate with query and overlays.",
+      "build": "Rail tool with $20/tile straight/elevated track (bridge over water), 16-mask rail sprites, station placement (2×2), commute coverage, traffic and land-value bonus, upkeep; integrate with query and overlays.",
       "acceptance": [
         "rail connects and draws continuous steel tracks",
         "a station serves nearby zones and relieves road traffic",
@@ -535,7 +535,7 @@
       "title": "Budget window & bonds",
       "kind": "ui",
       "summary": "Open the ledger: adjust taxes and funding, inspect projections and issue or repay bonds.",
-      "build": "Budget window UI with R/C/I tax steppers 0\u201320%, department funding sliders, year-to-date / estimate columns, cashflow totals, bond issue ($10k at 8%) and repay controls; keyboard and pointer accessible.",
+      "build": "Budget window UI with R/C/I tax steppers 0–20%, department funding sliders, year-to-date / estimate columns, cashflow totals, bond issue ($10k at 8%) and repay controls; keyboard and pointer accessible.",
       "acceptance": [
         "tax buttons update the live rate and projected revenue",
         "issuing a bond adds cash and a monthly interest line",
@@ -554,7 +554,7 @@
       "title": "City ordinances",
       "kind": "ui",
       "summary": "Offer 12 council ordinances with real trade-offs and a readable ledger.",
-      "build": "src/core/ordinances.js catalog and effects (sales tax, income tax, gambling, parking fees, volunteer fire, smoking ban, free clinics, neighbourhood watch, pro-reading, tourism ads, business ads, beautification, energy conservation, pollution controls \u2014 12 selected); Ordinance window with categories, checkboxes and annual net total.",
+      "build": "src/core/ordinances.js catalog and effects (sales tax, income tax, gambling, parking fees, volunteer fire, smoking ban, free clinics, neighbourhood watch, pro-reading, tourism ads, business ads, beautification, energy conservation, pollution controls — 12 selected); Ordinance window with categories, checkboxes and annual net total.",
       "acceptance": [
         "each ordinance toggles once and applies its documented modifier",
         "ordinance net appears in monthly budget and projections",
@@ -859,7 +859,7 @@
       "title": "Visual fidelity pass",
       "kind": "visual",
       "summary": "Push the whole game closer to a 1994 software box come to life while keeping every pixel original.",
-      "build": "Refine palette, title wordmark, attract city, toolbar icon family, facade details, selected/hover outlines, newsprint and modal chrome; write docs/STYLE-GUIDE.md with palette swatches and do/don't rules; compare 1280\u00d7800 and 1440\u00d7900 screenshots.",
+      "build": "Refine palette, title wordmark, attract city, toolbar icon family, facade details, selected/hover outlines, newsprint and modal chrome; write docs/STYLE-GUIDE.md with palette swatches and do/don't rules; compare 1280×800 and 1440×900 screenshots.",
       "acceptance": [
         "title, shell, toolbar and city all share one 1990s palette and bevel language",
         "no external art assets or copyrighted sprites are used",
@@ -881,13 +881,13 @@
       "title": "Responsive layout & touch controls",
       "kind": "ui",
       "summary": "Make the game comfortably playable on a phone or tablet without losing the desktop look.",
-      "build": "CSS media queries for \u2264 820px and \u2264 520px, bottom-sheet/collapsible tool palette, compact top bar, pinch-zoom and two-finger pan via pointer events, larger hit targets and safe-area padding.",
+      "build": "CSS media queries for ≤ 820px and ≤ 520px, bottom-sheet/collapsible tool palette, compact top bar, pinch-zoom and two-finger pan via pointer events, larger hit targets and safe-area padding.",
       "acceptance": [
-        "390\u00d7844 has no horizontal overflow and the toolbar is reachable",
+        "390×844 has no horizontal overflow and the toolbar is reachable",
         "pinch zoom and two-finger pan work on touch-like pointer events",
-        "desktop layout remains unchanged at 1280\u00d7800"
+        "desktop layout remains unchanged at 1280×800"
       ],
-      "verify": "browser smoke at 390\u00d7844; npm test",
+      "verify": "browser smoke at 390×844; npm test",
       "dependsOn": [
         6,
         7,
@@ -902,7 +902,7 @@
       "title": "Keyboard, ARIA & accessibility",
       "kind": "ui",
       "summary": "Let everyone play: shortcuts, focus states, live announcements and color-blind cues.",
-      "build": "Document and implement shortcuts (tools, space pause, 1\u20133 speed, M map, B budget, Esc cancel), aria-labels, focus-visible rings, live region announcements, prefers-reduced-motion handling and zone glyphs independent of hue.",
+      "build": "Document and implement shortcuts (tools, space pause, 1–3 speed, M map, B budget, Esc cancel), aria-labels, focus-visible rings, live region announcements, prefers-reduced-motion handling and zone glyphs independent of hue.",
       "acceptance": [
         "all toolbar buttons have accessible names and focus rings",
         "reduced-motion disables ambient motion",
@@ -943,7 +943,7 @@
       "title": "Test suite completion",
       "kind": "qa",
       "summary": "Lock the whole simulation down with unit, integration and contract tests.",
-      "build": "Add integration tests (founding \u2192 zone \u2192 power/water/road \u2192 growth \u2192 tax revenue), multi-year soak, save migration and prompts-contract tests; run full suite with no skips; update test counts in docs.",
+      "build": "Add integration tests (founding → zone → power/water/road → growth → tax revenue), multi-year soak, save migration and prompts-contract tests; run full suite with no skips; update test counts in docs.",
       "acceptance": [
         "npm test runs the full suite green",
         "integration city grows, earns tax and survives 24 simulated months",
@@ -965,7 +965,7 @@
       "title": "Browser QA & screenshot trail",
       "kind": "qa",
       "summary": "Drive the real game in Chromium and capture proof for every major flow.",
-      "build": "scripts/smoke.mjs (Playwright/Chromium) covering title \u2192 New City \u2192 zone \u2192 road \u2192 power \u2192 water \u2192 growth \u2192 budget \u2192 newspaper \u2192 save \u2192 load; collect console errors, screenshots docs/qa/*.png and docs/QA.json with pass/fail/timing.",
+      "build": "scripts/smoke.mjs (Playwright/Chromium) covering title → New City → zone → road → power → water → growth → budget → newspaper → save → load; collect console errors, screenshots docs/qa/*.png and docs/QA.json with pass/fail/timing.",
       "acceptance": [
         "smoke run has zero page errors and zero console errors",
         "all interaction steps pass with stable selectors",
@@ -1028,7 +1028,7 @@
       "build": "Create public repo drwjkirkpatrick-web/town-sim-2000, push main, enable GitHub Pages from root, verify the live URL in Chromium, tag v1.0.0, update README badges/link and record release evidence.",
       "acceptance": [
         "GitHub Pages URL serves the playable game over HTTPS",
-        "live page loads with zero console errors at 1280\u00d7800",
+        "live page loads with zero console errors at 1280×800",
         "v1.0.0 tag points at the verified release commit"
       ],
       "verify": "curl -sI <pages-url> | head -1; live browser check",
