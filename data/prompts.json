@@ -344,8 +344,8 @@
       "dependsOn": [
         15
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Chromium drag zones: R 12, C 6, I 9, 15 dense; overlays, letters, dense ticks and power badges reviewed in docs/qa/prompt-16.png"
     },
     {
       "id": 17,

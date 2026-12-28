@@ -453,7 +453,57 @@ export class CityRenderer {
     }
   }
 
-  drawZoneOverlay() {}
+  drawZoneOverlay(tile, x, y, cx, cy, hw, hh, zoom) {
+    const ctx = this.ctx;
+    const colors = {
+      1: { fill: 'rgba(58,155,72,0.42)', edge: '#1f6b33', dot: 'rgba(210,255,200,0.34)', letter: 'R' },
+      2: { fill: 'rgba(63,111,212,0.42)', edge: '#1e4297', dot: 'rgba(205,226,255,0.36)', letter: 'C' },
+      3: { fill: 'rgba(213,165,46,0.46)', edge: '#8a630c', dot: 'rgba(255,242,190,0.40)', letter: 'I' },
+    }[tile.zone];
+    if (!colors) return;
+    const T = { x: cx, y: cy - hh }, R = { x: cx + hw, y: cy }, B = { x: cx, y: cy + hh }, L = { x: cx - hw, y: cy };
+    ctx.beginPath(); ctx.moveTo(T.x, T.y); ctx.lineTo(R.x, R.y); ctx.lineTo(B.x, B.y); ctx.lineTo(L.x, L.y); ctx.closePath();
+    ctx.fillStyle = colors.fill; ctx.fill();
+    // Dotted half-tone so the grass texture still reads through the zone.
+    ctx.fillStyle = colors.dot;
+    const seed = this.terrain.seed + 907;
+    const rows = 5;
+    for (let r = -2; r <= 2; r++) {
+      const yy = cy + r * hh * 0.30;
+      for (let k = -2; k <= 2; k++) {
+        if ((r + k) % 2) continue;
+        const t0 = ((r + 2) / 4) * 0 + 0; // keep placement deterministic
+        const xx = cx + k * hw * 0.28 + r * hw * 0.10;
+        const inside = Math.abs(xx - cx) / hw + Math.abs(yy - cy) / hh < 0.80;
+        if (inside && hash2d(x * 7 + k, y * 11 + r, seed) > 0.22) {
+          ctx.fillRect(Math.round(xx), Math.round(yy), Math.max(2, Math.round(2 * zoom)), Math.max(2, Math.round(2 * zoom)));
+        }
+      }
+    }
+    // Crisp inner border
+    const k = 0.86;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - hh * k); ctx.lineTo(cx + hw * k, cy); ctx.lineTo(cx, cy + hh * k); ctx.lineTo(cx - hw * k, cy); ctx.closePath();
+    ctx.strokeStyle = colors.edge; ctx.lineWidth = Math.max(1, 1.3 * zoom); ctx.stroke();
+    // Letter glyph (also the colour-blind cue)
+    const fs = Math.max(9, Math.round(12 * zoom));
+    ctx.font = `900 ${fs}px "Lucida Console", "DejaVu Sans Mono", monospace`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(10,16,10,0.72)';
+    ctx.fillText(colors.letter, cx + 1, cy + 1);
+    ctx.fillStyle = '#fffbe8';
+    ctx.fillText(colors.letter, cx, cy);
+    if (tile.dense) {
+      // Stacked bars in the lower-right corner signal dense zoning.
+      const baseX = cx + hw * 0.34, baseY = cy + hh * 0.30;
+      for (let i = 0; i < 3; i++) {
+        ctx.fillStyle = '#191919';
+        ctx.fillRect(Math.round(baseX - 6 * zoom), Math.round(baseY + i * 4 * zoom - 1), Math.round(12 * zoom), Math.max(2, Math.round(2 * zoom)));
+        ctx.fillStyle = i === 0 ? '#f7e6a8' : '#fffbe8';
+        ctx.fillRect(Math.round(baseX - 5 * zoom), Math.round(baseY + i * 4 * zoom), Math.round(10 * zoom), Math.max(1, Math.round(1 * zoom)));
+      }
+    }
+  }
   drawRail() {}
   drawPipe(tile, x, y, cx, cy, hw, hh, zoom) {
     const ctx = this.ctx, st = this.state;
