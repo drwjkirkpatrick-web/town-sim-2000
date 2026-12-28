@@ -290,6 +290,219 @@ function drawWaterTower(ctx, G) {
   return { height: 76, smoke: [] };
 }
 
+// Added zone architecture sprites: inserted before the generic fallback by the
+// build step; kept as a separate snippet file for clarity.
+function insetBase(G, k, dy = 0) {
+  return {
+    T: pt(G.T.x * k, G.T.y * k + dy), R: pt(G.R.x * k, G.R.y * k + dy),
+    B: pt(G.B.x * k, G.B.y * k + dy), L: pt(G.L.x * k, G.L.y * k + dy),
+  };
+}
+
+function wallPanel(ctx, A, B, t0, t1, yTop, yBot, fill, stroke = OUTLINE) {
+  const p = (t, y) => pt(A.x + (B.x - A.x) * t, A.y + (B.y - A.y) * t - y);
+  polygon(ctx, [p(t0, yTop), p(t1, yTop), p(t1, yBot), p(t0, yBot)], fill, stroke, 1);
+}
+
+function roofPyramid(ctx, Tp, Rp, Bp, Lp, roofH, roof) {
+  const apex = pt(0, (Tp.y + Bp.y) / 2 - roofH);
+  polygon(ctx, [Tp, Lp, apex], shade(roof, -0.22), OUTLINE, 1);
+  polygon(ctx, [Tp, Rp, apex], shade(roof, -0.14), OUTLINE, 1);
+  polygon(ctx, [Lp, Bp, apex], roof, OUTLINE, 1);
+  polygon(ctx, [Bp, Rp, apex], shade(roof, -0.10), OUTLINE, 1);
+  return apex;
+}
+
+const HOUSE_STYLES = [
+  { roof: '#b04834', left: '#e2cfa4', right: '#b89e74', door: '#5a3520', trim: '#6e4a2e' },
+  { roof: '#486a9e', left: '#dcd8c8', right: '#b3ae9d', door: '#3c2b20', trim: '#394e74' },
+  { roof: '#56824a', left: '#e6d8b8', right: '#bbab8a', door: '#4e3322', trim: '#365a31' },
+  { roof: '#8a5a35', left: '#d3c19b', right: '#a8946f', door: '#432a1c', trim: '#5d3b22' },
+  { roof: '#a27a2f', left: '#dfd6bf', right: '#b4a98d', door: '#513620', trim: '#74551c' },
+  { roof: '#7b4a6c', left: '#e5d9c6', right: '#baab95', door: '#40291e', trim: '#552f49' },
+];
+
+function drawHouse(ctx, G, b) {
+  const style = HOUSE_STYLES[Math.abs((b.variant || 0) + (b.level || 1)) % HOUSE_STYLES.length];
+  const twoStory = (b.variant || 0) % 5 === 4 || (b.level || 1) >= 2;
+  const wallH = twoStory ? 20 : 13;
+  const k = 0.62, dy = G.halfH * 0.16;
+  const q = insetBase(G, k, dy);
+  // front path + yard bushes
+  polygon(ctx, [pt(G.B.x * 0.16 - 3, G.B.y * 0.9), pt(G.B.x * 0.16 + 5, G.B.y * 0.9), pt(G.B.x * 0.18 + 5, G.B.y * 0.58), pt(G.B.x * 0.18 - 3, G.B.y * 0.58)], '#cbbd9a', null);
+  ctx.fillStyle = '#2d6a35';
+  for (const [ox, oy] of [[-G.halfW * 0.58, G.halfH * 0.30], [G.halfW * 0.52, G.halfH * 0.08], [G.halfW * 0.30, -G.halfH * 0.05]]) {
+    ctx.fillRect(Math.round(ox), Math.round(oy), Math.max(3, 4), Math.max(3, 4));
+    ctx.fillStyle = '#4c964d'; ctx.fillRect(Math.round(ox), Math.round(oy), Math.max(2, 2), Math.max(2, 2)); ctx.fillStyle = '#2d6a35';
+  }
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, wallH, style.left, style.right, style.roof, OUTLINE);
+  // roof
+  const roofH = twoStory ? 11 : 9;
+  roofPyramid(ctx, top.Tp, top.Rp, top.Bp, top.Lp, roofH, style.roof);
+  // white fascia under the eaves
+  ctx.strokeStyle = style.trim; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(top.Lp.x, top.Lp.y); ctx.lineTo(top.Bp.x, top.Bp.y); ctx.lineTo(top.Rp.x, top.Rp.y); ctx.stroke();
+  // windows on both visible walls
+  const rows = twoStory ? 2 : 1;
+  panes(ctx, q.L, q.B, rows, 2, 3, twoStory ? 8 : 6, 4.5, '#c8e8ff', '#e8e2cf');
+  panes(ctx, q.B, q.R, rows, 2, 3, twoStory ? 8 : 6, 4.5, '#b9dcf6', '#d8d2bf');
+  // door on the right-front face
+  wallPanel(ctx, q.B, q.R, 0.10, 0.34, 1, 8.5, style.door, '#2a1a10');
+  ctx.fillStyle = '#e8c75a'; ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.28), Math.round(q.B.y + (q.R.y - q.B.y) * 0.28 - 4.5), 1.5, 1.5);
+  // chimney
+  const cx = q.T.x + (q.R.x - q.T.x) * 0.58, cy = q.T.y + (q.R.y - q.T.y) * 0.58 - wallH - roofH * 0.35;
+  ctx.fillStyle = '#7b5a45'; ctx.fillRect(Math.round(cx), Math.round(cy - 9), 5, 10);
+  ctx.fillStyle = '#4a3426'; ctx.fillRect(Math.round(cx - 0.5), Math.round(cy - 11), 6, 2);
+  // porch step
+  polygon(ctx, [pt(q.B.x - 5, q.B.y + 1), pt(q.B.x + 5, q.B.y + 1), pt(q.B.x + 6, q.B.y + 3.5), pt(q.B.x - 4, q.B.y + 3.5)], '#c4b696', OUTLINE, 1);
+  return { height: wallH + roofH + 12, smoke: [] };
+}
+
+const APT_STYLES = [
+  { left: '#d2b98e', right: '#a98f68', roof: '#6f5d45', trim: '#8c6a48', win: '#c9e9ff' },
+  { left: '#c98b78', right: '#9f695a', roof: '#5d4038', trim: '#7d5447', win: '#ffe7b0' },
+  { left: '#b7b6b0', right: '#8d8c86', roof: '#575650', trim: '#6e6d68', win: '#c2e5ff' },
+  { left: '#d5c59a', right: '#ab9c77', roof: '#695d48', trim: '#8d7c5b', win: '#d5efff' },
+];
+
+function drawApartment(ctx, G, b) {
+  const st = APT_STYLES[Math.abs(b.variant || 0) % APT_STYLES.length];
+  const lvl = Math.max(2, b.level || 2);
+  const H = 22 + (lvl - 2) * 6;
+  const k = 0.70, dy = G.halfH * 0.10;
+  const q = insetBase(G, k, dy);
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  // roof parapet
+  polygon(ctx, [top.Tp, top.Rp, top.Bp, top.Lp], st.roof, OUTLINE, 1);
+  // rows of windows + balconies
+  const rows = 2 + (lvl - 2);
+  panes(ctx, q.L, q.B, rows, 3, 3, 6.2, 3.5, st.win, st.trim);
+  panes(ctx, q.B, q.R, rows, 3, 3, 6.2, 3.5, st.win, st.trim);
+  // balconies (dark horizontal ledges across middle column)
+  for (let r = 0; r < rows; r++) {
+    const y = 3 + r * 6.2;
+    wallPanel(ctx, q.L, q.B, 0.36, 0.66, y + 0.8, y - 0.8, shade(st.left, -0.20), OUTLINE);
+    wallPanel(ctx, q.B, q.R, 0.36, 0.66, y + 0.8, y - 0.8, shade(st.right, -0.16), OUTLINE);
+  }
+  // entrance canopy
+  wallPanel(ctx, q.B, q.R, 0.08, 0.32, 1, 7, '#4b3b2c', '#241a12');
+  polygon(ctx, [pt(q.R.x * 0.72, q.B.y * 0.72 - 7), pt(q.R.x * 0.98, q.B.y * 0.98 - 7), pt(q.R.x * 0.98 + 2, q.B.y * 0.98 - 5), pt(q.R.x * 0.72 + 2, q.B.y * 0.72 - 5)], '#b04834', OUTLINE, 1);
+  // rooftop water tank + AC
+  tank(ctx, top.Bp.x * 0.2 - 2, top.Bp.y * 0.16 - 4, 12, 12, '#b8a27e', '#6b5a44');
+  ctx.fillStyle = '#55534e'; ctx.fillRect(Math.round(top.Tp.x - 9), Math.round(top.Tp.y * 0.5 - 2), 8, 5);
+  return { height: H + 24, smoke: [] };
+}
+
+const SHOP_STYLES = [
+  { left: '#e0c9a0', right: '#b59e76', roof: '#6d4a32', awn: '#c0392b', awn2: '#f3ead2', sign: '#f2c14e', win: '#c9e9ff' },
+  { left: '#bfd3df', right: '#94a9b6', roof: '#3d5462', awn: '#2f66cf', awn2: '#f3ead2', sign: '#e85d4a', win: '#e1f2ff' },
+  { left: '#d9cda9', right: '#ae9f7c', roof: '#5c533d', awn: '#3c9b4a', awn2: '#f3ead2', sign: '#f2c14e', win: '#ffe8b5' },
+  { left: '#e5d2c1', right: '#b9a390', roof: '#6e5146', awn: '#d0662c', awn2: '#f8e9c9', sign: '#3f6fd4', win: '#c9e9ff' },
+];
+
+function drawShop(ctx, G, b) {
+  const st = SHOP_STYLES[Math.abs(b.variant || 0) % SHOP_STYLES.length];
+  const H = 15;
+  const k = 0.70, dy = G.halfH * 0.12;
+  const q = insetBase(G, k, dy);
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  // big storefront windows
+  panes(ctx, q.L, q.B, 1, 3, 2.5, 7, 6, st.win, st.roof);
+  panes(ctx, q.B, q.R, 1, 2, 2.5, 7, 6, shade(st.win, -0.05), st.roof);
+  // striped awnings above the windows
+  for (let c = 0; c < 3; c++) {
+    const c0 = c / 3, c1 = (c + 1) / 3;
+    wallPanel(ctx, q.L, q.B, c0 + 0.015, c1 - 0.015, 8.4, 10.8, c % 2 ? st.awn2 : st.awn, OUTLINE);
+  }
+  for (let c = 0; c < 2; c++) {
+    const c0 = c / 2, c1 = (c + 1) / 2;
+    wallPanel(ctx, q.B, q.R, c0 + 0.015, c1 - 0.015, 8.4, 10.8, c % 2 ? st.awn : st.awn2, OUTLINE);
+  }
+  // door on right-front
+  wallPanel(ctx, q.B, q.R, 0.10, 0.32, 0.8, 7.2, '#3a2a1e', '#1e140d');
+  // rooftop sign facing the street
+  const sx = top.Bp.x * 0.2, sy = top.Bp.y + 3;
+  ctx.fillStyle = '#3a2a1c'; ctx.fillRect(Math.round(sx - 13), Math.round(top.Tp.y - 8), 2, 10); ctx.fillRect(Math.round(sx + 11), Math.round(top.Tp.y - 8), 2, 10);
+  ctx.fillStyle = st.sign; ctx.fillRect(Math.round(sx - 14), Math.round(top.Tp.y - 15), 28, 9);
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(sx - 13.5), Math.round(top.Tp.y - 14.5), 27, 8);
+  ctx.fillStyle = '#2b2418'; ctx.fillRect(Math.round(sx - 9), Math.round(top.Tp.y - 12), 18, 2); ctx.fillRect(Math.round(sx - 6), Math.round(top.Tp.y - 9), 12, 1);
+  // roof AC unit + vent
+  ctx.fillStyle = '#67655f'; ctx.fillRect(Math.round(top.Rp.x * 0.30 - 6), Math.round(top.Rp.y * 0.5 - 2), 8, 5);
+  ctx.fillStyle = '#43423e'; ctx.fillRect(Math.round(top.Bp.x * 0.4 - 4), Math.round(top.Bp.y * 0.12 - 4), 5, 4);
+  return { height: H + 18, smoke: [] };
+}
+
+const OFFICE_STYLES = [
+  { left: '#6b8ea8', right: '#48687e', roof: '#2e4658', pier: '#d9d6c8', win: '#9fd6f2', accent: '#e8c55a' },
+  { left: '#8b8f9b', right: '#666a76', roof: '#3e414b', pier: '#e1ddd0', win: '#bfe8ff', accent: '#d96b4a' },
+  { left: '#b09a7c', right: '#857157', roof: '#554635', pier: '#eadfc8', win: '#ffe6a8', accent: '#4a78c2' },
+  { left: '#7d8a6e', right: '#5b6850', roof: '#394431', pier: '#e2dec8', win: '#c9f0e0', accent: '#f2c14e' },
+];
+
+function drawOffice(ctx, G, b) {
+  const st = OFFICE_STYLES[Math.abs(b.variant || 0) % OFFICE_STYLES.length];
+  const lvl = Math.max(2, b.level || 2);
+  const H = 27 + (lvl - 2) * 8;
+  const k = 0.64, dy = G.halfH * 0.06;
+  const q = insetBase(G, k, dy);
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  // vertical piers + glass panes
+  const rows = 3 + (lvl - 2);
+  panes(ctx, q.L, q.B, rows, 3, 3, H * 0.24, H * 0.16, st.win, st.pier);
+  panes(ctx, q.B, q.R, rows, 3, 3, H * 0.24, H * 0.16, shade(st.win, -0.06), st.pier);
+  // ground-floor entrance
+  wallPanel(ctx, q.B, q.R, 0.08, 0.32, 1, 7, '#26323c', '#131b22');
+  wallPanel(ctx, q.L, q.B, 0.08, 0.30, 1, 7, '#2f3d48', '#131b22');
+  // stepped penthouse
+  const k2 = 0.46;
+  const q2 = insetBase(G, k2, dy - H);
+  const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 7, shade(st.left, 0.04), shade(st.right, 0.04), st.roof, OUTLINE);
+  ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Tp.x - 6), Math.round(top2.Tp.y - 2), 12, 3);
+  // antenna
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(top2.Bp.x * 0.15, top2.Bp.y * 0.3 - 6); ctx.lineTo(top2.Bp.x * 0.15, top2.Bp.y * 0.3 - 26); ctx.stroke();
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(Math.round(top2.Bp.x * 0.15 - 2), Math.round(top2.Bp.y * 0.3 - 27), 4, 4);
+  // rooftop AC
+  ctx.fillStyle = '#55534f'; ctx.fillRect(Math.round(top2.Lp.x * 0.2 + 3), Math.round(top2.Lp.y * 0.5 - 2), 8, 4);
+  return { height: H + 30, smoke: [] };
+}
+
+const FACTORY_STYLES = [
+  { left: '#9a6a4f', right: '#744b37', roof: '#5c4a3f', win: '#ffe1a1', door: '#3c2a20', stack: '#8c8981', band: '#9d3528' },
+  { left: '#8f8a7c', right: '#69645a', roof: '#4d4a44', win: '#ffdf9a', door: '#2f2c27', stack: '#7a7770', band: '#3b6fb8' },
+  { left: '#a3845d', right: '#7d6343', roof: '#5a4a36', win: '#ffe8b0', door: '#3a2a19', stack: '#928e84', band: '#c7682e' },
+];
+
+function drawFactory(ctx, G, b, large = false) {
+  const st = FACTORY_STYLES[Math.abs(b.variant || 0) % FACTORY_STYLES.length];
+  const H = large ? 18 : 13;
+  const k = large ? 0.74 : 0.70, dy = G.halfH * 0.10;
+  const q = insetBase(G, k, dy);
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  // sawtooth roof ridges for large factories
+  if (large) {
+    for (let r = 0; r < 2; r++) {
+      const x = q.T.x * 0.35 + r * 16, y = q.T.y * 0.35 + 8;
+      polygon(ctx, [pt(x - 12, y), pt(x, y - 10), pt(x + 4, y + 2), pt(x - 8, y + 12)], '#b8b2a2', OUTLINE, 1);
+      polygon(ctx, [pt(x, y - 10), pt(x + 12, y - 4), pt(x + 12, y + 8), pt(x + 4, y + 2)], '#8f897b', OUTLINE, 1);
+    }
+  }
+  // high windows and big loading door
+  panes(ctx, q.L, q.B, 1, 3, 4, 7, 4, st.win, st.door);
+  panes(ctx, q.B, q.R, 1, 2, 4, 7, 4, shade(st.win, -0.05), st.door);
+  wallPanel(ctx, q.B, q.R, 0.08, 0.34, 0.8, 9.5, st.door, '#1c130d');
+  ctx.fillStyle = '#c9b98e'; for (let yy = 2; yy < 9; yy += 2) ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.09), Math.round(q.B.y + (q.R.y - q.B.y) * 0.09 - yy), 10, 1);
+  // stack (and a small tank)
+  const sx = top.Rp.x * 0.52, sy = top.Rp.y * 0.48;
+  const sh = large ? 46 : 38;
+  stack(ctx, sx, sy, 11, sh, st.stack, st.band);
+  if (large) {
+    tank(ctx, top.Lp.x * 0.32, top.Lp.y * 0.32 + 8, 14, 15, '#d9d1bd', st.band);
+  }
+  // vent pipe on roof
+  ctx.fillStyle = '#4d4a44'; ctx.fillRect(Math.round(top.Bp.x * 0.32), Math.round(top.Bp.y * 0.28 - 7), 4, 8);
+  return { height: H + sh + 14, smoke: [{ dx: sx, dy: sy - sh - 2 }] };
+}
+
 // ---- Generic fallback (replaced/extended by later building prompts) --------
 function drawGeneric(ctx, G, b, colors) {
   const k = 0.72;
@@ -316,6 +529,32 @@ const GENERIC_COLORS = {
 };
 
 const SMOKE_BUILDINGS = new Set(['factory', 'plant', 'coal', 'oil', 'nuclear']);
+
+// Pure mapping from a building to the visual family/tier it should use.
+// Exported so tests can verify coverage without a canvas.
+export function chooseSpritePlan(b) {
+  if (b.kind === 'plant') return { family: 'plant', tier: 'plant', variant: b.source || 'coal' };
+  if (b.kind === 'pump') return { family: 'pump', tier: 'utility' };
+  if (b.kind === 'water-tower') return { family: 'water-tower', tier: 'utility' };
+  if (b.kind === 'park' || b.kind === 'police' || b.kind === 'fire' || b.kind === 'school' || b.kind === 'hospital' || b.kind === 'stadium' || b.kind === 'rail-station') {
+    return { family: b.kind, tier: 'civic' };
+  }
+  const wide = (b.w || 1) * (b.h || 1) > 1;
+  const lvl = Math.max(1, b.level || 1);
+  if (b.type === 'R' || b.kind === 'R') {
+    if (wide) return { family: 'apartment-block', tier: 'block' };
+    return lvl >= 2 ? { family: 'apartment', tier: 'apartment' } : { family: 'house', tier: 'house' };
+  }
+  if (b.type === 'C' || b.kind === 'C') {
+    if (wide) return { family: 'office-block', tier: 'block' };
+    return lvl >= 2 ? { family: 'office', tier: 'office' } : { family: 'shop', tier: 'shop' };
+  }
+  if (b.type === 'I' || b.kind === 'I') {
+    if (wide || lvl >= 2) return { family: 'factory-large', tier: 'factory' };
+    return { family: 'factory', tier: 'factory' };
+  }
+  return { family: 'generic', tier: 'generic' };
+}
 
 function spriteKey(b) {
   return [b.kind, b.type, b.source, b.variant, b.level, b.w, b.h, b.abandoned ? 1 : 0, b.family || ''].join('|');
@@ -352,6 +591,14 @@ export function getBuildingSprite(b) {
     meta = drawPump(ctx, G, b);
   } else if (b.kind === 'water-tower') {
     meta = drawWaterTower(ctx, G, b);
+  } else if (b.type === 'R' || b.kind === 'R') {
+    const plan = chooseSpritePlan(b);
+    meta = plan.family === 'house' ? drawHouse(ctx, G, b) : drawApartment(ctx, G, b);
+  } else if (b.type === 'C' || b.kind === 'C') {
+    const plan = chooseSpritePlan(b);
+    meta = plan.family === 'shop' ? drawShop(ctx, G, b) : drawOffice(ctx, G, b);
+  } else if (b.type === 'I' || b.kind === 'I') {
+    meta = drawFactory(ctx, G, b, chooseSpritePlan(b).family === 'factory-large');
   } else {
     meta = drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 20 + (b.level || 1) * 6 });
   }

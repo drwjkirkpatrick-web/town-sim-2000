@@ -407,8 +407,8 @@
         5,
         18
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 72/72 incl. 2 sprite plan tests; Chromium 12-building showcase reviewed in docs/qa/prompt-19.png"
     },
     {
       "id": 20,
