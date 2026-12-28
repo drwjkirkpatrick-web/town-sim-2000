@@ -503,6 +503,96 @@ function drawFactory(ctx, G, b, large = false) {
   return { height: H + sh + 14, smoke: [{ dx: sx, dy: sy - sh - 2 }] };
 }
 
+// Dedicated 2x2 dense-block sprites (apartments, offices, factory complex).
+function drawApartmentBlock(ctx, G, b) {
+  const st = APT_STYLES[Math.abs(b.variant || 0) % APT_STYLES.length];
+  const k = 0.78, dy = G.halfH * 0.10;
+  const q = insetBase(G, k, dy);
+  const H = 38;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  // stepped roof storey
+  const q2 = insetBase(G, 0.52, dy - H);
+  const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 8, shade(st.left, 0.03), shade(st.right, 0.03), st.roof, OUTLINE);
+  // facade windows with balcony ledges
+  const rows = 5, rowH = 6.2, paneH = 3.8;
+  panes(ctx, q.L, q.B, rows, 5, 4, rowH, paneH, st.win, st.trim);
+  panes(ctx, q.B, q.R, rows, 5, 4, rowH, paneH, st.win, st.trim);
+  for (let r = 0; r < rows; r++) {
+    const y = 4 + r * rowH;
+    for (const [c0, c1] of [[0.12, 0.30], [0.42, 0.60], [0.72, 0.90]]) {
+      wallPanel(ctx, q.L, q.B, c0, c1, y + 0.7, y - 0.7, shade(st.left, -0.22), OUTLINE);
+      wallPanel(ctx, q.B, q.R, c0, c1, y + 0.7, y - 0.7, shade(st.right, -0.17), OUTLINE);
+    }
+  }
+  // central entrance and canopy
+  wallPanel(ctx, q.B, q.R, 0.40, 0.60, 0.8, 8.5, '#3b2c20', '#1c120b');
+  polygon(ctx, [pt(q.B.x + (q.R.x - q.B.x) * 0.34, q.B.y + (q.R.y - q.B.y) * 0.34 - 9),
+    pt(q.B.x + (q.R.x - q.B.x) * 0.66, q.B.y + (q.R.y - q.B.y) * 0.66 - 9),
+    pt(q.B.x + (q.R.x - q.B.x) * 0.70 + 3, q.B.y + (q.R.y - q.B.y) * 0.70 - 6),
+    pt(q.B.x + (q.R.x - q.B.x) * 0.30 + 3, q.B.y + (q.R.y - q.B.y) * 0.30 - 6)], '#b04834', OUTLINE, 1);
+  // rooftop tank, vents, sign
+  tank(ctx, top2.Bp.x * 0.35, top2.Bp.y * 0.35, 16, 16, '#c4b08a', '#6b5a44');
+  ctx.fillStyle = '#575550'; ctx.fillRect(Math.round(top2.Tp.x - 10), Math.round(top2.Tp.y * 0.4 - 3), 12, 6);
+  ctx.fillStyle = st.trim; ctx.fillRect(Math.round(top2.Lp.x * 0.35), Math.round(top2.Lp.y * 0.35 - 4), 18, 3);
+  return { height: H + 22, smoke: [] };
+}
+
+function drawOfficeBlock(ctx, G, b) {
+  const st = OFFICE_STYLES[Math.abs(b.variant || 0) % OFFICE_STYLES.length];
+  const k = 0.74, dy = G.halfH * 0.07;
+  const q = insetBase(G, k, dy);
+  const H = 46;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  const rows = 6, cols = 5, rowH = 6.4, paneH = 3.8;
+  panes(ctx, q.L, q.B, rows, cols, 4, rowH, paneH, st.win, st.pier);
+  panes(ctx, q.B, q.R, rows, cols, 4, rowH, paneH, shade(st.win, -0.06), st.pier);
+  // entrance podium
+  wallPanel(ctx, q.B, q.R, 0.34, 0.66, 0.8, 8.5, '#24313b', '#111a20');
+  wallPanel(ctx, q.L, q.B, 0.34, 0.66, 0.8, 8.5, '#2c3c48', '#111a20');
+  // upper setback tower
+  const q2 = insetBase(G, 0.48, dy - H);
+  const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 15, shade(st.left, 0.02), shade(st.right, 0.02), st.roof, OUTLINE);
+  panes(ctx, q2.L, q2.B, 2, 3, 3, 5.5, 3.2, st.win, st.pier);
+  panes(ctx, q2.B, q2.R, 2, 3, 3, 5.5, 3.2, shade(st.win, -0.05), st.pier);
+  // crown + antenna
+  const q3 = insetBase(G, 0.28, dy - H - 15);
+  const top3 = extrude(ctx, q3.T, q3.R, q3.B, q3.L, 6, st.accent, shade(st.accent, -0.18), st.roof, OUTLINE);
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
+  ctx.beginPath(); ctx.moveTo(top3.Tp.x * 0.2, top3.Tp.y * 0.2 - 3); ctx.lineTo(top3.Tp.x * 0.2, top3.Tp.y * 0.2 - 30); ctx.stroke();
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(Math.round(top3.Tp.x * 0.2 - 3), Math.round(top3.Tp.y * 0.2 - 32), 5, 5);
+  // plaza planter
+  ctx.fillStyle = '#3f7a3a'; ctx.fillRect(Math.round(G.B.x * 0.14 - 4), Math.round(G.B.y * 0.14 - 2), 10, 7);
+  return { height: H + 32, smoke: [] };
+}
+
+function drawFactoryComplex(ctx, G, b) {
+  const st = FACTORY_STYLES[Math.abs(b.variant || 0) % FACTORY_STYLES.length];
+  const k = 0.80, dy = G.halfH * 0.10;
+  const q = insetBase(G, k, dy);
+  const H = 23;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
+  // sawtooth roofs across the hall
+  for (let r = 0; r < 3; r++) {
+    const x = -34 + r * 24, y = -10 + r * 5;
+    polygon(ctx, [pt(x - 10, y + 8), pt(x + 2, y - 8), pt(x + 5, y + 2), pt(x - 7, y + 18)], '#b9b3a4', OUTLINE, 1);
+    polygon(ctx, [pt(x + 2, y - 8), pt(x + 16, y - 1), pt(x + 16, y + 11), pt(x + 5, y + 2)], '#918b7e', OUTLINE, 1);
+  }
+  panes(ctx, q.L, q.B, 2, 5, 4, 7.5, 4, st.win, st.door);
+  panes(ctx, q.B, q.R, 2, 4, 4, 7.5, 4, shade(st.win, -0.05), st.door);
+  // two loading doors
+  wallPanel(ctx, q.B, q.R, 0.08, 0.28, 0.8, 11, st.door, '#1c130d');
+  wallPanel(ctx, q.B, q.R, 0.66, 0.86, 0.8, 11, st.door, '#1c130d');
+  // twin stacks + storage tanks
+  stack(ctx, top.Rp.x * 0.48, top.Rp.y * 0.48, 14, 54, st.stack, st.band);
+  stack(ctx, top.Rp.x * 0.72, top.Rp.y * 0.72, 12, 44, st.stack, st.band);
+  tank(ctx, top.Lp.x * 0.34, top.Lp.y * 0.34 + 10, 20, 20, '#ddd5c0', st.band);
+  tank(ctx, top.Lp.x * 0.62, top.Lp.y * 0.62 + 12, 18, 18, '#d2c9b3', st.band);
+  // rail siding / pallet yard
+  ctx.fillStyle = '#6b4a32'; for (let i = 0; i < 4; i++) ctx.fillRect(Math.round(G.B.x * 0.55 + i * 7), Math.round(G.B.y * 0.55 - 2), 5, 4);
+  return { height: H + 56, smoke: [{ dx: top.Rp.x * 0.48, dy: top.Rp.y * 0.48 - 56 }, { dx: top.Rp.x * 0.72, dy: top.Rp.y * 0.72 - 46 }] };
+}
+
+
 // ---- Generic fallback (replaced/extended by later building prompts) --------
 function drawGeneric(ctx, G, b, colors) {
   const k = 0.72;
@@ -550,7 +640,8 @@ export function chooseSpritePlan(b) {
     return lvl >= 2 ? { family: 'office', tier: 'office' } : { family: 'shop', tier: 'shop' };
   }
   if (b.type === 'I' || b.kind === 'I') {
-    if (wide || lvl >= 2) return { family: 'factory-large', tier: 'factory' };
+    if (wide) return { family: 'factory-complex', tier: 'block' };
+    if (lvl >= 2) return { family: 'factory-large', tier: 'factory' };
     return { family: 'factory', tier: 'factory' };
   }
   return { family: 'generic', tier: 'generic' };
@@ -593,12 +684,17 @@ export function getBuildingSprite(b) {
     meta = drawWaterTower(ctx, G, b);
   } else if (b.type === 'R' || b.kind === 'R') {
     const plan = chooseSpritePlan(b);
-    meta = plan.family === 'house' ? drawHouse(ctx, G, b) : drawApartment(ctx, G, b);
+    if (plan.family === 'house') meta = drawHouse(ctx, G, b);
+    else if (plan.family === 'apartment-block') meta = drawApartmentBlock(ctx, G, b);
+    else meta = drawApartment(ctx, G, b);
   } else if (b.type === 'C' || b.kind === 'C') {
     const plan = chooseSpritePlan(b);
-    meta = plan.family === 'shop' ? drawShop(ctx, G, b) : drawOffice(ctx, G, b);
+    if (plan.family === 'shop') meta = drawShop(ctx, G, b);
+    else if (plan.family === 'office-block') meta = drawOfficeBlock(ctx, G, b);
+    else meta = drawOffice(ctx, G, b);
   } else if (b.type === 'I' || b.kind === 'I') {
-    meta = drawFactory(ctx, G, b, chooseSpritePlan(b).family === 'factory-large');
+    const plan = chooseSpritePlan(b);
+    meta = plan.tier === 'block' ? drawFactoryComplex(ctx, G, b) : drawFactory(ctx, G, b, plan.family === 'factory-large');
   } else {
     meta = drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 20 + (b.level || 1) * 6 });
   }

@@ -427,8 +427,8 @@
         18,
         19
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 76/76 incl. 4 lifecycle tests; Chromium 2x2 blocks + abandoned house reviewed in docs/qa/prompt-20.png"
     },
     {
       "id": 21,

@@ -86,11 +86,86 @@ export function progressConstruction(state) {
       b.construction = 0;
       if (b.popCapacity) b.residents = b.popCapacity;
       if (b.jobCapacity) b.jobs = b.jobCapacity;
+      b.unhappyMonths = 0;
       completed++;
       pushEvent(state, 'completed', `${b.name} opens its doors.`, { buildingId: b.id });
     }
   }
   return completed;
+}
+
+export const BLOCK_NAMES = {
+  R: ['Cedar Court', 'Parkview Apartments', 'The Willows', 'Lakeview Towers', 'Elm Court', 'Riverview House'],
+  C: ['Meridian House', 'Commerce Plaza', 'The Exchange', 'Harbor Offices', 'Ledger Building', 'Market Square'],
+  I: ['Steel Works', 'Mill No. 2', 'Atlas Foundry', 'Harbor Refinery', 'Union Works', 'Great Lakes Plant'],
+};
+
+export function canGrowDenseBlock(state, x, y) {
+  const zone = tileAt(state, x, y)?.zone;
+  if (!zone || !tileAt(state, x, y).dense) return { ok: false, reason: 'not-dense' };
+  const info = ZONE_INFO[zone];
+  if (!info) return { ok: false, reason: 'bad-zone' };
+  if (!inMap(state, x + 1, y + 1)) return { ok: false, reason: 'out-of-bounds' };
+  for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+    const tx = x + dx, ty = y + dy;
+    const tile = tileAt(state, tx, ty);
+    if (!tile || tile.zone !== zone || !tile.dense || tile.building != null) return { ok: false, reason: 'not-clear-dense' };
+    if (state.terrain.water[idx(state, tx, ty)]) return { ok: false, reason: 'water' };
+    if (!roadWithin(state, tx, ty, 2)) return { ok: false, reason: 'no-road' };
+    if (!isTilePowered(state, tx, ty)) return { ok: false, reason: 'no-power' };
+    if (!isTileWatered(state, tx, ty)) return { ok: false, reason: 'no-water' };
+  }
+  const demand = state.demand?.[info.key] ?? 0;
+  if (demand < 30) return { ok: false, reason: 'no-demand', demand };
+  if ((state.stats?.landValue ?? 50) < 52) return { ok: false, reason: 'low-land-value' };
+  return { ok: true, type: info.key, demand };
+}
+
+function makeDenseBlock(state, x, y, type, h) {
+  const id = state.nextBuildingId++;
+  const names = BLOCK_NAMES[type];
+  let popCapacity = 0, jobCapacity = 0;
+  if (type === 'R') popCapacity = 34 + Math.floor(h * 20);
+  else if (type === 'C') jobCapacity = 26 + Math.floor(h * 18);
+  else jobCapacity = 40 + Math.floor(h * 25);
+  const b = {
+    id, kind: type, type, name: names[Math.floor(hash2d(x * 5 + 2, y * 7 - 1, state.seed + 3711) * names.length) % names.length],
+    x, y, w: 2, h: 2, variant: Math.floor(hash2d(x * 11, y * 13, state.seed + 3727) * 16),
+    level: 3, residents: 0, jobs: 0, popCapacity, jobCapacity, capacity: 0,
+    builtMonth: state.monthIndex, construction: 3, abandoned: false,
+    powered: true, watered: true, hasRoad: true, railServed: false,
+    source: 'growth', output: 0, upkeep: 0, radius: 0, serviceZone: null, pollution: 0,
+    family: type === 'R' ? 'block' : type === 'C' ? 'block' : 'complex', unhappyMonths: 0,
+  };
+  for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+    const tile = tileAt(state, x + dx, y + dy);
+    tile.building = id;
+    state.terrain.tree[idx(state, x + dx, y + dy)] = 0;
+  }
+  state.buildings.push(b);
+  pushEvent(state, 'groundbreaking', `${b.name} breaks ground — a landmark for the district.`, { buildingId: b.id });
+  return b;
+}
+
+// Abandoned buildings: six consecutive months without power (or water for a
+// dense district) empties a building and darkens it on the map.
+export function updateAbandonment(state) {
+  let changed = 0;
+  for (const b of state.buildings) {
+    if (b.source !== 'growth' || b.abandoned || (b.construction || 0) > 0) continue;
+    const tile = tileAt(state, b.x, b.y);
+    const needsWater = !!tile?.dense;
+    const unhappy = !b.powered || (needsWater && !b.watered);
+    if (unhappy) b.unhappyMonths = (b.unhappyMonths || 0) + 1;
+    else b.unhappyMonths = 0;
+    if (b.unhappyMonths >= 6) {
+      b.abandoned = true;
+      b.residents = 0; b.jobs = 0;
+      changed++;
+      pushEvent(state, 'abandoned', `${b.name} stands abandoned after months without services.`, { buildingId: b.id });
+    }
+  }
+  return changed;
 }
 
 // One month of growth using the current derived caches and demand.
@@ -101,10 +176,44 @@ export function growOnce(state, { max = MAX_GROWTH_PER_MONTH } = {}) {
     const t = tileAt(state, x, y);
     if (t.zone && t.building == null) candidates.push({ x, y });
   }
+  // Find 2x2 landmark plots first and reserve every cell in them so the
+  // block can't be fragmented by a 1x1 infill building.
+  const cellToBlock = new Map();
+  const blocks = new Set();
+  for (const { x, y } of candidates) {
+    const tile = tileAt(state, x, y);
+    if (!tile.dense) continue;
+    const check = canGrowDenseBlock(state, x, y);
+    if (!check.ok) continue;
+    const key = `${x},${y}`;
+    blocks.add(key);
+    for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
+      const ci = (y + dy) * state.size + (x + dx);
+      if (!cellToBlock.has(ci)) cellToBlock.set(ci, key);
+    }
+  }
   const ordered = shuffled(candidates, rng);
   const placed = [];
   for (const { x, y } of ordered) {
     if (placed.length >= max) break;
+    const tile = tileAt(state, x, y);
+    if (tile.building != null) continue;
+    if (tile.dense) {
+      const blockKey = cellToBlock.get(y * state.size + x);
+      if (blockKey) {
+        if (blockKey !== `${x},${y}`) continue; // another cell owns this 2x2 plot
+        const block = canGrowDenseBlock(state, x, y);
+        if (block.ok) {
+          const bp = Math.min(0.42, 0.12 + Math.max(0, block.demand) / 100 * 0.16);
+          const broll = hash2d(x * 37 + state.monthIndex * 11, y * 41 - state.monthIndex * 5, state.seed + 2917);
+          if (broll < bp) {
+            const bh = hash2d(x * 17 + 3, y * 19 - 2, state.seed + state.monthIndex * 13 + 3733);
+            placed.push(makeDenseBlock(state, x, y, block.type, bh));
+          }
+        }
+        continue;
+      }
+    }
     const e = eligibleForGrowth(state, x, y);
     if (!e.ok) continue;
     const dense = e.dense;
@@ -126,9 +235,10 @@ export function runGrowthTick(state, { max = MAX_GROWTH_PER_MONTH, skipRefresh =
     updateDemand(state);
   }
   const completed = progressConstruction(state);
+  const abandoned = updateAbandonment(state);
   const res = growOnce(state, { max });
   if (res.placed > 0) pushEvent(state, 'growth', `${res.placed} new project${res.placed === 1 ? '' : 's'} started construction.`);
-  return { completed, ...res };
+  return { completed, abandoned, ...res };
 }
 
 export function growthSummary(state) {
