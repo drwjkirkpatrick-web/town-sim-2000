@@ -228,6 +228,7 @@ export class CityRenderer {
       else if (item.kind === 'tree') this.drawTreeItem(item);
       else if (item.kind === 'building') this.drawBuildingItem(item);
     }
+    this.drawDisasterFx();
     this.drawPowerWarnings();
     if (this.preview) this.drawPreview();
     if (this.hover) this.drawHover();
@@ -722,6 +723,62 @@ export class CityRenderer {
       ctx.closePath();
       ctx.lineWidth = 2.5; ctx.strokeStyle = p.valid === false ? '#6b120a' : '#1b1b1b'; ctx.stroke();
       ctx.lineWidth = 1; ctx.strokeStyle = p.valid === false ? '#ffb0a6' : '#fff7c2'; ctx.stroke();
+    }
+  }
+
+  drawDisasterFx() {
+    const st = this.state, ctx = this.ctx;
+    if (!st) return;
+    const zoom = this.camera.zoom, time = this.time;
+    // Fires on buildings
+    for (const f of st.fires || []) {
+      const b = st.buildings.find(b => b.id === f.buildingId);
+      if (!b) continue;
+      const s = st.size;
+      const cx = b.x + (b.w - 1) / 2, cy = b.y + (b.h - 1) / 2;
+      const elev = st.terrain.height[Math.round(cy) * s + Math.round(cx)] || 0;
+      const g = footprintGeometry(b.x, b.y, b.w, b.h, { size: s, rot: this.camera.rot, elevation: elev });
+      const c = this.worldToScreen(g.center.x, g.center.y);
+      const baseY = c.y - (b.w + b.h) * 4 * zoom - 8 * zoom;
+      // smoke plume
+      for (let k = 0; k < 4; k++) {
+        const ph = (time * 0.9 + k * 0.27) % 1;
+        const sx = c.x + Math.sin(time * 2 + k) * 5 * zoom + ph * 10 * zoom;
+        const sy = baseY - 16 * zoom - ph * 34 * zoom;
+        ctx.globalAlpha = 0.45 * (1 - ph);
+        ctx.fillStyle = k % 2 ? '#3b3734' : '#59534e';
+        ctx.beginPath(); ctx.arc(sx, sy, (5 + ph * 7) * zoom, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      // flame tongues
+      for (let k = 0; k < 3; k++) {
+        const fx = c.x + (k - 1) * 7 * zoom;
+        const h = (17 + Math.sin(time * 9 + k * 2.1) * 5 + k * 3) * zoom;
+        const fw = (8 - k) * zoom;
+        ctx.fillStyle = '#a8241a';
+        ctx.beginPath(); ctx.moveTo(fx - fw, baseY); ctx.lineTo(fx, baseY - h - 4 * zoom); ctx.lineTo(fx + fw, baseY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ef7a20';
+        ctx.beginPath(); ctx.moveTo(fx - fw * 0.62, baseY); ctx.lineTo(fx + Math.sin(time * 7 + k) * 2 * zoom, baseY - h * 0.78); ctx.lineTo(fx + fw * 0.62, baseY); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#ffe066';
+        ctx.beginPath(); ctx.moveTo(fx - fw * 0.28, baseY); ctx.lineTo(fx, baseY - h * 0.46); ctx.lineTo(fx + fw * 0.28, baseY); ctx.closePath(); ctx.fill();
+      }
+    }
+    // Tornado funnel (one-month visual after a strike)
+    if (st.tornadoFx && st.tornadoFx.monthsLeft > 0) {
+      const p = st.tornadoFx;
+      const scr = this.tileScreen(p.x ?? 0, p.y ?? 0, st.terrain.height[(p.y ?? 0) * st.size + (p.x ?? 0)] || 0);
+      ctx.save();
+      ctx.globalAlpha = 0.82;
+      for (let k = 0; k < 9; k++) {
+        const w = (22 - k * 2.2) * zoom, y = scr.y - k * 9 * zoom;
+        ctx.fillStyle = k % 2 ? '#6e737a' : '#8b9198';
+        ctx.beginPath(); ctx.ellipse(scr.x + Math.sin(time * 5 + k) * 4 * zoom, y, w, w * 0.42, 0, Math.PI, 0); ctx.lineTo(scr.x, y); ctx.closePath(); ctx.fill();
+      }
+      ctx.strokeStyle = 'rgba(235,240,245,0.5)'; ctx.lineWidth = 2 * zoom;
+      for (let k = 0; k < 4; k++) {
+        ctx.beginPath(); ctx.ellipse(scr.x, scr.y - k * 16 * zoom, (20 - k * 3) * zoom, 5 * zoom, 0.2, 0.3 + time, 2.3 + time); ctx.stroke();
+      }
+      ctx.restore();
     }
   }
 

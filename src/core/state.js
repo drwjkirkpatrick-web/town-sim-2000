@@ -49,6 +49,10 @@ export function createCityState(opts = {}) {
     tutorial: { done: [] },
     milestones: [],
     events: [],
+    fires: [],
+    tornadoFx: null,
+    lastDisaster: null,
+    emergency: null,
     undo: null,
     _nextEventId: 1,
   };

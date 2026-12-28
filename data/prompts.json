@@ -606,8 +606,8 @@
         22,
         28
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 113/113 incl. 4 fire tests; Chromium fire at Sparkton with flames/smoke; docs/qa/prompt-29.png"
     },
     {
       "id": 30,

@@ -25,6 +25,9 @@ import { computePopulationSnapshot, updatePopulation } from './core/population.j
 import { monthlyBudget, projectBudget } from './core/budget.js';
 import { updateOrdinances } from './core/ordinances.js';
 import { computeApproval } from './core/approval.js';
+import { createRng } from './core/rng.js';
+import { DIFFICULTY } from './core/catalog.js';
+import { igniteRandomBuilding, dispatchEmergency, spreadFires, rollFireIgnition, triggerRandomHazard, triggerTornado, triggerEarthquake, triggerFlood, triggerMeteor } from './core/disasters.js';
 import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER, SERVICE_BY_ID, STATION } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
@@ -403,6 +406,7 @@ function startCity(next, { loaded = false, source = null } = {}) {
   toolbar.setUnderground(false);
   renderer.underground = false;
   selectTool('pointer');
+  updateMenuChecks();
   clock.monthIndex = state.monthIndex;
   clock.accumulator = 0;
   setSpeed(clock, 1);
@@ -448,6 +452,50 @@ function openBudgetFlow() {
     getState: () => state,
     onChange: () => { refreshUtilities(); updateChrome(); renderer.render(); },
   });
+}
+
+function updateMenuChecks() {
+  for (const [key, value] of Object.entries({ noDisasters: !!state.flags?.noDisasters, dayNight: state.flags?.dayNight !== false, autobudget: !!state.flags?.autobudget })) {
+    document.querySelectorAll(`[data-check="${key}"]`).forEach(el => el.classList.toggle('on', value));
+  }
+}
+
+function toggleNoDisasters() {
+  state.flags = state.flags || {};
+  state.flags.noDisasters = !state.flags.noDisasters;
+  updateMenuChecks();
+  statusHint.textContent = state.flags.noDisasters ? 'No Disasters is ON — random hazards are disabled (manual menu strikes still work).' : 'No Disasters is OFF — hazards can strike again.';
+}
+
+function afterDisaster() {
+  refreshUtilities(); updateChrome(); renderer.render();
+}
+
+function disasterFireFlow() {
+  const rng = Math.random;
+  const hit = igniteRandomBuilding(state, rng);
+  afterDisaster();
+  if (!hit) { statusHint.textContent = 'Nothing is burning yet — there are no buildings to catch fire.'; return; }
+  statusHint.textContent = `Fire at ${hit.building.name}! Use Disasters → Dispatch Fire Crews to send the brigade.`;
+}
+
+function dispatchFlow() {
+  const res = dispatchEmergency(state);
+  renderer.render();
+  statusHint.textContent = res.ok ? `Fire crews dispatched to ${res.fires} blaze${res.fires === 1 ? '' : 's'} — suppression boosted.` : 'No fires are burning.';
+}
+
+function runDisaster(kind) {
+  const rng = Math.random;
+  let res;
+  if (kind === 'tornado') res = triggerTornado(state, rng, { length: 9 + Math.floor(rng() * 5) });
+  else if (kind === 'earthquake') res = triggerEarthquake(state, rng, { magnitude: 6.5 });
+  else if (kind === 'flood') res = triggerFlood(state, rng);
+  else res = triggerMeteor(state, rng, { radius: 2 });
+  afterDisaster();
+  const names = { tornado: 'Tornado', earthquake: 'Earthquake', flood: 'Flood', meteor: 'Meteor strike' };
+  const extra = res.destroyed != null ? ` ${res.destroyed} destroyed, ${res.damaged} damaged.` : '';
+  statusHint.textContent = `${names[kind]}!${extra}`;
 }
 
 function openSaveFlow() {
@@ -576,6 +624,13 @@ const handlers = {
   'open-ordinances': () => openOrdinanceFlow(),
   'open-cityhall': () => openCityHallFlow(),
   'open-save': () => openSaveFlow(),
+  'disaster-fire': () => disasterFireFlow(),
+  'dispatch-emergency': () => dispatchFlow(),
+  'disaster-tornado': () => runDisaster('tornado'),
+  'disaster-earthquake': () => runDisaster('earthquake'),
+  'disaster-flood': () => runDisaster('flood'),
+  'disaster-meteor': () => runDisaster('meteor'),
+  'toggle-no-disasters': () => toggleNoDisasters(),
   'open-load': () => openSaveFlow(),
   'export-city': () => openSaveFlow(),
   'import-city': () => openSaveFlow(),
@@ -632,8 +687,17 @@ function clockLoop(now) {
       updatePopulation(state);
       refreshUtilities();
       const budget = monthlyBudget(state);
+      // Disasters: spread active fires, roll new ignitions and random hazards.
+      const hazardRng = createRng(`${state.seed}:hazard:${state.monthIndex}`);
+      const fireSweep = spreadFires(state, { rng: hazardRng.next });
+      if (!state.flags?.noDisasters) {
+        rollFireIgnition(state, hazardRng.next, 0.012);
+        triggerRandomHazard(state, hazardRng.next, DIFFICULTY[state.difficulty]?.disasterChance ?? 0.024);
+      }
+      if (state.tornadoFx) { state.tornadoFx.monthsLeft = (state.tornadoFx.monthsLeft || 0) - 1; if (state.tornadoFx.monthsLeft <= 0) state.tornadoFx = null; }
+      refreshUtilities();
       updateChrome();
-      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth, budget } }));
+      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth, budget, fireSweep } }));
       if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
         autosave(localStorage, state);
         flashLed();
@@ -655,13 +719,14 @@ document.addEventListener('visibilitychange', () => {
 
 renderer.start();
 updateChrome();
+updateMenuChecks();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };
