@@ -190,8 +190,8 @@
       "dependsOn": [
         7
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 28/28 pass incl. state/actions; 8 tests cover costs, occupancy, undo, terrain primitives"
     },
     {
       "id": 9,
