@@ -3,6 +3,7 @@
 import { openModal, closeModal, button } from './modal.js';
 import { CITY_NAMES, normalizeCityOptions, randomCityName, randomSeed } from '../core/founding.js';
 import { DIFFICULTY } from '../core/catalog.js';
+import { SCENARIOS } from '../core/scenarios.js';
 
 export function buildNewCityForm(defaults = {}) {
   const d = normalizeCityOptions(defaults);
@@ -84,10 +85,17 @@ export function buildNewCityForm(defaults = {}) {
   scenarioRow.append(Object.assign(document.createElement('span'), { className: 'form-label', textContent: 'Scenario' }));
   const scenarioBox = document.createElement('div');
   scenarioBox.className = 'scenario-line';
-  const badge = document.createElement('span'); badge.className = 'scenario-badge'; badge.textContent = 'FREE PLAY';
+  const scenarioSelect = document.createElement('select');
+  scenarioSelect.id = 'nc-scenario'; scenarioSelect.name = 'scenario';
+  scenarioSelect.className = 'scenario-select';
+  for (const sc of SCENARIOS) {
+    const o = document.createElement('option'); o.value = sc.id; o.textContent = sc.name; scenarioSelect.append(o);
+  }
+  scenarioSelect.value = d.scenarioId && SCENARIOS.some(s => s.id === d.scenarioId) ? d.scenarioId : 'freeplay';
   const scenText = document.createElement('span');
-  scenText.textContent = 'Open-ended town building — no goal but the one you set. Harbor Rebound and Millennium Boom arrive in the scenario pack.';
-  scenarioBox.append(badge, scenText);
+  const setBlurb = () => { const sc = SCENARIOS.find(s => s.id === scenarioSelect.value) || SCENARIOS[0]; scenText.textContent = sc.blurb; };
+  scenarioSelect.addEventListener('change', setBlurb); setBlurb();
+  scenarioBox.append(scenarioSelect, scenText);
   scenarioRow.append(scenarioBox);
   form.append(scenarioRow);
 
@@ -95,7 +103,7 @@ export function buildNewCityForm(defaults = {}) {
   error.className = 'form-error'; error.id = 'nc-error'; error.setAttribute('role', 'alert'); error.hidden = true;
   form.append(error);
 
-  return { form, nameInput, seedInput, error, choices };
+  return { form, nameInput, seedInput, scenarioSelect, error, choices };
 }
 
 export function openNewCityDialog(layer, { defaults = {}, onStart, onCancel } = {}) {
@@ -126,7 +134,8 @@ export function openNewCityDialog(layer, { defaults = {}, onStart, onCancel } = 
     if (rawSeed.trim() === '') {
       error.textContent = 'Enter a landscape seed (or press New Seed).'; error.hidden = false; seedInput.focus(); return;
     }
-    const opts = normalizeCityOptions({ name: rawName, difficulty, seed: rawSeed.trim() });
+    const scenarioId = String(fd.get('scenario') || 'freeplay');
+    const opts = normalizeCityOptions({ name: rawName, difficulty, seed: rawSeed.trim(), scenarioId });
     error.hidden = true;
     modal.close({ started: true });
     onStart?.(opts);

@@ -810,8 +810,8 @@
         28,
         38
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 133/133 incl. 2 scenario tests; Chromium scenario select → Harbor Rebound, 7 prebuilt buildings, goal chip live; docs/qa/prompt-39.png"
     },
     {
       "id": 40,

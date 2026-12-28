@@ -20,6 +20,7 @@ import { createSoundEngine } from './audio/sound.js';
 import { openOptionsWindow } from './ui/optionsWindow.js';
 import { openHandbook } from './ui/handbook.js';
 import { updateTutorial, markTutorial } from './core/tutorial.js';
+import { setupScenario, evaluateScenario, scenarioGoalText } from './core/scenarios.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -82,6 +83,8 @@ function updateChrome() {
   toolbar?.setRCI?.(state.demand);
   hud?.update?.(state);
   minimap?.update?.();
+  const goalCell = document.querySelector('#hud-goal-cell');
+  if (goalCell) { const ev = evaluateScenario(state); goalCell.hidden = ev.id === 'freeplay'; const gv = document.querySelector('#hud-goal-value'); if (gv) gv.textContent = scenarioGoalText(state); }
 }
 
 // ---- Camera controls -------------------------------------------------------
@@ -472,6 +475,15 @@ function openOptionsFlow() {
   return openOptionsWindow(modalLayer, { sound, getState: () => state, onChange: () => { updateMenuChecks(); renderer.render(); } });
 }
 
+function showScenarioVictory(ev) {
+  const wrap = document.createElement('div'); wrap.className = 'info-body';
+  wrap.append(Object.assign(document.createElement('h3'), { textContent: `${ev.name} — complete!` }));
+  wrap.append(Object.assign(document.createElement('p'), { textContent: 'The goals are met and the town is thriving. You can keep building for as long as you like — the city is yours now.' }));
+  for (const g of ev.goals) wrap.append(Object.assign(document.createElement('p'), { textContent: `✓ ${g.label}: ${g.fmt === 'pct' ? g.current + '%' : g.fmt === 'money' ? money$(g.current) : g.current.toLocaleString('en-US')}` }));
+  openModal(modalLayer, { title: 'Scenario Victory', content: wrap, className: 'info-dialog', width: 460, footer: button('Keep Building', 'btn90 primary', () => closeModal()) });
+}
+function money$(n) { return `${n < 0 ? '-$' : '$'}${Math.abs(n).toLocaleString('en-US')}`; }
+
 function openGraphsFlow() {
   return openGraphsWindow(modalLayer, { getState: () => state });
 }
@@ -567,11 +579,12 @@ function openNewCityFlow(fromTitle = false) {
     name: fromTitle || state.name === 'Lakeview' ? randomCityName() : state.name,
     seed: 2000,
     difficulty: state.difficulty || 'medium',
+    scenarioId: 'freeplay',
   };
   openNewCityDialog(modalLayer, {
     defaults,
     onStart: (opts) => {
-      const city = foundCity(opts);
+      const city = setupScenario(opts.scenarioId, opts);
       startCity(city);
     },
     onCancel: () => {
@@ -756,6 +769,10 @@ function clockLoop(now) {
       refreshUtilities();
       updateChrome();
       recordHistory(state);
+      if (state.scenarioId !== 'freeplay') {
+        const ev = evaluateScenario(state);
+        if (ev.completed && !state.flags.scenarioWon) { state.flags.scenarioWon = true; showScenarioVictory(ev); }
+      }
       if (fireSweep.burned > 0) publishExtra(state, 'FIRE GUTS CITY BLOCK', `A blaze destroyed ${fireSweep.burned} building${fireSweep.burned === 1 ? '' : 's'} this month. The fire department urges residents to check smoke alarms and keep hydrants clear.`);
       if (state.monthIndex > 0 && state.monthIndex % 12 === 0) {
         publishIssue(state, { reason: 'annual' });
@@ -790,7 +807,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openHandbookFlow, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openHandbookFlow, setupScenario, evaluateScenario, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

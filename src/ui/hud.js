@@ -18,6 +18,10 @@ export function buildHud(container, { onSpeed } = {}) {
   const pop = cell('POP', 'hud-pop');
   const appr = cell('APPROVAL', 'hud-approval');
   strip.append(pop, appr);
+  const goalCell = document.createElement('div'); goalCell.className = 'hud-cell hud-goal-cell'; goalCell.id = 'hud-goal-cell'; goalCell.hidden = true;
+  const goalLabel = document.createElement('span'); goalLabel.className = 'hud-label'; goalLabel.textContent = 'GOAL';
+  const goalVal = document.createElement('span'); goalVal.className = 'hud-value hud-goal-value'; goalVal.id = 'hud-goal-value';
+  goalCell.append(goalLabel, goalVal); strip.append(goalCell);
 
   // Data overlay selector (land value, pollution, crime, fire coverage, utilities)
   const ovCell = document.createElement('div');
