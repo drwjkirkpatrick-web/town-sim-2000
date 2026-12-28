@@ -4,7 +4,7 @@
 
 `node scripts/smoke.mjs` (Playwright + Chromium, 1280×800 desktop and 390×844 mobile) writes `docs/QA.json` and screenshots under `docs/qa/smoke-*.png`.
 
-Last run: **13/13 steps passed, 0 page errors, 0 console errors, ~19 s**.
+Last run: **13/13 steps passed, 0 page errors, 0 console errors, ~28 s**.
 
 | Step | Result |
 |---|---|
@@ -15,10 +15,10 @@ Last run: **13/13 steps passed, 0 page errors, 0 console errors, ~19 s**.
 | Lay roads | PASS — 9 tiles |
 | Coal plant + pylons | PASS — 600 MW |
 | Water pump + tower + pipes | PASS |
-| 24-month growth + revenue | PASS — 8 buildings, pop 16, $539 |
+| 24-month growth + revenue | PASS — 8 buildings, pop 14, $486 |
 | Budget window | PASS — 18 ledger rows |
 | Newspaper window | PASS — front page rendered |
-| Save → mutate → Load | PASS — treasury restored to $39,569 |
+| Save → mutate → Load | PASS — treasury restored to $39,490 |
 | Mobile 390×844 | PASS — scrollWidth 390, no overflow |
 | Browser errors | PASS — none |
 
@@ -48,6 +48,17 @@ The managed town grows, then settles at a stable plateau once its zoned land fil
 - In-game expo shot `docs/qa/variety-town.png`: 138 buildings, 24/24 tree species placed around roads and blocks, 0 console errors.
 - Button polish verified in-game and via `tests/ui-polish.test.js` (bevel, hover, pressed, active gold underline, framed icons, focus rings, no rounded chrome).
 - `node scripts/smoke.mjs`: still 13/13, 0 errors, 19.5 s.
+
+## High-density art & building upgrades (v1.2.0)
+
+- **Tiles:** `iso.js` now uses 96×48 diamonds with 12 px elevation steps (1.5× the original 64×32 density); the Blender pipeline renders at the same 96 px tile width (`TILE_PX = 96`), so the art pack is 1:1 with the world grid.
+- **Default view:** camera opens at zoom **1.15** on a new city/attract mode (range 0.45–2.0); in-game smoke still overrides zoom for its screenshot.
+- **Blender models:** all 10 tiles, 24 trees and 23 buildings rebuilt with extra detail — window frames/sills/mullions, doors with frames/steps/canopies, foundations and corner boards, dormers/chimneys/flower boxes/balconies, roof parapets/clutter/antennas/tanks, loading docks, conveyors, helipads, scoreboards, station platforms, fences, benches, lamps and landscaping — plus **23 upgraded tiers** with gilded trim, rooftop lanterns, flags, planters and sconces.
+- **Render verification:** **80/80 items green** in `sprites/manifest.json` (10 tiles, 24 trees, 23 buildings, 23 upgraded buildings), contact sheets refreshed.
+- **Upgrade UI check (Chromium):** opened Query on a house, clicked `Upgrade — $450`, verified `building.upgraded = 1`, `popCapacity 10 → 16`, HUD readout and ledger updated, Query card switched to **Status: Upgraded** with a green notice, and the building sprite resolved to `IMG` asset `building-house-upgraded` (97×74). **0 page/console errors.** Screenshots: `query-upgrade-before.png`, `query-upgrade-after.png`.
+- **README plates regenerated** with the new look: `render-hero.png`, `render-showcase.png` (all 46 base + upgraded sprites in pairs), `render-closeup.png`, `render-showcase-close.png`.
+- **Tests:** 153 passing (6 new upgrade-rule/action/query/sprite tests in `tests/upgrades.test.js`).
+- `node scripts/smoke.mjs`: 13/13 steps, 0 errors, 27.5 s.
 
 ## Manual / visual QA
 

@@ -36,6 +36,6 @@ test('birds, day/night factor and fractional projection behave', () => {
   assert.deepEqual(b, birdFlock(3));
   assert.ok(b[0].flap >= -1 && b[0].flap <= 1);
   for (let t = 0; t < 100; t += 9) { const f = dayNightFactor(t); assert.ok(f >= 0 && f <= 0.14); }
-  assert.deepEqual(fractionalTileToScreen(2, 2, { size: 8, rot: 0 }), { x: 0, y: 64 });
+  assert.deepEqual(fractionalTileToScreen(2, 2, { size: 8, rot: 0 }), { x: 0, y: 96 });
   assert.deepEqual(fractionalTileToScreen(1, 0, { size: 8, rot: 1 }), fractionalTileToScreen(7, 1, { size: 8, rot: 0 }));
 });

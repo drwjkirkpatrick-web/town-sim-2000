@@ -2,6 +2,7 @@
 // pushes a one-step undo snapshot, charges the treasury and mutates the state.
 import { ZONE, COSTS, zoneCost } from './catalog.js';
 import { inMap, tileAt, idx, pushEvent } from './state.js';
+import { upgradeBlockReason, upgradeCost } from './upgrades.js';
 
 const ok = (cost = 0, extra = {}) => ({ ok: true, cost, changed: true, ...extra });
 const no = (reason) => ({ ok: false, cost: 0, changed: false, reason });
@@ -303,6 +304,38 @@ export function buildingAt(state, x, y) {
   const t = tileAt(state, x, y);
   if (!t || t.building == null) return null;
   return state.buildings.find(b => b.id === t.building) || null;
+}
+
+// ---- Building upgrades -----------------------------------------------------
+// One paid renovation per building: raises capacity/output/coverage and flips
+// the art to the gilded upgraded variant. Recalculate power/water/fields via
+// refreshUtilities() after calling this.
+export function upgradeBuilding(state, b) {
+  const reason = upgradeBlockReason(state, b);
+  if (reason) return no(reason);
+  const cost = upgradeCost(b);
+  if (!canAfford(state, cost)) return { ok: false, cost, changed: false, reason: 'no-money' };
+  pushUndo(state);
+  b.upgraded = 1;
+  if (b.type === 'R' && b.popCapacity) {
+    b.popCapacity = Math.round(b.popCapacity * 1.6);
+  } else if ((b.type === 'C' || b.type === 'I') && b.jobCapacity) {
+    b.jobCapacity = Math.round(b.jobCapacity * 1.6);
+  }
+  if (b.kind === 'plant') {
+    b.output = Math.round((b.output || 0) * 1.5);
+    b.pollution = Math.round((b.pollution || 0) * 0.8);
+    b.upkeep = Math.round((b.upkeep || 0) * 1.25);
+  } else if (b.kind === 'pump' || b.kind === 'water-tower') {
+    b.capacity = Math.round((b.capacity || 0) * 1.5);
+    b.upkeep = Math.round((b.upkeep || 0) * 1.25);
+  } else if (b.radius) {
+    b.radius = Math.round(b.radius * 1.35) + 1;
+    b.upkeep = Math.round((b.upkeep || 0) * 1.35);
+  }
+  charge(state, cost, `Upgrade ${b.name}`, { x: b.x, y: b.y, buildingId: b.id });
+  pushEvent(state, 'upgrade', `${b.name} was upgraded — improved for the next chapter.`, { buildingId: b.id });
+  return ok(cost, { building: b });
 }
 
 // Convenience: apply a simple single-tile action by tool id. Used by the

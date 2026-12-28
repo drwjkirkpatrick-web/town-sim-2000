@@ -26,11 +26,11 @@ test('sprite plan covers house, apartment, shop, office and factory tiers', () =
 
 test('sprite geometry scales with footprint and cache stats start empty', () => {
   const g1 = geom(1, 1), g2 = geom(2, 2), g3 = geom(3, 3);
-  assert.equal(g1.halfW, 32); assert.equal(g1.halfH, 16);
-  assert.equal(g2.halfW, 64); assert.equal(g2.halfH, 32);
-  assert.equal(g3.halfW, 96); assert.equal(g3.halfH, 48);
+  assert.equal(g1.halfW, 48); assert.equal(g1.halfH, 24);
+  assert.equal(g2.halfW, 96); assert.equal(g2.halfH, 48);
+  assert.equal(g3.halfW, 144); assert.equal(g3.halfH, 72);
   assert.equal(g3.B.y, g3.halfH);
-  assert.deepEqual(g1.T, { x: 0, y: -16 });
+  assert.deepEqual(g1.T, { x: 0, y: -24 });
   assert.equal(typeof spriteCacheStats().size, 'number');
   assert.equal(buildingSmokeEmitters(null).length, 0);
 });

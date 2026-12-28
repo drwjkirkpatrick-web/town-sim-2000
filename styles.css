@@ -588,6 +588,14 @@ button { cursor: pointer; }
 .query-label { color: #554f42; }
 .query-value { font-family: var(--font-mono); font-size: 10px; text-align: right; }
 .query-reflection { margin: 0; padding: 7px 9px; background: #e7dec4; border-left: 4px solid #8a5b00; font-style: italic; line-height: 1.4; }
+.query-upgrade { display: flex; flex-direction: column; gap: 6px; padding: 7px 9px; background: #f4ecd2; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); }
+.query-upgrade-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 10px; }
+.query-upgrade-head strong { color: #17357f; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; }
+.query-upgrade-head span { font: 10px var(--font-mono); color: #5a4a24; }
+.query-upgrade .btn90 { align-self: flex-start; }
+.query-upgrade .btn90[disabled] { opacity: .6; cursor: not-allowed; }
+.query-upgrade-hint { font: 10px var(--font-mono); color: #7a3a22; }
+.query-notice { margin: 0; padding: 6px 9px; background: #dcefdc; border-left: 4px solid #2f7a3a; font: 10px var(--font-mono); color: #17431d; }
 
 /* ---- Graphs ------------------------------------------------------------ */
 .graphs-body { display: flex; flex-direction: column; gap: 8px; }

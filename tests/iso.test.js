@@ -39,8 +39,9 @@ test('iso projection matches 2:1 diamond geometry', () => {
   assert.deepEqual(tileToScreen(0, 1, { size }), { x: -HALF_W, y: HALF_H });
   assert.deepEqual(tileToScreen(1, 1, { size }), { x: 0, y: TILE_H });
   assert.deepEqual(projectUV(3, 2, 4), { x: HALF_W, y: 5 * HALF_H - 4 * ELEV_H });
-  assert.equal(TILE_W, 64);
-  assert.equal(TILE_H, 32);
+  assert.equal(TILE_W, 96);
+  assert.equal(TILE_H, 48);
+  assert.equal(ELEV_H, 12);
 });
 
 test('four rotations are bijections and round-trip every cell', () => {

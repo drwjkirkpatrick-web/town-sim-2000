@@ -70,9 +70,10 @@ let stateView = {
 };
 
 computePower(state); computeWater(state); computePopulationSnapshot(state); computeFields(state); updateDemand(state);
+const DEFAULT_VIEW_ZOOM = 1.15;
 const renderer = new CityRenderer(canvas);
 renderer.setState(state);
-renderer.centerOn(17, 27, 0.95);
+renderer.centerOn(17, 27, DEFAULT_VIEW_ZOOM);
 const placeholder = document.querySelector('#attract-placeholder');
 if (placeholder) placeholder.remove();
 
@@ -311,7 +312,11 @@ function placeChosenPlant(anchor) {
 
 function openQueryAt(tile) {
   if (!tile) return;
-  return openQueryCard(modalLayer, { getState: () => state, tile });
+  return openQueryCard(modalLayer, {
+    getState: () => state,
+    tile,
+    onChange: () => { refreshUtilities(); updateChrome(); renderer.render(); },
+  });
 }
 
 function openRailFlow() {
@@ -406,7 +411,7 @@ function toggleUnderground() {
 // ---- Title screen + New City ----------------------------------------------
 let titleIsOpen = true;
 
-function applyStateToView(next, { zoom = 1.05, center = null } = {}) {
+function applyStateToView(next, { zoom = DEFAULT_VIEW_ZOOM, center = null } = {}) {
   state = next;
   refreshUtilities();
   renderer.setState(state);
@@ -438,8 +443,8 @@ function startCity(next, { loaded = false, source = null } = {}) {
   closeAllModals();
   title.hide();
   titleIsOpen = false;
-  applyStateToView(next, { zoom: loaded ? renderer.camera.zoom : 1.05 });
-  if (!loaded) renderer.centerOn(state.terrain.center.x, state.terrain.center.y, 1.05);
+  applyStateToView(next, { zoom: loaded ? renderer.camera.zoom : DEFAULT_VIEW_ZOOM });
+  if (!loaded) renderer.centerOn(state.terrain.center.x, state.terrain.center.y, DEFAULT_VIEW_ZOOM);
   uiState.dense = false; uiState.underground = false;
   toolbar.setDense(false);
   toolbar.setUnderground(false);
@@ -820,7 +825,7 @@ updateMenuChecks();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget, DEFAULT_VIEW_ZOOM,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openHandbookFlow, setupScenario, evaluateScenario, checkMilestones, milestoneList, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,

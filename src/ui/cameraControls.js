@@ -1,6 +1,7 @@
 // Mouse, wheel and keyboard camera controls for the isometric canvas.
 // Left-drag is reserved for building tools; right/middle-drag (or Shift+left)
 // pans, the wheel zooms toward the cursor, and arrow/WASD keys pan as well.
+import { MIN_ZOOM, MAX_ZOOM } from '../render/renderer.js';
 export function initCameraControls({ canvas, renderer, statusCoords, onHover, isPanModifier }) {
   let panning = false;
   let panPointer = null;
@@ -61,7 +62,7 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
       const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
       const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
       const oldWorld = renderer.screenToWorld(pinch.mid.x, pinch.mid.y);
-      renderer.camera.zoom = Math.max(0.55, Math.min(1.8, renderer.camera.zoom * dist / pinch.dist));
+      renderer.camera.zoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, renderer.camera.zoom * dist / pinch.dist));
       renderer.camera.x = oldWorld.x - (mid.x - renderer.cssW / 2) / renderer.camera.zoom;
       renderer.camera.y = oldWorld.y - (mid.y - renderer.cssH / 2) / renderer.camera.zoom;
       renderer.clampCamera(); pinch = { dist, mid }; renderer.render();

@@ -20,7 +20,8 @@ docs/               research, plan, style guide, QA, screenshots
 - `createRng(seed)` (mulberry32 + string hash) is used for terrain, growth, hazards and tests. Simulation modules never call `Math.random()`; smoke/Playwright can pass random seeds only at founding.
 - `state` is a plain JSON-serialisable object: 64×64 `tiles`, `terrain` typed arrays, `buildings`, `stats`, `finance`, `demand`, `newspaper`, `history`, `milestones`, `tutorial`, `flags`, `scenarioId`.
 - Derived values (`_power`, `_water`, `_fields`, ordinance summary) are attached non-enumerably via `setDerived`, so saves never carry stale caches.
-- Grid coordinates are `x + y * size`; isometric maths lives in `core/iso.js` (64×32 diamonds, 8 px elevation steps, four rotations). Picking tests elevation-aware tile tops.
+- Grid coordinates are `x + y * size`; isometric maths lives in `core/iso.js` (96×48 diamonds, 12 px elevation steps, four rotations, `TILE_SCALE = 1.5` for legacy detail art). Picking tests elevation-aware tile tops.
+- Building upgrades live in `core/upgrades.js` (pure cost, eligibility, effect labels) and `actions.js` `upgradeBuilding()` (undo snapshot, ledger charge, capacity/output/radius mutation, `b.upgraded = 1`); `query.js` exposes upgrade cost/reason/effect to the Query card.
 
 ## Monthly simulation loop
 
@@ -38,7 +39,8 @@ All UI reads the same state; floating windows are non-modal and pause the clock 
 ## Renderer
 
 - Visible-tile culling; depth-sorted item list (`ground → wire → tree/landmark → building`); cached terrain tree sprites, cached procedural building sprites keyed by kind/variant/state.
-- Building sprite factory (`render/buildingSprites.js`) draws 12 base families plus 2×2 blocks and civic buildings, returning `meta` (smoke emitters, etc.); all pixels are code-drawn.
+- Building sprite factory (`render/buildingSprites.js`) draws 12 base families plus 2×2 blocks and civic buildings, returning `meta` (smoke emitters, etc.); all pixels are code-drawn. When the art pack is present it prefers `<asset>-upgraded` for upgraded buildings; the procedural path adds a gold crown/pennant overlay.
+- The renderer draws on 96×48 tile geometry (`TILE_W/TILE_H`), with connection-aware roads/rail/wires/pipes and landmarks/power badges/fire FX rescaled by `TILE_SCALE`; the camera defaults to 1.15× zoom in new cities (range 0.45–2.0).
 - Ambient layer adds deterministic cars along road links, factory/plant smoke, bird flock and a slow day/night tint; disabled under `prefers-reduced-motion`.
 - `renderer.perf` tracks frames, average/last ms and item count; `F3` shows the readout.
 

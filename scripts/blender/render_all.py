@@ -42,7 +42,17 @@ def all_items():
         import re
         names = re.findall(r"^\s*\('([a-z\-]+)', '(?:round|conifer|columnar|birch|willow|bush|dead)'", src, re.M)
         keys.extend('tree-%s' % n for n, in [(n,) for n in names])
-    return keys
+    # Upgraded building tiers are generated in a loop from the base items.
+    for k in list(keys):
+        if k.startswith('building-') and not k.endswith('-upgraded'):
+            keys.append(k + '-upgraded')
+    seen = set()
+    uniq = []
+    for k in keys:
+        if k not in seen:
+            seen.add(k)
+            uniq.append(k)
+    return uniq
 
 def blender_env():
     env = dict(os.environ)

@@ -1044,7 +1044,26 @@ export function chooseSpritePlan(b) {
 }
 
 function spriteKey(b) {
-  return [b.kind, b.type, b.source, b.variant, b.level, b.w, b.h, b.abandoned ? 1 : 0, b.family || ''].join('|');
+  return [b.kind, b.type, b.source, b.variant, b.level, b.w, b.h, b.abandoned ? 1 : 0, b.family || '', b.upgraded ? 'U' : ''].join('|');
+}
+
+// Procedural fallback upgrade cue: gold crown, pennant and a base ledger band.
+function drawUpgradeOverlay(ctx, G, meta) {
+  const topY = -(meta.height || 30) - 2;
+  ctx.save();
+  // gilded base band
+  ctx.fillStyle = '#e4b03a';
+  ctx.fillRect(-G.halfW * 0.86, -G.halfH * 0.5 - 7, G.halfW * 1.72, 3);
+  ctx.fillStyle = '#8a5f0a';
+  ctx.fillRect(-G.halfW * 0.86, -G.halfH * 0.5 - 4, G.halfW * 1.72, 1);
+  // rooftop gold plaque
+  polygon(ctx, [pt(0, topY - 6), pt(7, topY), pt(0, topY + 6), pt(-7, topY)], '#f2c14e', '#5a3d0a', 1);
+  // pennant pole + flag
+  ctx.strokeStyle = '#3a3326'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(0, topY - 5); ctx.lineTo(0, topY - 21); ctx.stroke();
+  ctx.fillStyle = '#b63a2c'; ctx.fillRect(1, topY - 21, 9, 6);
+  ctx.fillStyle = '#f6efd9'; ctx.fillRect(1, topY - 18, 9, 1);
+  ctx.restore();
 }
 
 export function getBuildingSprite(b) {
@@ -1098,6 +1117,7 @@ export function getBuildingSprite(b) {
   } else {
     meta = drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 20 + (b.level || 1) * 6 });
   }
+  if (b.upgraded) drawUpgradeOverlay(ctx, G, meta);
   ctx.restore();
 
   if (b.abandoned) {
@@ -1117,7 +1137,7 @@ export function getBuildingSprite(b) {
 }
 
 // Item id for the rendered art pack (null when the kind has no render).
-function renderedBuildingId(b) {
+export function renderedBuildingId(b) {
   const plan = chooseSpritePlan(b);
   if (plan.family === 'generic') return null;
   if (plan.family === 'plant') return 'building-' + (b.source || 'coal') + '-plant';
@@ -1127,11 +1147,23 @@ function renderedBuildingId(b) {
   return 'building-' + plan.family;
 }
 
+// Candidate asset ids in preference order: upgraded art first when upgraded.
+export function renderedBuildingIds(b) {
+  const base = renderedBuildingId(b);
+  if (!base) return [];
+  return b && b.upgraded ? [base + '-upgraded', base] : [base];
+}
+
 // Rendered building sprites (sprites/building-*.png): polished 3D renders
 // with the same footprint anchors; meta (smoke emitters etc.) comes from the
 // procedural pass so ambient life keeps working.
 function renderedBuildingSprite(b, meta, key) {
-  const art = getRenderAsset('buildings', renderedBuildingId(b));
+  const ids = renderedBuildingIds(b);
+  let art = null;
+  for (const id of ids) {
+    art = getRenderAsset('buildings', id);
+    if (art) break;
+  }
   if (!art) return null;
   let cv = art.img;
   if (b.abandoned) {

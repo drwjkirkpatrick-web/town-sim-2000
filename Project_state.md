@@ -1,8 +1,8 @@
 # Project State: Town Sim 2000
 
-> **Last updated:** 2026-12-27
-> **Current phase:** Complete — v1.1.0 released (visual variety + button polish)
-> **Overall health:** green — 142 tests passing, browser QA 13/13, zero console errors
+> **Last updated:** 2026-12-28
+> **Current phase:** Complete — v1.2.0 (high-density 96px renders, detailed models, building upgrades)
+> **Overall health:** green — 153 tests passing, browser QA 13/13, zero console errors, 80/80 rendered sprites green
 
 ---
 
@@ -14,7 +14,8 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - [x] Research dossier (`docs/RESEARCH.md`) and 50-prompt plan (`docs/PLAN.md`, `data/prompts.json`, `PROMPTS.md`)
 - [x] Prompts 01–48 complete: scaffold, 1990s chrome, seeded iso terrain, renderer/camera/tools, title and New City, clock/speeds, save/load/autosave, roads/rail/bridges, power, water + underground view, R/C/I light/dense zoning and overlays, procedural buildings, 2×2 blocks, construction/abandonment, civic services, budget, ordinances, approval + City Hall, fires/dispatch, natural disasters, The Town Crier, minimap, query, graphs, draggable windows, Web Audio sound desk, ambient life, handbook, scenarios, terraform tools, milestones, visual style guide, responsive mobile layout, accessibility, perf readout, integration/soak/prompt-contract tests, browser smoke QA, balance pass.
 - [x] `README.md`, `docs/ARCHITECTURE.md`, `docs/STYLE-GUIDE.md`, `docs/QA.md` + `docs/QA.json` written.
-- [x] **Blender sprite pipeline (2026-12-28):** `scripts/blender/ts2_render.py` + `render_all.py` render every tile, tree and building as polished 3D sprites (headless Cycles on the Jetson, game palette, auto-calibrated 2:1 dimetric camera, 2× supersample, tight-crop RGBA PNGs) into `sprites/` with per-item pixel-stat verification and contact sheets — 57/57 items green (10 tiles, 24 trees, 23 buildings), `sprites/manifest.json` records sizes and stats.
+- [x] **Blender sprite pipeline (2026-12-28):** `scripts/blender/ts2_render.py` + `render_all.py` render every tile, tree and building as polished 3D sprites (headless Cycles on the Jetson, game palette, auto-calibrated 2:1 dimetric camera, 2× supersample, tight-crop RGBA PNGs) into `sprites/` with per-item pixel-stat verification and contact sheets — **80/80 items green** (10 tiles, 24 trees, 23 buildings, 23 upgraded building tiers), re-rendered at 96 px tiles; `sprites/manifest.json` records sizes and stats.
+- [x] **v1.2.0 (2026-12-28):** 96×48 tiles (12 px elevation) + default zoom 1.15 and zoom range 0.45–2.0; procedural trees/landmarks/zones/wires/fire FX rescaled; every Blender model (tiles, trees, all 23 building kinds) upgraded with richer trim, frames, roof clutter, entrances and landscaping; 23 gilded upgraded renders; Query-window **Upgrade** option for every building kind (pure `core/upgrades.js` + `actions.upgradeBuilding`, undo/save/derived-cache integration, `building-*-upgraded` sprite swap and procedural overlay); 6 new tests (153 total); browser upgrade check 0 errors; README plates and contact sheets refreshed.
 
 ### In Progress
 - [x] **Prompt 49:** documentation set, link check, README, architecture, QA and state ledger.
@@ -32,8 +33,10 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 | Port 4180 | Avoids 4173 used by another local app | 2026-12-27 |
 
 ## 4. Verified Numbers
-- `npm test`: **147 pass / 0 fail** (incl. integration 24-month + 36-month soak, 10-year balance, prompt contract, a11y, perf soak, 24-style variety audit, UI polish checks).
-- `node scripts/smoke.mjs`: **13/13 steps**, 0 page errors/console errors, ~19 s; desktop 1280×800 and mobile 390×844; artifacts `docs/qa/smoke-*.png`, `docs/QA.json`.
+- `npm test`: **153 pass / 0 fail** (incl. integration 24-month + 36-month soak, 10-year balance, prompt contract, a11y, perf soak, 24-style variety audit, upgrade rules/actions/query/sprite tests, UI polish checks).
+- `node scripts/smoke.mjs`: **13/13 steps**, 0 page errors/console errors, ~27.5 s; desktop 1280×800 and mobile 390×844; artifacts `docs/qa/smoke-*.png`, `docs/QA.json`.
+- Upgrade browser check: Query → Upgrade on a house → `upgraded=1`, popCapacity 10→16, Query Status "Upgraded", sprite IMG `building-house-upgraded` (97×74), 0 console errors.
+- Blender pack: **80/80 green** (10 tiles, 24 trees, 23 buildings + 23 upgraded), contact sheets `sprites/sheet-*.png`.
 - Prompt contract: 50 sequential prompts, phases 10/11/10/10/9, every done prompt has evidence.
 
 ## 5. Blockers & Risks
@@ -41,7 +44,7 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - Relative asset paths matter on Pages project sites → keep all URLs relative (already true; no leading-slash imports in app code).
 
 ## 6. Next Step (only ONE)
-> **Next:** None required — v1.0.0 is live. Future ideas: additional scenarios, more civic buildings, shareable city seeds, and optional import/export polish.
+> **Next:** None required — v1.2.0 is complete. Future ideas: additional scenarios, more civic buildings, shareable city seeds, and optional import/export polish.
 
 ## 7. Environment & Tooling Notes
 - Node v22.22.2, npm 10.9.7; Chromium in `~/.cache/ms-playwright/chromium-1234/`; `playwright-core` resolvable from `/home/walker/node_modules`.
@@ -70,3 +73,5 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - 2026-12-27 — Prompt 49: README, architecture, QA, style guide, state ledger.
 - 2026-12-27 — Prompt 50: released v1.0.0 at https://drwjkirkpatrick-web.github.io/town-sim-2000/ (Pages verified HTTP 200, live Chromium check 0 errors).
 - 2026-12-27 — v1.1.0: 24 tree/shrub species, 24 styles for each of 9 major zone building families (216 looks), polished button system, variety contact sheets + in-game expo screenshot, 147 tests, smoke 13/13 — pushed live.
+- 2026-12-28 — Blender pipeline v2: 96 px tile density (TILE_PX=96), every tile/tree/building model enriched with trim, window frames, roof clutter, entrances and landscaping, plus 23 gilded `-upgraded` tiers; 80/80 renders green.
+- 2026-12-28 — v1.2.0: game tiles 96×48 (ELEV_H 12), default zoom 1.15, zoom 0.45–2.0, scaled procedural detail; added `core/upgrades.js`, `upgradeBuilding`, Query-card Upgrade panel, upgraded sprite routing + procedural overlay; 6 new tests (153 passing), smoke 13/13, browser upgrade check 0 errors, README plates refreshed.

@@ -2,7 +2,7 @@
 // later prompts add roads, zones, buildings and ambient life on top of the same
 // painter-sorted frame loop.
 import {
-  TILE_W, TILE_H, HALF_W, HALF_H, ELEV_H,
+  TILE_W, TILE_H, HALF_W, HALF_H, ELEV_H, TILE_SCALE,
   rotateGrid, tileToScreen, footprintGeometry, pointInTile, pickTile, screenToTile,
 } from '../core/iso.js';
 import { hash2d } from '../core/rng.js';
@@ -13,6 +13,10 @@ import { ambientCars, birdFlock, dayNightFactor, fractionalTileToScreen } from '
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
 import { getRenderAsset } from './renderAssets.js';
 import { TREE_VARIETIES } from '../core/variety.js';
+
+export const MIN_ZOOM = 0.45;
+export const MAX_ZOOM = 2.0;
+const DETAIL_K = TILE_SCALE; // 1.5: detail drawn at the original 64px basis
 
 export class CityRenderer {
   constructor(canvas, opts = {}) {
@@ -150,7 +154,7 @@ export class CityRenderer {
 
   setZoom(zoom, anchorScreen = null) {
     const old = this.camera.zoom;
-    const next = Math.max(0.55, Math.min(1.8, zoom));
+    const next = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom));
     if (next === old) return;
     if (anchorScreen) {
       const before = this.screenToWorld(anchorScreen.x, anchorScreen.y);
@@ -417,10 +421,11 @@ export class CityRenderer {
     const c = this.worldToScreen(p.x, p.y);
     const h = hash2d(item.x * 3 + 1, item.y * 5 - 2, t.seed + 177);
     const variant = Math.floor(h * TREE_VARIETIES) % TREE_VARIETIES;
+    const k = DETAIL_K * zoom;
     // Keep trees inside the diamond a little, and let them overlap nicely.
-    const ox = (hash2d(item.x, item.y, t.seed + 181) - 0.5) * 16 * zoom;
-    const oy = (hash2d(item.x, item.y, t.seed + 191) - 0.5) * 6 * zoom;
-    drawTree(ctx, c.x + ox, c.y + oy + 6 * zoom, variant, zoom);
+    const ox = (hash2d(item.x, item.y, t.seed + 181) - 0.5) * 16 * k;
+    const oy = (hash2d(item.x, item.y, t.seed + 191) - 0.5) * 6 * k;
+    drawTree(ctx, c.x + ox, c.y + oy + 6 * k, variant, zoom);
   }
 
   // ---- Tile overlays ------------------------------------------------------
@@ -516,7 +521,7 @@ export class CityRenderer {
 
     // Yellow centre dashes toward each connected edge
     ctx.strokeStyle = PALETTE.roadLine;
-    ctx.lineWidth = Math.max(1.5, Math.round(2 * zoom));
+    ctx.lineWidth = Math.max(1.5, Math.round(2 * zoom * DETAIL_K));
     ctx.lineCap = 'butt';
     const dash = (dx, dy) => {
       ctx.beginPath();
@@ -530,7 +535,7 @@ export class CityRenderer {
     if (mask & 8) dash(-hw / 2, -hh / 2);
     if (!mask) {
       ctx.fillStyle = PALETTE.roadLine;
-      const s = Math.max(2, Math.round(3 * zoom));
+      const s = Math.max(2, Math.round(3 * zoom * DETAIL_K));
       ctx.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), s, s);
     }
 
@@ -570,7 +575,7 @@ export class CityRenderer {
         const xx = cx + k * hw * 0.28 + r * hw * 0.10;
         const inside = Math.abs(xx - cx) / hw + Math.abs(yy - cy) / hh < 0.80;
         if (inside && hash2d(x * 7 + k, y * 11 + r, seed) > 0.22) {
-          ctx.fillRect(Math.round(xx), Math.round(yy), Math.max(2, Math.round(2 * zoom)), Math.max(2, Math.round(2 * zoom)));
+          ctx.fillRect(Math.round(xx), Math.round(yy), Math.max(2, Math.round(2 * zoom * DETAIL_K)), Math.max(2, Math.round(2 * zoom * DETAIL_K)));
         }
       }
     }
@@ -578,9 +583,9 @@ export class CityRenderer {
     const k = 0.86;
     ctx.beginPath();
     ctx.moveTo(cx, cy - hh * k); ctx.lineTo(cx + hw * k, cy); ctx.lineTo(cx, cy + hh * k); ctx.lineTo(cx - hw * k, cy); ctx.closePath();
-    ctx.strokeStyle = colors.edge; ctx.lineWidth = Math.max(1, 1.3 * zoom); ctx.stroke();
+    ctx.strokeStyle = colors.edge; ctx.lineWidth = Math.max(1, 1.3 * zoom * DETAIL_K); ctx.stroke();
     // Letter glyph (also the colour-blind cue)
-    const fs = Math.max(9, Math.round(12 * zoom));
+    const fs = Math.max(9, Math.round(12 * zoom * DETAIL_K));
     ctx.font = `900 ${fs}px "Lucida Console", "DejaVu Sans Mono", monospace`;
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(10,16,10,0.72)';
@@ -589,12 +594,13 @@ export class CityRenderer {
     ctx.fillText(colors.letter, cx, cy);
     if (tile.dense) {
       // Stacked bars in the lower-right corner signal dense zoning.
+      const dz = zoom * DETAIL_K;
       const baseX = cx + hw * 0.34, baseY = cy + hh * 0.30;
       for (let i = 0; i < 3; i++) {
         ctx.fillStyle = '#191919';
-        ctx.fillRect(Math.round(baseX - 6 * zoom), Math.round(baseY + i * 4 * zoom - 1), Math.round(12 * zoom), Math.max(2, Math.round(2 * zoom)));
+        ctx.fillRect(Math.round(baseX - 6 * dz), Math.round(baseY + i * 4 * dz - 1), Math.round(12 * dz), Math.max(2, Math.round(2 * dz)));
         ctx.fillStyle = i === 0 ? '#f7e6a8' : '#fffbe8';
-        ctx.fillRect(Math.round(baseX - 5 * zoom), Math.round(baseY + i * 4 * zoom), Math.round(10 * zoom), Math.max(1, Math.round(1 * zoom)));
+        ctx.fillRect(Math.round(baseX - 5 * dz), Math.round(baseY + i * 4 * dz), Math.round(10 * dz), Math.max(1, Math.round(1 * dz)));
       }
     }
   }
@@ -606,7 +612,7 @@ export class CityRenderer {
       const len = Math.hypot(dx, dy) || 1;
       const ux = dx / len, uy = dy / len;
       const px = -uy, py = ux;
-      const half = Math.max(4, 7 * zoom);
+      const half = Math.max(4, 7 * zoom * DETAIL_K);
       const quad = (w) => [ptLocal(cx + px * w, cy + py * w), ptLocal(cx + dx + px * w, cy + dy + py * w), ptLocal(cx + dx - px * w, cy + dy - py * w), ptLocal(cx - px * w, cy - py * w)];
       const fillPoly = (pts, fill) => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
       fillPoly(quad(half), '#7a6957');
@@ -652,7 +658,7 @@ export class CityRenderer {
     const active = !!(w && w.active && w.active[i]);
     const outer = active ? '#0b3a70' : '#2b3446';
     const core = active ? '#59d4ff' : '#72819b';
-    const lw = Math.max(2, Math.round(5 * zoom));
+    const lw = Math.max(2, Math.round(5 * zoom * DETAIL_K));
     const edgePts = [
       [1, cx + hw / 2, cy - hh / 2], [2, cx + hw / 2, cy + hh / 2],
       [4, cx - hw / 2, cy + hh / 2], [8, cx - hw / 2, cy - hh / 2],
@@ -666,7 +672,7 @@ export class CityRenderer {
       ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
     }
     // Junction box
-    const r = Math.max(3, Math.round(6 * zoom));
+    const r = Math.max(3, Math.round(6 * zoom * DETAIL_K));
     ctx.fillStyle = outer;
     ctx.fillRect(Math.round(cx - r), Math.round(cy - r * 0.7), r * 2, Math.round(r * 1.4));
     ctx.fillStyle = core;
@@ -687,7 +693,7 @@ export class CityRenderer {
   drawWireItem(item) {
     const st = this.state, ctx = this.ctx;
     if (!st) return;
-    const t = st.terrain, zoom = this.camera.zoom;
+    const t = st.terrain, zoom = this.camera.zoom * DETAIL_K;
     const { x, y, elev } = item;
     const c = this.tileScreen(x, y, elev);
     const mask = wireMask(st, x, y);
@@ -778,7 +784,7 @@ export class CityRenderer {
     const tile = st.tiles[item.i];
     const c = this.tileScreen(item.x, item.y, item.elev);
     const cx = c.x, cy = c.y;
-    const z = zoom;
+    const z = zoom * DETAIL_K;
     ctx.lineJoin = 'miter';
     // stone pad
     ctx.fillStyle = '#b9b4a4'; ctx.strokeStyle = '#2b2820'; ctx.lineWidth = 1;
@@ -809,7 +815,7 @@ export class CityRenderer {
   drawDisasterFx() {
     const st = this.state, ctx = this.ctx;
     if (!st) return;
-    const zoom = this.camera.zoom, time = this.time;
+    const zoom = this.camera.zoom * DETAIL_K, time = this.time;
     // Fires on buildings
     for (const f of st.fires || []) {
       const b = st.buildings.find(b => b.id === f.buildingId);
@@ -868,7 +874,7 @@ export class CityRenderer {
     if (!st || this.underground) return;
     const p = st._power;
     if (!p) return;
-    const ctx = this.ctx, t = st.terrain, zoom = this.camera.zoom;
+    const ctx = this.ctx, t = st.terrain, zoom = this.camera.zoom * DETAIL_K;
     const size = st.size;
     const drawBadge = (x, y) => {
       ctx.fillStyle = '#1b1b1b';

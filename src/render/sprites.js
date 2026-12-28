@@ -3,8 +3,11 @@
 // deliberate pixels when the canvas is scaled at high DPI.
 import { hash2d } from '../core/rng.js';
 import { TREE_VARIETIES } from '../core/variety.js';
+import { TILE_W } from '../core/iso.js';
 import { PALETTE } from './palette.js';
 import { getRenderAsset } from './renderAssets.js';
+
+const TREE_ART_SCALE = TILE_W / 64; // procedural trees match the 96px tile grid
 
 export function createCanvas(w, h) {
   const c = document.createElement('canvas');
@@ -129,7 +132,9 @@ function roundCanopy(ctx, AX, AY, variant, species, big = 17) {
 
 function drawTreeSprite(variant) {
   const W = 56, H = 66, AX = 28, AY = 58;
-  const { canvas, ctx } = createCanvas(W, H);
+  const S = TREE_ART_SCALE;
+  const { canvas, ctx } = createCanvas(Math.ceil(W * S), Math.ceil(H * S));
+  ctx.scale(S, S);
   const v = ((Math.trunc(Number(variant)) || 0) % TREE_VARIETIES + TREE_VARIETIES) % TREE_VARIETIES;
   const species = TREE_SPECIES[v];
   // Ground shadow
@@ -197,7 +202,7 @@ function drawTreeSprite(variant) {
   } else {
     roundCanopy(ctx, AX, AY, v, species, 16 + (v % 3));
   }
-  return { canvas, ax: AX, ay: AY, variant: v, species: species.name, kind: species.kind };
+  return { canvas, ax: AX * S, ay: AY * S, variant: v, species: species.name, kind: species.kind };
 }
 
 let treeCache = null;

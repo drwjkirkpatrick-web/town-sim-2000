@@ -5,6 +5,7 @@ import { getPower, isTilePowered } from './power.js';
 import { getWater, isTileWatered } from './water.js';
 import { ZONE_INFO } from './catalog.js';
 import { roadMask, countMaskBits } from './networks.js';
+import { upgradeBlockReason, upgradeCost, upgradeEffectLabel } from './upgrades.js';
 
 const REFLECTIONS = [
   'Every lot is a promise the budget has to keep.',
@@ -41,6 +42,10 @@ export function inspectTile(state, x, y) {
       residents: b.residents || 0, jobs: b.jobs || 0, abandoned: !!b.abandoned, construction: b.construction || 0,
       powered: !!b.powered, watered: !!b.watered, age: Math.max(0, state.monthIndex - (b.builtMonth || state.monthIndex)),
       upkeep: b.upkeep || 0, radius: b.radius || 0, output: b.output || 0,
+      popCapacity: b.popCapacity || 0, jobCapacity: b.jobCapacity || 0, capacity: b.capacity || 0,
+      pollution: b.pollution || 0, upgraded: !!b.upgraded,
+      upgradeCost: upgradeCost(b), upgradeEffect: upgradeEffectLabel(b),
+      upgradeReason: upgradeBlockReason(state, b),
     } : null,
     powered: isTilePowered(state, x, y),
     power: isTilePowered(state, x, y),

@@ -6,11 +6,14 @@
 //   screenY = (u + v) * HALF_H - elevation * ELEV_H
 // where (u,v) = rotateGrid(x,y,size,rot).
 
-export const TILE_W = 64;
-export const TILE_H = 32;
+// 96x48 tiles (1.5x the original 64x32 density) keep the Blender art crisp:
+// the sprite pack is rendered at the same 96px tile width.
+export const TILE_W = 96;
+export const TILE_H = 48;
 export const HALF_W = TILE_W / 2;
 export const HALF_H = TILE_H / 2;
-export const ELEV_H = 8;
+export const ELEV_H = 12;
+export const TILE_SCALE = TILE_W / 64; // scale factor for 64px-basis detail art
 export const MAX_ELEV = 7;
 
 export function rotateGrid(x, y, size, rot = 0) {
