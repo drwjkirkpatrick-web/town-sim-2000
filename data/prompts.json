@@ -92,8 +92,8 @@
       "dependsOn": [
         2
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "node --test tests/iso.test.js — 7/7 pass (rng + iso/rotation/elevation picking)"
     },
     {
       "id": 4,
