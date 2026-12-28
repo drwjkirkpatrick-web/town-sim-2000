@@ -8,7 +8,7 @@
 [![License](https://img.shields.io/badge/license-MIT-6b6b6b)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/runtime%20deps-zero-f2c14e)](#architecture)
 
-![Town Sim 2000 city view](docs/qa/smoke-city.png)
+![Town Sim 2000 city view — Maple Hollow](docs/qa/render-hero.png)
 
 Town Sim 2000 is an original, zero-dependency browser city builder in the spirit of the classic 1990s isometric simulators. Found a town in a green valley, zone neighborhoods and main streets, string power lines from a coal plant, pump water from the lake, watch little houses and shops rise, set taxes, pass ordinances, survive the occasional tornado, and read what *The Town Crier* has to say about your approval rating.
 
@@ -25,9 +25,12 @@ env -u PYTHONPATH -u PYTHONHOME python3.10 scripts/blender/render_all.py --group
 - `scripts/blender/ts2_render.py` models each item with the exact hex colors from `src/render/` (palette.js, TREE_SPECIES, the building style tables), renders one item per run on a self-calibrating 2:1 dimetric camera (unit tile = 64 px, game pixel heights preserved), and writes transparent RGBA PNGs.
 - `render_all.py` runs items one at a time, verifies every PNG numerically (opaque fraction, brightness), tight-crops the 2× supersample, and builds `sprites/manifest.json` plus contact sheets (`sprites/sheet-*.png`).
 - Current state: **57/57 green** — 10 tiles (incl. zone glyphs R/C/I), all 24 tree species, 23 buildings (houses through stadium).
+- Contact sheets: [tiles](sprites/sheet-tiles.png) · [trees](sprites/sheet-trees.png) · [buildings](sprites/sheet-buildings.png).
 - Jetson-specific: denoising must be off (`scene.cycles.use_denoising = False` — the arm64 OpenImageDenoise outputs solid black), camera/sun rotations must be set explicitly (background renders ignore TRACK_TO constraints), and `PYTHONPATH` must be stripped when launching Blender.
 
-These are reference/polish assets for UI work — the game itself still draws everything in code at runtime.
+The game loads `sprites/manifest.json` at boot and swaps the renders in for the procedural art: textured grass/water/beach tiles (blitted inside the tile diamond), all 24 tree species and all 23 building kinds. When the pack is absent the renderer falls back to its procedural drawing, so the game runs with or without `sprites/`. Ground that is drawn connection-aware in code — cliffs, roads, rail, power lines, zone overlays — keeps its procedural rendering; those rendered tiles stay in `sprites/` for later.
+
+![Every building kind in the rendered art pack, in game](docs/qa/render-showcase.png)
 
 ## Play
 
@@ -53,7 +56,7 @@ Then pick **New City…** on the title screen. Keep the seed if you want the sam
 ## What's in the box
 
 - **A living valley:** 64×64 seeded terrain with a lake, shoreline, hills and **24 original tree and shrub species** — oaks, maples, birches, pines, spruces, poplars, cypresses, cherries, willows, autumn foliage, berry bushes and even a weathered snag — drawn as crisp 2:1 isometric tiles with elevation-aware picking, hover and drag previews.
-- **A richer skyline:** every major zone family gets **24 distinct building varieties** — 24 houses, 24 apartments, 24 apartment blocks, 24 shops, 24 offices, 24 office blocks, 24 factories, 24 large factories and 24 factory complexes — built from a 24-color palette bank plus varied storeys, roofs, dormers, porches, balconies, towers, pools, sawtooth roofs, stacks, tanks, cafés, gardens and signs.
+- **A richer skyline:** every major zone family knows **24 building varieties** — 24 houses, 24 apartments, 24 apartment blocks, 24 shops, 24 offices, 24 office blocks, 24 factories, 24 large factories and 24 factory complexes — built from a 24-color palette bank plus varied storeys, roofs, dormers, porches, balconies, towers, pools, sawtooth roofs, stacks, tanks, cafés, gardens and signs. That is the procedural art (drawn when the render pack is absent); with the pack loaded each family shows its polished Blender render.
 - **Real city mechanics:** R/C/I light and dense zoning, roads, rail, bridges, power grid, water pumps/towers/mains, construction delays, abandonment, land value, pollution, crime, education, health, fire/police coverage, demand, tax base, bonds and a monthly ledger.
 - **The 1990s desktop experience:** beveled silver windows, painted pixel wordmark, City Desk quickbar, 30 hand-built pixel icons, floating draggable windows, newsprint front pages, sound effects and an optional synthesized pad. Every button shares one polished bevel system with crisp hover, pressed, selected and focus states.
 - **City Hall:** approval score, advisor cards, twelve ordinances, budget taxes/funding, and a Mayor's Handbook that ticks off first steps.
@@ -64,13 +67,13 @@ Then pick **New City…** on the title screen. Keep the seed if you want the sam
 
 ## Visual variety
 
-The town is drawn from a palette bank in `src/render/variety.js` and a species list in `src/render/sprites.js` — no external sprites. Each of the nine major zone families has 24 unique procedural looks; growth rolls variants across the full 24-style range.
+The shipped look comes from the Blender render pack: 24 tree species, 23 building kinds and textured terrain tiles (see above). Underneath, `src/render/variety.js` and `src/render/sprites.js` still hold the full procedural art — nine major zone families with 24 styles each and 24 tree species — and that is exactly what the game draws whenever the render pack is absent.
 
-![Variety town](docs/qa/variety-town.png)
+![In-game close-up in the rendered art pack](docs/qa/render-closeup.png)
 
-![24 tree species](docs/qa/variety-trees.png)
+![24 tree species — rendered](sprites/sheet-trees.png)
 
-More contact sheets: [houses](docs/qa/variety-house.png) · [apartments](docs/qa/variety-apartment.png) · [apartment blocks](docs/qa/variety-apartment-block.png) · [shops](docs/qa/variety-shop.png) · [offices](docs/qa/variety-office.png) · [office blocks](docs/qa/variety-office-block.png) · [factories](docs/qa/variety-factory.png) · [large factories](docs/qa/variety-factory-large.png) · [factory complexes](docs/qa/variety-factory-complex.png).
+Procedural fallback sheets: [town](docs/qa/variety-town.png) · [trees](docs/qa/variety-trees.png) · [houses](docs/qa/variety-house.png) · [apartments](docs/qa/variety-apartment.png) · [apartment blocks](docs/qa/variety-apartment-block.png) · [shops](docs/qa/variety-shop.png) · [offices](docs/qa/variety-office.png) · [office blocks](docs/qa/variety-office-block.png) · [factories](docs/qa/variety-factory.png) · [large factories](docs/qa/variety-factory-large.png) · [factory complexes](docs/qa/variety-factory-complex.png).
 
 ## Controls
 
