@@ -131,8 +131,8 @@
         3,
         4
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Chromium screenshot docs/qa/prompt-05.png — lake, hills, cliffs, beach and trees reviewed with vision; zero console errors"
     },
     {
       "id": 6,
