@@ -77,3 +77,21 @@ export function applyDrag(state, tool, start, end, opts = {}) {
   }
   return { tool, cells: cells.length, placed, cost, reasons, stopped };
 }
+
+// Footprint helpers for single-building tools (plants, services).
+export function footprintCells(anchor, w, h) {
+  const cells = [];
+  for (let dy = 0; dy < h; dy++) for (let dx = 0; dx < w; dx++) cells.push({ x: anchor.x + dx, y: anchor.y + dy });
+  return cells;
+}
+
+export function footprintValid(state, cells) {
+  for (const c of cells) {
+    if (c.x < 0 || c.y < 0 || c.x >= state.size || c.y >= state.size) return false;
+    const t = tileAt(state, c.x, c.y);
+    const i = idx(state, c.x, c.y);
+    if (state.terrain.water[i] || state.terrain.beach[i]) return false;
+    if (!t || t.building != null || t.road || t.rail || t.landmark) return false;
+  }
+  return true;
+}

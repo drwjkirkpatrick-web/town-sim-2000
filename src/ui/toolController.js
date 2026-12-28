@@ -1,6 +1,6 @@
 // Left-mouse drag controller for building tools. Right/middle/Shift drags are
 // left to cameraControls, so building and panning never fight each other.
-import { planCells, previewCost } from '../core/placement.js';
+import { planCells, previewCost, footprintCells, footprintValid } from '../core/placement.js';
 
 export function initToolController({ canvas, renderer, getState, getUiState, onApply, onPreview }) {
   let drag = null;
@@ -17,13 +17,23 @@ export function initToolController({ canvas, renderer, getState, getUiState, onA
   function refreshPreview(endTile) {
     if (!drag) return;
     const state = getState();
-    const cells = planCells(drag.tool, drag.start, endTile);
-    const cost = previewCost(state, drag.tool, cells, { dense: drag.dense });
+    const ui = getUiState();
+    let cells, cost, valid;
+    if (ui?.footprint) {
+      cells = footprintCells(endTile, ui.footprint.w, ui.footprint.h);
+      cost = Number(ui.fixedCost) || 0;
+      valid = footprintValid(state, cells) && cost <= state.money;
+    } else {
+      cells = planCells(drag.tool, drag.start, endTile);
+      cost = previewCost(state, drag.tool, cells, { dense: drag.dense });
+      valid = cost <= state.money;
+    }
     const info = {
-      tool: drag.tool, cells: cells.length, cost, affordable: cost <= state.money,
+      tool: drag.tool, cells: cells.length, cost, affordable: valid,
       start: drag.start, end: { x: endTile.x, y: endTile.y },
+      anchor: { x: endTile.x, y: endTile.y },
     };
-    renderer.preview = { cells, tool: drag.tool, valid: info.affordable };
+    renderer.preview = { cells, tool: drag.tool, valid };
     onPreview?.(info);
     renderer.render();
   }
@@ -61,7 +71,7 @@ export function initToolController({ canvas, renderer, getState, getUiState, onA
     canvas.releasePointerCapture?.(ev.pointerId);
     canvas.classList.remove('dragging-tool');
     renderer.preview = null;
-    if (!cancelled) onApply?.({ tool: d.tool, start: d.start, end: d.last, dense: d.dense });
+    if (!cancelled) onApply?.({ tool: d.tool, start: d.start, end: d.last, dense: d.dense, anchor: getUiState()?.footprint ? { x: d.last.x, y: d.last.y } : null });
     renderer.render();
   }
 

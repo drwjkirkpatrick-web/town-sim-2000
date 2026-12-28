@@ -7,7 +7,8 @@ import {
 } from '../core/iso.js';
 import { hash2d } from '../core/rng.js';
 import { PALETTE } from './palette.js';
-import { roadMask } from '../core/networks.js';
+import { roadMask, wireMask } from '../core/networks.js';
+import { getBuildingSprite } from './buildingSprites.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
 
 export class CityRenderer {
@@ -226,6 +227,7 @@ export class CityRenderer {
       else if (item.kind === 'tree') this.drawTreeItem(item);
       else if (item.kind === 'building') this.drawBuildingItem(item);
     }
+    this.drawPowerWarnings();
     if (this.preview) this.drawPreview();
     if (this.hover) this.drawHover();
     this.drawFrameOverlays();
@@ -446,8 +448,55 @@ export class CityRenderer {
   drawZoneOverlay() {}
   drawRail() {}
   drawPipe() {}
-  drawWireItem() {}
-  drawBuildingItem() {}
+  drawWireItem(item) {
+    const st = this.state, ctx = this.ctx;
+    if (!st) return;
+    const t = st.terrain, zoom = this.camera.zoom;
+    const { x, y, elev } = item;
+    const c = this.tileScreen(x, y, elev);
+    const mask = wireMask(st, x, y);
+    const dirs = [
+      [1, 0, -1], [2, 1, 0], [4, 0, 1], [8, -1, 0],
+    ];
+    ctx.strokeStyle = '#26221d';
+    ctx.lineWidth = Math.max(1, 1.4 * zoom);
+    for (const [bit, dx, dy] of dirs) {
+      if (!(mask & bit)) continue;
+      const nx = x + dx, ny = y + dy;
+      const ne = t.height[ny * t.size + nx] || 0;
+      const n = this.tileScreen(nx, ny, ne);
+      const sag = 4 * zoom;
+      ctx.beginPath();
+      ctx.moveTo(c.x, c.y - 14 * zoom);
+      ctx.quadraticCurveTo((c.x + n.x) / 2, (c.y + n.y) / 2 - 12 * zoom + sag, n.x, n.y - 14 * zoom);
+      ctx.stroke();
+    }
+    // Pylon: wooden pole with two crossarms and a tiny insulator.
+    const ph = 23 * zoom, arm = 8 * zoom;
+    ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = Math.max(2, 2.2 * zoom); ctx.lineCap = 'butt';
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(c.x, c.y - ph); ctx.stroke();
+    ctx.strokeStyle = '#6f5a42'; ctx.lineWidth = Math.max(1, 1.4 * zoom);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y - 2 * zoom); ctx.lineTo(c.x, c.y - ph - 1); ctx.stroke();
+    ctx.strokeStyle = '#2c2117'; ctx.lineWidth = Math.max(1, 1.5 * zoom);
+    ctx.beginPath(); ctx.moveTo(c.x - arm, c.y - ph + 3 * zoom); ctx.lineTo(c.x + arm, c.y - ph + 3 * zoom); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(c.x - arm * 0.7, c.y - ph + 8 * zoom); ctx.lineTo(c.x + arm * 0.7, c.y - ph + 8 * zoom); ctx.stroke();
+    ctx.fillStyle = '#d9d2bd';
+    ctx.fillRect(Math.round(c.x - arm - 1), Math.round(c.y - ph + 2 * zoom), Math.max(2, 2 * zoom), Math.max(2, 2 * zoom));
+    ctx.fillRect(Math.round(c.x + arm - 1), Math.round(c.y - ph + 2 * zoom), Math.max(2, 2 * zoom), Math.max(2, 2 * zoom));
+  }
+
+  drawBuildingItem(item) {
+    const ctx = this.ctx, st = this.state, b = item.building;
+    if (!st) return;
+    const zoom = this.camera.zoom, s = st.size;
+    const cxCell = b.x + Math.floor(b.w / 2), cyCell = b.y + Math.floor(b.h / 2);
+    const elev = st.terrain.height[cyCell * s + cxCell] || 0;
+    const g = footprintGeometry(b.x, b.y, b.w, b.h, { size: s, rot: this.camera.rot, elevation: elev });
+    const c = this.worldToScreen(g.center.x, g.center.y);
+    const spr = getBuildingSprite(b);
+    ctx.drawImage(spr.canvas, Math.round(c.x - spr.ax * zoom), Math.round(c.y - spr.ay * zoom), Math.round(spr.w * zoom), Math.round(spr.h * zoom));
+  }
+
 
   drawPreview() {
     const ctx = this.ctx, t = this.terrain, p = this.preview;
@@ -482,6 +531,36 @@ export class CityRenderer {
       ctx.closePath();
       ctx.lineWidth = 2.5; ctx.strokeStyle = p.valid === false ? '#6b120a' : '#1b1b1b'; ctx.stroke();
       ctx.lineWidth = 1; ctx.strokeStyle = p.valid === false ? '#ffb0a6' : '#fff7c2'; ctx.stroke();
+    }
+  }
+
+  // Small yellow lightning badge marks zoned tiles that still lack power.
+  drawPowerWarnings() {
+    const st = this.state;
+    if (!st) return;
+    const p = st._power;
+    if (!p) return;
+    const ctx = this.ctx, t = st.terrain, zoom = this.camera.zoom;
+    const size = st.size;
+    const drawBadge = (x, y) => {
+      ctx.fillStyle = '#1b1b1b';
+      ctx.fillRect(Math.round(x - 6 * zoom), Math.round(y - 6 * zoom), Math.round(12 * zoom), Math.round(12 * zoom));
+      ctx.fillStyle = '#f2c14e';
+      const u = zoom;
+      ctx.beginPath();
+      ctx.moveTo(x + 1 * u, y - 5 * u); ctx.lineTo(x - 3 * u, y + 1 * u); ctx.lineTo(x, y + 1 * u);
+      ctx.lineTo(x - 1 * u, y + 5 * u); ctx.lineTo(x + 4 * u, y - 1 * u); ctx.lineTo(x + 1 * u, y - 1 * u);
+      ctx.closePath(); ctx.fill();
+    };
+    for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+      const i = y * size + x;
+      const tile = st.tiles[i];
+      if (!tile || tile.building != null) continue;
+      if (!tile.zone) continue;
+      if (p.tileGrid[i] && !p.shortage) continue;
+      const scr = this.tileScreen(x, y, t.height[i]);
+      if (scr.x < -20 || scr.y < -20 || scr.x > this.cssW + 20 || scr.y > this.cssH + 20) continue;
+      drawBadge(scr.x + 10 * zoom, scr.y - 4 * zoom);
     }
   }
 

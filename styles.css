@@ -437,6 +437,21 @@ button { cursor: pointer; }
 .save-status { min-height: 16px; font-size: 11px; font-weight: 700; color: #1d5c2c; }
 .save-status.error { color: #9a1d16; }
 
+/* ---- Plant picker ------------------------------------------------------ */
+.picker-body { display: flex; flex-direction: column; gap: 10px; }
+.plant-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.plant-card {
+  display: flex; flex-direction: column; gap: 5px; padding: 8px; background: #d2d0c8;
+  border: 2px solid; border-color: var(--silver-hi) var(--silver-dark) var(--silver-dark) var(--silver-hi);
+}
+.plant-head { display: flex; align-items: center; gap: 8px; }
+.plant-head canvas { width: 32px; height: 32px; image-rendering: pixelated; background: #b8b8b6; padding-left: 4px; border: 1px solid #444; }
+.plant-head strong { display: block; font-size: 13px; }
+.plant-specs { display: block; font: 700 10px var(--font-mono); color: #1d4f90; }
+.plant-card p { margin: 0; font-size: 11px; line-height: 1.35; color: #34322e; flex: 1; }
+.plant-stats { display: flex; flex-wrap: wrap; gap: 4px 8px; font: 10px var(--font-mono); color: #444; }
+.plant-card .plant-pick { align-self: flex-start; margin-top: 2px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

@@ -100,3 +100,10 @@ export function pushEvent(state, type, message, meta = {}) {
   if (state.events.length > 80) state.events.splice(0, state.events.length - 80);
   return ev;
 }
+
+// Derived caches (power grid, coverage maps) live on the state for fast
+// rendering, but are non-enumerable so save payloads never include them.
+export function setDerived(state, key, value) {
+  Object.defineProperty(state, key, { value, writable: true, configurable: true, enumerable: false });
+  return value;
+}

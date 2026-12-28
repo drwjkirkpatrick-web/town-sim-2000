@@ -286,8 +286,8 @@
       "dependsOn": [
         12
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 52/52 incl. 5 power tests; Chromium: picker→coal plant 600 MW→5 wire tiles; preview 9 tiles; docs/qa/prompt-13.png + picker reviewed"
     },
     {
       "id": 14,

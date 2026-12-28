@@ -8,10 +8,13 @@ import { initTitleScreen } from './ui/title.js';
 import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
 import { openSaveWindow } from './ui/saveWindow.js';
+import { openPlantPicker } from './ui/plantPicker.js';
 import { initToolController } from './ui/toolController.js';
 import { createCityState } from './core/state.js';
 import { applyDrag } from './core/placement.js';
-import { undo } from './core/actions.js';
+import { undo, placeBuilding } from './core/actions.js';
+import { computePower } from './core/power.js';
+import { PLANT_BY_ID } from './core/catalog.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
 import { createClock, advanceClock, setSpeed, togglePause, formatGameDate, speedLabel } from './core/clock.js';
@@ -35,6 +38,7 @@ let stateView = {
   renderer: null,
 };
 
+computePower(state);
 const renderer = new CityRenderer(canvas);
 renderer.setState(state);
 renderer.centerOn(17, 27, 0.95);
@@ -80,7 +84,7 @@ const cameraControls = initCameraControls({
 // ---- Building tools on the canvas ------------------------------------------
 // `supportedTools` grows prompt by prompt; anything not yet wired gives a
 // friendly status message instead of silently failing.
-const supportedTools = new Set(['road']);
+const supportedTools = new Set(['road', 'wire']);
 const toolController = initToolController({
   canvas,
   renderer,
@@ -91,13 +95,18 @@ const toolController = initToolController({
     const cost = formatMoney(info.cost);
     statusHint.textContent = `${item?.name || info.tool}: ${info.cells} tile${info.cells === 1 ? '' : 's'} · ${cost}${info.affordable ? '' : ' — not enough funds'}`;
   },
-  onApply: ({ tool, start, end, dense }) => {
+  onApply: ({ tool, start, end, dense, anchor }) => {
+    if (tool === 'power-plant') {
+      placeChosenPlant(anchor || end);
+      return;
+    }
     if (!supportedTools.has(tool)) {
       const item = toolById.get(tool);
       statusHint.textContent = `${item?.name || tool} arrives in a later build prompt.`;
       return;
     }
     const res = applyDrag(state, tool, start, end, { dense });
+    computePower(state);
     updateChrome();
     renderer.render();
     if (res.placed > 0) {
@@ -114,7 +123,7 @@ const toolController = initToolController({
 
 // ---- Tool palette + City Desk ---------------------------------------------
 const tooltip = createTooltip(tooltipEl);
-const uiState = { tool: 'pointer', dense: false, underground: false };
+const uiState = { tool: 'pointer', dense: false, underground: false, plantId: null, footprint: null, fixedCost: null };
 const toolById = new Map(ALL_TOOLS.map(t => [t.id, t]));
 
 function setStatusForTool(item) {
@@ -161,9 +170,11 @@ function setGameSpeed(speed) {
 }
 
 function selectTool(id) {
+  if (id === 'power-plant') { openPlantFlow(); return; }
   const item = toolById.get(id);
   if (!item || item.action || item.toggle) return;
   uiState.tool = id;
+  uiState.plantId = null; uiState.footprint = null; uiState.fixedCost = null;
   renderer.preview = null;
   renderer.hover = null;
   toolbar.setActive(id);
@@ -172,6 +183,42 @@ function selectTool(id) {
     statusHint.textContent = 'Right-drag to pan · wheel to zoom · hover a tile to read it.';
   }
   window.dispatchEvent(new CustomEvent('town:tool', { detail: { tool: id, dense: uiState.dense } }));
+}
+
+function openPlantFlow() {
+  openPlantPicker(modalLayer, {
+    onChoose: (plant) => {
+      if (!plant) return;
+      uiState.tool = 'power-plant';
+      uiState.plantId = plant.id;
+      uiState.footprint = { w: plant.w, h: plant.h };
+      uiState.fixedCost = plant.cost;
+      toolbar.setActive('power-plant');
+      canvas.classList.add('tool-cursor');
+      statusTool.textContent = plant.name;
+      statusHint.textContent = `${plant.name}: click a clear ${plant.w}×${plant.h} site — ${formatMoney(plant.cost)} (${plant.output} MW).`;
+    },
+    onCancel: () => { statusHint.textContent = 'Plant catalog closed. Pick another tool or try again.'; },
+  });
+}
+
+function placeChosenPlant(anchor) {
+  const plant = PLANT_BY_ID[uiState.plantId];
+  if (!plant) { openPlantFlow(); return; }
+  const res = placeBuilding(state, {
+    ...plant, kind: 'plant', type: 'plant', name: plant.name, source: plant.id,
+    output: plant.output, upkeep: plant.upkeep, pollution: plant.pollution, zone: null,
+  }, anchor.x, anchor.y);
+  if (!res.ok) {
+    const labels = { occupied: 'that site is already built on', water: 'plants cannot stand in water', beach: 'the shoreline is too soft to build on', paved: 'that site has road or rail', 'no-money': 'not enough funds', 'out-of-bounds': 'the footprint hangs off the map' };
+    statusHint.textContent = `Cannot place ${plant.name} — ${labels[res.reason] || res.reason}.`;
+    return;
+  }
+  const p = computePower(state);
+  updateChrome();
+  renderer.render();
+  statusHint.textContent = `${plant.name} online: ${p.capacity} MW capacity, ${p.load} MW load. String power lines to your zones.`;
+  window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
 }
 
 function toggleUnderground() {
@@ -189,6 +236,7 @@ let titleIsOpen = true;
 
 function applyStateToView(next, { zoom = 1.05, center = null } = {}) {
   state = next;
+  computePower(state);
   renderer.setState(state);
   const c = center || state.terrain.center;
   renderer.centerOn(c.x, c.y, zoom);
@@ -414,6 +462,7 @@ function clockLoop(now) {
     const ticks = advanceClock(clock, dt);
     for (let i = 0; i < ticks; i++) {
       state.monthIndex = clock.monthIndex;
+      computePower(state);
       updateChrome();
       window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex } }));
       if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
@@ -440,7 +489,7 @@ updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,
