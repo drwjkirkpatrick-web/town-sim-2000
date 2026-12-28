@@ -545,8 +545,8 @@
       "dependsOn": [
         25
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 96/96 incl. 2 budget-window tests; Chromium budget window, tax stepper, bond issue verified; docs/qa/prompt-26.png reviewed"
     },
     {
       "id": 27,

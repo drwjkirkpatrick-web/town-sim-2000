@@ -8,6 +8,7 @@ import { initTitleScreen } from './ui/title.js';
 import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
 import { openSaveWindow } from './ui/saveWindow.js';
+import { openBudgetWindow } from './ui/budgetWindow.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -421,6 +422,13 @@ function continueLatest() {
   startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
 }
 
+function openBudgetFlow() {
+  return openBudgetWindow(modalLayer, {
+    getState: () => state,
+    onChange: () => { refreshUtilities(); updateChrome(); renderer.render(); },
+  });
+}
+
 function openSaveFlow() {
   return openSaveWindow(modalLayer, {
     getState: () => state,
@@ -543,6 +551,7 @@ const handlers = {
   'open-controls': () => openHelp('controls'),
   'open-about': () => openHelp('about'),
   'open-handbook': () => openHelp('howto'),
+  'open-budget': () => openBudgetFlow(),
   'open-save': () => openSaveFlow(),
   'open-load': () => openSaveFlow(),
   'export-city': () => openSaveFlow(),
@@ -629,7 +638,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

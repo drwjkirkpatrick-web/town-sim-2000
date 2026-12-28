@@ -131,3 +131,20 @@ export function repayBond(state, id) {
 }
 
 export function totalDebt(state) { return (state.bonds || []).reduce((a, b) => a + (b.remaining || b.principal || 0), 0); }
+
+
+export function setTaxRate(state, sector, value) {
+  if (!['R', 'C', 'I'].includes(sector)) return null;
+  const v = Math.max(0, Math.min(20, Math.round(Number(value) || 0)));
+  state.taxRates = state.taxRates || { R: 7, C: 7, I: 7 };
+  state.taxRates[sector] = v;
+  return v;
+}
+
+export function setFunding(state, dept, value) {
+  if (!['police', 'fire', 'health', 'education', 'transit'].includes(dept)) return null;
+  const v = Math.max(0, Math.min(100, Math.round((Number(value) || 0) / 5) * 5));
+  state.funding = state.funding || {};
+  state.funding[dept] = v;
+  return v;
+}
