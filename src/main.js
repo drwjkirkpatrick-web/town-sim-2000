@@ -86,7 +86,7 @@ const cameraControls = initCameraControls({
 // ---- Building tools on the canvas ------------------------------------------
 // `supportedTools` grows prompt by prompt; anything not yet wired gives a
 // friendly status message instead of silently failing.
-const supportedTools = new Set(['road', 'wire', 'pipe']);
+const supportedTools = new Set(['road', 'wire', 'pipe', 'zone-r', 'zone-c', 'zone-i']);
 const toolController = initToolController({
   canvas,
   renderer,

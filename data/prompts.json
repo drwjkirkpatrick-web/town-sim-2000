@@ -325,8 +325,8 @@
         8,
         14
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 61/61 incl. 4 zoning tests; rectangle drag, dense pricing, re-zone rules, occupied/water guards"
     },
     {
       "id": 16,
