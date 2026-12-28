@@ -747,8 +747,8 @@
         1,
         35
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 127/127 incl. 3 sound tests; WebAudio engine unlocks on gesture, Options window and SFX hooks wired; zero console errors"
     },
     {
       "id": 37,

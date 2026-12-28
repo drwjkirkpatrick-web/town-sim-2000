@@ -16,6 +16,8 @@ import { initMinimap } from './ui/minimap.js';
 import { openQueryCard } from './ui/queryWindow.js';
 import { openGraphsWindow } from './ui/graphsWindow.js';
 import { recordHistory } from './core/history.js';
+import { createSoundEngine } from './audio/sound.js';
+import { openOptionsWindow } from './ui/optionsWindow.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -148,10 +150,12 @@ const toolController = initToolController({
     if (res.placed > 0) {
       const item = toolById.get(tool);
       const extra = res.stopped ? ' Funds ran out.' : '';
+      sound.play(tool === 'bulldoze' ? 'bulldoze' : 'build');
       statusHint.textContent = `${item?.name || tool}: placed ${res.placed} tile${res.placed === 1 ? '' : 's'} for ${formatMoney(res.cost)}.${extra}`;
     } else {
       const why = Object.keys(res.reasons)[0] || 'nothing to do';
       const labels = { occupied: 'blocked by a building', water: 'cannot build there', 'no-money': 'not enough funds', 'out-of-bounds': 'outside the map', 'max-height': 'already at maximum height', 'min-height': 'already at sea level', paved: 'paved land cannot be reshaped', zoned: 'land is zoned' };
+      sound.play('error');
       statusHint.textContent = `Nothing changed — ${labels[why] || why}.`;
     }
   },
@@ -165,6 +169,7 @@ const toolById = new Map(ALL_TOOLS.map(t => [t.id, t]));
 function setStatusForTool(item) {
   statusTool.textContent = item.name;
   statusHint.textContent = item.hint;
+  sound.play('click');
   canvas.classList.toggle('tool-cursor', item.id !== 'pointer');
 }
 
@@ -198,6 +203,11 @@ const clock = createClock(0, 1);
 hud.setSpeed(1);
 uiState.speed = 1;
 const minimap = initMinimap(document.querySelector('#minimap-window'), { getState: () => state, getRenderer: () => renderer });
+const sound = createSoundEngine({ storage: globalThis.localStorage });
+let audioUnlocked = false;
+function unlockAudio() { if (audioUnlocked) return; audioUnlocked = true; sound.ensure(); }
+window.addEventListener('pointerdown', unlockAudio, { capture: true, once: true });
+window.addEventListener('keydown', unlockAudio, { capture: true, once: true });
 setInterval(() => minimap.update(), 250);
 
 function setGameSpeed(speed) {
@@ -283,6 +293,7 @@ function placeChosenPlant(anchor) {
   const p = state._power;
   updateChrome();
   renderer.render();
+  sound.play('build');
   statusHint.textContent = `${plant.name} online: ${p.capacity} MW capacity, ${p.load} MW load. String power lines to your zones.`;
   window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
 }
@@ -364,6 +375,7 @@ function placeServiceBuilding(tool, anchor) {
     return;
   }
   refreshUtilities(); updateChrome(); renderer.render();
+  sound.play('cash');
   statusHint.textContent = `${spec.name} opened — ${formatMoney(spec.cost)} spent, ${formatMoney(spec.upkeep)}/mo upkeep. ${spec.desc}`;
   window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
 }
@@ -448,6 +460,10 @@ function continueLatest() {
   startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
 }
 
+function openOptionsFlow() {
+  return openOptionsWindow(modalLayer, { sound, getState: () => state, onChange: () => { updateMenuChecks(); renderer.render(); } });
+}
+
 function openGraphsFlow() {
   return openGraphsWindow(modalLayer, { getState: () => state });
 }
@@ -500,6 +516,7 @@ function disasterFireFlow() {
   const hit = igniteRandomBuilding(state, rng);
   afterDisaster();
   if (!hit) { statusHint.textContent = 'Nothing is burning yet — there are no buildings to catch fire.'; return; }
+  sound.play('siren');
   statusHint.textContent = `Fire at ${hit.building.name}! Use Disasters → Dispatch Fire Crews to send the brigade.`;
 }
 
@@ -645,6 +662,7 @@ const handlers = {
   'new-city': () => openNewCityFlow(false),
   'quit-title': () => showTitle(),
   'open-controls': () => openHelp('controls'),
+  'open-options': () => openOptionsFlow(),
   'open-about': () => openHelp('about'),
   'open-handbook': () => openHelp('howto'),
   'open-budget': () => openBudgetFlow(),
@@ -763,7 +781,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, openGraphsFlow, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

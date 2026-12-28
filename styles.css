@@ -596,6 +596,14 @@ button { cursor: pointer; }
 .modal-window.floating-window .modal-titlebar:active { cursor: grabbing; }
 .modal-window.floating-window .win-close { cursor: pointer; }
 
+/* ---- Options ----------------------------------------------------------- */
+.options-body { display: flex; flex-direction: column; gap: 7px; font-size: 11px; }
+.option-row { display: grid; grid-template-columns: 20px 1fr; gap: 7px; align-items: center; padding: 5px 6px; background: #d2d0c8; border: 2px solid; border-color: var(--silver-hi) var(--silver-dark) var(--silver-dark) var(--silver-hi); cursor: pointer; }
+.option-row input { width: 14px; height: 14px; accent-color: #1f3f8f; }
+.option-row strong { display: block; }
+.option-row small { display: block; color: #4a4a45; font-size: 10px; }
+.options-body .fine { margin: 3px 0 0; color: #555; font-size: 10px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }
