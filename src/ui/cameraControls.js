@@ -6,6 +6,8 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
   let panPointer = null;
   let lastX = 0, lastY = 0;
   let moved = 0;
+  const pointers = new Map();
+  let pinch = null;
 
   const local = (ev) => {
     const r = canvas.getBoundingClientRect();
@@ -33,6 +35,14 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
   }
 
   const onPointerDown = (ev) => {
+    const p0 = local(ev); pointers.set(ev.pointerId, p0);
+    if (pointers.size === 2) {
+      const pts = [...pointers.values()];
+      pinch = { dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1, mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } };
+      window.dispatchEvent(new CustomEvent('town:cancel-tool'));
+      panning = false; canvas.classList.remove('panning');
+      return;
+    }
     const wantPan = ev.button === 1 || ev.button === 2 || (ev.button === 0 && isPanModifier?.());
     if (!wantPan) return;
     ev.preventDefault();
@@ -45,6 +55,18 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
   };
 
   const onPointerMove = (ev) => {
+    if (pointers.has(ev.pointerId)) pointers.set(ev.pointerId, local(ev));
+    if (pinch && pointers.size >= 2) {
+      const pts = [...pointers.values()];
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const oldWorld = renderer.screenToWorld(pinch.mid.x, pinch.mid.y);
+      renderer.camera.zoom = Math.max(0.55, Math.min(1.8, renderer.camera.zoom * dist / pinch.dist));
+      renderer.camera.x = oldWorld.x - (mid.x - renderer.cssW / 2) / renderer.camera.zoom;
+      renderer.camera.y = oldWorld.y - (mid.y - renderer.cssH / 2) / renderer.camera.zoom;
+      renderer.clampCamera(); pinch = { dist, mid }; renderer.render();
+      return;
+    }
     if (panning && ev.pointerId === panPointer) {
       const p = local(ev);
       const dx = p.x - lastX, dy = p.y - lastY;
@@ -58,6 +80,7 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
   };
 
   const endPan = (ev) => {
+    pointers.delete(ev.pointerId); if (pointers.size < 2) pinch = null;
     if (!panning || ev.pointerId !== panPointer) return;
     panning = false;
     canvas.releasePointerCapture?.(ev.pointerId);
@@ -105,6 +128,8 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
     if (handled) ev.preventDefault();
   }
   window.addEventListener('keydown', onKeyDown);
+  const cancelTool = () => { if (renderer.preview) { renderer.preview = null; renderer.render(); } };
+  window.addEventListener('town:cancel-tool', cancelTool);
 
   return {
     destroy() {

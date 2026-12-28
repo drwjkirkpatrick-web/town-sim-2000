@@ -872,8 +872,8 @@
         7,
         41
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "STYLE-GUIDE.md with palette, type and pixel rules; 1280x800 desktop screenshot reviewed; no external art assets (all code-drawn); docs/qa/prompt-42.png"
     },
     {
       "id": 43,
@@ -893,8 +893,8 @@
         7,
         42
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 139/139 incl. 2 responsive tests; Chromium 390x844: scrollWidth 390 = viewport, 30 tool buttons reachable (23px hit), desktop 1280 unchanged; pinch + 2-finger pan in cameraControls; docs/qa/prompt-43.png"
     },
     {
       "id": 44,

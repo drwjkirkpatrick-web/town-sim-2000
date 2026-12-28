@@ -625,3 +625,48 @@ button { cursor: pointer; }
 
 #city-canvas.tool-cursor { cursor: crosshair; }
 #city-canvas.panning { cursor: grabbing !important; }
+
+/* ---- Responsive / touch (prompt 43) ------------------------------------ */
+@media (max-width: 820px) {
+  .tool-window { width: 108px; }
+  .tool-btn { width: 30px; height: 30px; }
+  .quickbar { width: 82px; }
+  .quickbar .quick-btn span { display: none; }
+  .quickbar .quick-btn { justify-content: center; }
+  .minimap-window { width: 150px; }
+  #minimap-canvas { width: 136px; height: 96px; }
+  .hud-stack { left: 126px; right: 92px; }
+  .hud-overlay-cell { display: none; }
+}
+@media (max-width: 520px) {
+  .game-window { grid-template-rows: 24px 26px minmax(0, 1fr) 24px; }
+  .menu-strip-title, .edition-tag { display: none; }
+  .menubar { overflow-x: auto; padding: 0 2px; }
+  .menu-item { padding: 0 6px; font-size: 11px; }
+  .titlebar { grid-template-columns: 34px 1fr 34px; padding: 0 4px; }
+  .title-readout { font-size: 11px; }
+  .titlebar-corner.right { display: none; }
+  .tool-window { left: 4px; top: 4px; transform: scale(.78); transform-origin: top left; max-height: calc(100% - 8px); overflow-y: auto; z-index: 24; }
+  .quickbar { right: 4px; top: 4px; width: 34px; }
+  .quickbar .win-titlebar { display: none; }
+  .quick-grid { padding: 2px; }
+  .quick-btn { width: 30px; height: 28px; padding: 0; justify-content: center; }
+  .quick-btn canvas { width: 18px; height: 18px; }
+  .minimap-window { right: 4px; bottom: 4px; transform: scale(.68); transform-origin: bottom right; }
+  .hud-stack { display: none; }
+  .status-hint { display: none; }
+  .status-tool { min-width: 86px; padding: 0 6px; font-size: 10px; }
+  .status-coords { padding: 0 6px; font-size: 9px; }
+  .title-menu { width: 260px; }
+  .title-content { padding-top: 8px; }
+  .title-kicker { font-size: 8px; letter-spacing: 1.4px; }
+  .title-tagline { font-size: 12px; }
+  .title-foot { display: none; }
+  .modal-window.floating-window { left: 4px !important; top: 32px !important; width: calc(100% - 8px) !important; max-width: none !important; max-height: calc(100% - 40px); }
+  .view-banner { font-size: 8px; top: 32px; }
+  .paper-lower { grid-template-columns: 1fr; }
+  .paper-lead { column-count: 1; }
+  .plant-grid { grid-template-columns: 1fr; }
+  .hall-advisors { grid-template-columns: 1fr; }
+  .new-city-form .choice-grid { grid-template-columns: 1fr; }
+}

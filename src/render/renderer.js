@@ -21,6 +21,8 @@ export class CityRenderer {
     this.state = null;
     this.preview = null;
     this.overlay = null;
+    this.reducedMotion = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    this.perf = { frames: 0, avgMs: 0, lastMs: 0, items: 0 };
     this.camera = { x: 0, y: 0, zoom: 1, rot: 0 };
     this.cssW = 1; this.cssH = 1; this.dpr = 1;
     this.time = 0;
@@ -180,6 +182,7 @@ export class CityRenderer {
 
   // ---- Frame ------------------------------------------------------------
   render() {
+    const perfStart = typeof performance !== 'undefined' ? performance.now() : 0;
     const ctx = this.ctx;
     const t = this.terrain;
     if (!t) return;
@@ -234,9 +237,11 @@ export class CityRenderer {
     if (!this.underground) this.drawAmbient();
     this.drawDisasterFx();
     this.drawPowerWarnings();
+    this.perf.items = items.length;
     if (this.preview) this.drawPreview();
     if (this.hover) this.drawHover();
     this.drawFrameOverlays();
+    if (perfStart) { const dt = performance.now() - perfStart; this.perf.lastMs = dt; this.perf.avgMs = this.perf.avgMs ? this.perf.avgMs * 0.9 + dt * 0.1 : dt; this.perf.frames++; }
   }
   groundColors(i) {
     const t = this.terrain;
@@ -874,7 +879,7 @@ export class CityRenderer {
   drawFrameOverlays() {
     const st = this.state, ctx = this.ctx;
     if (!st) return;
-    if (st.flags?.dayNight !== false) {
+    if (st.flags?.dayNight !== false && !this.reducedMotion) {
       const a = dayNightFactor(this.time + 20);
       if (a > 0.004) {
         ctx.fillStyle = `rgba(10, 20, 52, ${a.toFixed(3)})`;
@@ -885,7 +890,7 @@ export class CityRenderer {
 
   drawAmbient() {
     const st = this.state, ctx = this.ctx, t = this.terrain;
-    if (!st) return;
+    if (!st || this.reducedMotion) return;
     const zoom = this.camera.zoom, rot = this.camera.rot, size = st.size;
     const toScreen = (fx, fy, elev = 0) => {
       const p = fractionalTileToScreen(fx, fy, { size, rot, elevation: elev });

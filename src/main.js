@@ -201,6 +201,7 @@ const quickbar = buildQuickbar(document.querySelector('#quickbar'), {
 });
 
 // ---- HUD + simulation clock -----------------------------------------------
+window.addEventListener('town:cancel-tool', () => toolController.cancel());
 const hud = buildHud(document.querySelector('#hud'), {
   onSpeed: (speed) => setGameSpeed(speed),
   onOverlay: (value) => { renderer.overlay = value || null; renderer.render(); },
@@ -215,6 +216,7 @@ function unlockAudio() { if (audioUnlocked) return; audioUnlocked = true; sound.
 window.addEventListener('pointerdown', unlockAudio, { capture: true, once: true });
 window.addEventListener('keydown', unlockAudio, { capture: true, once: true });
 setInterval(() => minimap.update(), 250);
+setInterval(() => { if (!uiState.perf) return; const el = document.querySelector('#perf-readout'); if (el) { const p = renderer.perf; el.textContent = `${(1000 / Math.max(1, p.avgMs || 16.7)).toFixed(0)} FPS · ${p.avgMs.toFixed(1)} ms · ${p.items} items · ${renderer.treeSprites?.length || 0} tree sprites`; } }, 500);
 
 function setGameSpeed(speed) {
   const next = setSpeed(clock, speed);
@@ -737,6 +739,7 @@ window.addEventListener('town:action', (ev) => {
 const shortcutMap = new Map(ALL_TOOLS.filter(t => t.key && !t.action).map(t => [t.key.toLowerCase(), t.id]));
 window.addEventListener('keydown', (ev) => {
   if (isTyping(ev) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (ev.key === 'F3') { ev.preventDefault(); uiState.perf = !uiState.perf; let el = document.querySelector('#perf-readout'); if (!el) { el = document.createElement('div'); el.id = 'perf-readout'; el.className = 'view-banner'; el.style.cssText = 'top:auto;bottom:38px;left:136px;transform:none;'; document.querySelector('#workspace').append(el); } el.hidden = !uiState.perf; return; }
   if (titleIsOpen || modalLayer.querySelector('.modal-backdrop')) return;
   if (ev.code === 'Space') {
     if (!ev.repeat) { ev.preventDefault(); setGameSpeed(togglePause(clock)); }
