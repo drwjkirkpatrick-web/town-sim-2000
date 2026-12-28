@@ -13,6 +13,7 @@ import { openOrdinanceWindow } from './ui/ordinanceWindow.js';
 import { openCityHall } from './ui/cityHall.js';
 import { openNewspaperWindow } from './ui/newspaperWindow.js';
 import { initMinimap } from './ui/minimap.js';
+import { openQueryCard } from './ui/queryWindow.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -116,6 +117,7 @@ const toolController = initToolController({
     statusHint.textContent = `${item?.name || info.tool}: ${info.cells} tile${info.cells === 1 ? '' : 's'} · ${cost}${info.affordable ? '' : ' — not enough funds'}`;
   },
   onApply: ({ tool, start, end, dense, anchor }) => {
+    if (tool === 'query') { openQueryAt(anchor || end); return; }
     if (tool === 'power-plant') {
       placeChosenPlant(anchor || end);
       return;
@@ -281,6 +283,11 @@ function placeChosenPlant(anchor) {
   renderer.render();
   statusHint.textContent = `${plant.name} online: ${p.capacity} MW capacity, ${p.load} MW load. String power lines to your zones.`;
   window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
+}
+
+function openQueryAt(tile) {
+  if (!tile) return;
+  return openQueryCard(modalLayer, { getState: () => state, tile });
 }
 
 function openRailFlow() {
@@ -637,6 +644,7 @@ const handlers = {
   'open-ordinances': () => openOrdinanceFlow(),
   'open-cityhall': () => openCityHallFlow(),
   'open-newspaper': () => openNewspaperFlow(false),
+  'open-query': () => selectTool('query'),
   'open-newspaper-archive': () => openNewspaperFlow(true),
   'open-save': () => openSaveFlow(),
   'disaster-fire': () => disasterFireFlow(),
@@ -746,7 +754,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

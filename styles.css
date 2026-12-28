@@ -569,6 +569,17 @@ button { cursor: pointer; }
 .minimap-hint { font: 8px var(--font-mono); color: #444; }
 .minimap-window { display: flex; flex-direction: column; }
 
+/* ---- Query card -------------------------------------------------------- */
+.query-body { display: flex; flex-direction: column; gap: 8px; font-size: 11px; }
+.query-head { padding: 6px 8px; background: #17357f; color: #fff; border: 2px solid #0d1f4c; }
+.query-head strong { display: block; font-size: 13px; }
+.query-head span { font: 9px var(--font-mono); color: #cfe0ff; }
+.query-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2px 12px; padding: 6px 8px; background: #eee9d4; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); }
+.query-row { display: flex; justify-content: space-between; gap: 8px; padding: 2px 0; border-bottom: 1px dotted #b5ac93; }
+.query-label { color: #554f42; }
+.query-value { font-family: var(--font-mono); font-size: 10px; text-align: right; }
+.query-reflection { margin: 0; padding: 7px 9px; background: #e7dec4; border-left: 4px solid #8a5b00; font-style: italic; line-height: 1.4; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

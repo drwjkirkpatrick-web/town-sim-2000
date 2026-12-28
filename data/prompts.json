@@ -687,8 +687,8 @@
         22,
         32
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 120/120 incl. 2 query tests; Chromium inspection card renders fields and reflection; docs/qa/prompt-33.png"
     },
     {
       "id": 34,
