@@ -526,8 +526,8 @@
       "dependsOn": [
         24
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 94/94 incl. 4 budget tests; property tax, department upkeep, utilities, bonds and monthly ledger wired"
     },
     {
       "id": 26,

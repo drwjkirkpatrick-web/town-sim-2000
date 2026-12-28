@@ -19,6 +19,7 @@ import { computeWater, isNearWater } from './core/water.js';
 import { updateDemand } from './core/demand.js';
 import { computeFields } from './core/fields.js';
 import { computePopulationSnapshot, updatePopulation } from './core/population.js';
+import { monthlyBudget, projectBudget } from './core/budget.js';
 import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER, SERVICE_BY_ID, STATION } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
@@ -598,8 +599,9 @@ function clockLoop(now) {
       const growth = runGrowthTick(state);
       updatePopulation(state);
       refreshUtilities();
+      const budget = monthlyBudget(state);
       updateChrome();
-      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth } }));
+      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth, budget } }));
       if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
         autosave(localStorage, state);
         flashLed();
@@ -624,7 +626,7 @@ updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,
