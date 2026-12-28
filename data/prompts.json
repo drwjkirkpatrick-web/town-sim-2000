@@ -247,8 +247,8 @@
       "dependsOn": [
         10
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 43/43 pass incl. 5 save tests; Chromium slot save/load, autosave, title Continue verified; docs/qa/prompt-11-save.png"
     },
     {
       "id": 12,

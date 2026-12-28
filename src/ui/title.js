@@ -106,11 +106,12 @@ export function initTitleScreen(container, { hasSave, onNew, onContinue, onHowTo
   btnHow.addEventListener('click', () => onHowTo?.());
   btnAbout.addEventListener('click', () => onAbout?.());
 
+  const checkSave = () => (typeof hasSave === 'function' ? !!hasSave() : !!hasSave);
   function refresh(canSave) {
     btnContinue.disabled = !canSave;
     btnContinue.setAttribute('aria-disabled', canSave ? 'false' : 'true');
     btnContinue.title = canSave ? 'Continue from your latest save' : 'No saved city yet — start a new one';
   }
-  refresh(!!hasSave);
-  return { refresh, show: () => { container.hidden = false; refresh(!!hasSave); }, hide: () => { container.hidden = true; } };
+  refresh(checkSave());
+  return { refresh, show: () => { container.hidden = false; refresh(checkSave()); }, hide: () => { container.hidden = true; } };
 }

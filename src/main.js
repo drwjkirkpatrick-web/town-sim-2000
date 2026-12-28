@@ -7,8 +7,10 @@ import { buildHud } from './ui/hud.js';
 import { initTitleScreen } from './ui/title.js';
 import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
+import { openSaveWindow } from './ui/saveWindow.js';
 import { createCityState } from './core/state.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
+import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
 import { createClock, advanceClock, setSpeed, togglePause, formatGameDate, speedLabel } from './core/clock.js';
 import { CityRenderer } from './render/renderer.js';
 
@@ -147,18 +149,26 @@ let titleIsOpen = true;
 
 function applyStateToView(next, { zoom = 1.05, center = null } = {}) {
   state = next;
-  if (center) renderer.centerOn(center.x, center.y, zoom);
-  else renderer.centerOn(state.terrain.center.x, state.terrain.center.y, zoom);
   renderer.setTerrain(state.terrain);
-  if (center) renderer.centerOn(center.x, center.y, zoom);
+  const c = center || state.terrain.center;
+  renderer.centerOn(c.x, c.y, zoom);
   updateChrome();
 }
 
-function startCity(next) {
+function flashLed() {
+  const led = document.querySelector('#autosave-led');
+  if (!led) return;
+  led.classList.add('flash');
+  clearTimeout(flashLed._t);
+  flashLed._t = setTimeout(() => led.classList.remove('flash'), 650);
+}
+
+function startCity(next, { loaded = false, source = null } = {}) {
   closeModal();
   title.hide();
   titleIsOpen = false;
-  applyStateToView(next, { zoom: 1.05 });
+  applyStateToView(next, { zoom: loaded ? renderer.camera.zoom : 1.05 });
+  if (!loaded) renderer.centerOn(state.terrain.center.x, state.terrain.center.y, 1.05);
   uiState.dense = false; uiState.underground = false;
   toolbar.setDense(false);
   toolbar.setUnderground(false);
@@ -170,8 +180,31 @@ function startCity(next) {
   hud.setSpeed(1);
   uiState.speed = 1;
   statusTool.textContent = 'Pointer';
-  statusHint.textContent = `Welcome to ${state.name}, Mayor. Zone homes, shops and factories — then connect roads, power and water.`;
-  window.dispatchEvent(new CustomEvent('town:city-started', { detail: { state } }));
+  statusHint.textContent = loaded
+    ? `Welcome back, Mayor. “${state.name}” loaded from ${source || 'save'}.`
+    : `Welcome to ${state.name}, Mayor. Zone homes, shops and factories — then connect roads, power and water.`;
+  if (!loaded) {
+    autosave(localStorage, state);
+    flashLed();
+    title.refresh(hasSavedCity());
+  }
+  window.dispatchEvent(new CustomEvent('town:city-started', { detail: { state, loaded, source } }));
+}
+
+function continueLatest() {
+  const latest = latestSave(localStorage);
+  if (!latest) { statusHint.textContent = 'No saved city yet. Start a new one!'; return; }
+  const res = loadFromSlot(localStorage, latest.slot);
+  if (!res.ok) { statusHint.textContent = res.error; return; }
+  startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
+}
+
+function openSaveFlow() {
+  return openSaveWindow(modalLayer, {
+    getState: () => state,
+    onLoad: (next, info) => startCity(next, { loaded: true, source: info?.slot === 'import' ? 'imported JSON' : (info?.slot || 'save') }),
+    onChanged: () => title.refresh(hasSavedCity()),
+  });
 }
 
 function openNewCityFlow(fromTitle = false) {
@@ -200,12 +233,13 @@ function showTitle() {
   closeModal();
   titleIsOpen = true;
   title.show();
+  title.refresh(hasSavedCity());
   titleScreenEl.hidden = false;
   if (tooltipEl) tooltipEl.hidden = true;
 }
 
 const title = initTitleScreen(titleScreenEl, {
-  hasSave: hasSavedCity(),
+  hasSave: hasSavedCity,
   onNew: () => openNewCityFlow(true),
   onContinue: () => handleAction('continue-city'),
   onHowTo: () => openHelp('howto'),
@@ -247,7 +281,8 @@ function openHelp(kind) {
       ['+ / -', 'Zoom in and out'],
       ['[ / ]', 'Rotate the view 90°'],
       ['Home', 'Centre on the founding basin'],
-      ['Space + drag', 'Pan with the left mouse button'],
+      ['Shift + drag', 'Pan with the left mouse button'],
+      ['Space / 1 2 3', 'Pause and simulation speed'],
       ['Right / middle drag', 'Pan the city view'],
       ['Wheel', 'Zoom toward the cursor'],
       ['V X Q', 'Pointer, Bulldozer, Query'],
@@ -286,7 +321,11 @@ const handlers = {
   'open-controls': () => openHelp('controls'),
   'open-about': () => openHelp('about'),
   'open-handbook': () => openHelp('howto'),
-  'continue-city': () => { statusHint.textContent = 'Continue Saved City arrives with the save system.'; },
+  'open-save': () => openSaveFlow(),
+  'open-load': () => openSaveFlow(),
+  'export-city': () => openSaveFlow(),
+  'import-city': () => openSaveFlow(),
+  'continue-city': () => continueLatest(),
 };
 function handleAction(action) {
   if (handlers[action]) { handlers[action](); return; }
@@ -335,11 +374,24 @@ function clockLoop(now) {
       state.monthIndex = clock.monthIndex;
       updateChrome();
       window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex } }));
+      if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
+        autosave(localStorage, state);
+        flashLed();
+        title.refresh(hasSavedCity());
+      }
     }
   }
   requestAnimationFrame(clockLoop);
 }
 requestAnimationFrame(clockLoop);
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && !titleIsOpen && state) {
+    autosave(localStorage, state);
+    flashLed();
+    title.refresh(hasSavedCity());
+  }
+});
 
 renderer.start();
 updateChrome();
@@ -349,7 +401,8 @@ window.TownSim = {
   renderer, cameraControls, toolbar, quickbar, hud, clock, uiState, title,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,
+  saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };
 console.info('Town Sim 2000 ready');
