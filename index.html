@@ -9,12 +9,117 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <main id="app" aria-label="Town Sim 2000">
-    <section id="boot" class="boot-card">
-      <h1>TOWN SIM 2000</h1>
-      <p>Surveying the land…</p>
-    </section>
-  </main>
+  <div id="app" class="desktop">
+    <div id="game-window" class="game-window">
+      <nav id="menubar" class="menubar" aria-label="Application menu">
+        <div class="menu-root" data-menu="file">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">File</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="new-city">New City…</button>
+            <button role="menuitem" data-action="open-save">Save City…</button>
+            <button role="menuitem" data-action="open-load">Load City…</button>
+            <div class="menu-sep"></div>
+            <button role="menuitem" data-action="export-city">Export City JSON</button>
+            <button role="menuitem" data-action="import-city">Import City JSON</button>
+            <div class="menu-sep"></div>
+            <button role="menuitem" data-action="quit-title">Quit to Title</button>
+          </div>
+        </div>
+        <div class="menu-root" data-menu="speed">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Speed</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="speed-pause"><span>Pause</span><kbd>Space</kbd></button>
+            <button role="menuitem" data-action="speed-1"><span>Normal Speed</span><kbd>1</kbd></button>
+            <button role="menuitem" data-action="speed-2"><span>Fast</span><kbd>2</kbd></button>
+            <button role="menuitem" data-action="speed-3"><span>Cheetah</span><kbd>3</kbd></button>
+          </div>
+        </div>
+        <div class="menu-root" data-menu="options">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Options</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="open-options">Sound &amp; Display…</button>
+            <button role="menuitem" data-action="toggle-autobudget"><span>Auto-Budget</span><span class="check" data-check="autobudget"></span></button>
+            <button role="menuitem" data-action="toggle-no-disasters"><span>No Disasters</span><span class="check" data-check="noDisasters"></span></button>
+            <button role="menuitem" data-action="toggle-daynight"><span>Day/Night Cycle</span><span class="check" data-check="dayNight"></span></button>
+            <div class="menu-sep"></div>
+            <button role="menuitem" data-action="toggle-fullscreen"><span>Full Screen</span><kbd>F</kbd></button>
+          </div>
+        </div>
+        <div class="menu-root" data-menu="disasters">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Disasters</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="disaster-fire">Fire!</button>
+            <button role="menuitem" data-action="disaster-tornado">Tornado!</button>
+            <button role="menuitem" data-action="disaster-earthquake">Earthquake!</button>
+            <button role="menuitem" data-action="disaster-flood">Flood!</button>
+            <button role="menuitem" data-action="disaster-meteor">Meteor Strike!</button>
+            <div class="menu-sep"></div>
+            <button role="menuitem" data-action="toggle-no-disasters"><span>No Disasters</span><span class="check" data-check="noDisasters"></span></button>
+          </div>
+        </div>
+        <div class="menu-root" data-menu="windows">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Windows</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="open-budget">Budget</button>
+            <button role="menuitem" data-action="open-ordinances">Ordinances</button>
+            <button role="menuitem" data-action="open-graphs">Graphs</button>
+            <button role="menuitem" data-action="open-cityhall">City Hall</button>
+            <button role="menuitem" data-action="open-query">Query Tool</button>
+            <div class="menu-sep"></div>
+            <button role="menuitem" data-action="open-minimap">City Map</button>
+            <button role="menuitem" data-action="open-handbook">Mayor's Handbook</button>
+            <button role="menuitem" data-action="open-save">Save / Load</button>
+          </div>
+        </div>
+        <div class="menu-root" data-menu="newspaper">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Newspaper</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="open-newspaper">Read Latest Issue</button>
+            <button role="menuitem" data-action="open-newspaper-archive">Archive</button>
+          </div>
+        </div>
+        <div class="menu-root" data-menu="help">
+          <button class="menu-item" type="button" aria-haspopup="true" aria-expanded="false">Help</button>
+          <div class="menu-drop" role="menu">
+            <button role="menuitem" data-action="open-handbook">Mayor's Handbook</button>
+            <button role="menuitem" data-action="open-controls">Controls &amp; Shortcuts</button>
+            <div class="menu-sep"></div>
+            <button role="menuitem" data-action="open-about">About Town Sim 2000</button>
+          </div>
+        </div>
+        <div class="menu-strip-title" aria-hidden="true">TOWN SIM 2000</div>
+      </nav>
+
+      <header id="titlebar" class="titlebar" aria-label="City status">
+        <span class="titlebar-corner left" aria-hidden="true"><i></i><i></i></span>
+        <strong id="title-readout" class="title-readout">Jan 2000 · Millbrook · $20,000</strong>
+        <span class="titlebar-corner right" aria-hidden="true"><i class="led" id="autosave-led"></i><span class="edition-tag">CD EDITION</span></span>
+      </header>
+
+      <div id="workspace" class="workspace">
+        <canvas id="city-canvas" aria-label="Isometric city view" tabindex="0"></canvas>
+        <div id="attract-placeholder" class="attract-placeholder" aria-hidden="true">
+          <div class="placeholder-sky"></div>
+          <div class="placeholder-city"></div>
+          <p>SURVEYING THE LAND</p>
+        </div>
+        <aside id="toolbar" class="tool-window window-frame" aria-label="City tools"></aside>
+        <aside id="quickbar" class="quickbar window-frame" aria-label="City desk"></aside>
+        <div id="hud" class="hud-stack" aria-live="off"></div>
+        <section id="minimap-window" class="minimap-window window-frame" aria-label="City map"></section>
+        <div id="windows-layer" class="windows-layer"></div>
+        <div id="modal-layer" class="modal-layer"></div>
+        <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+      </div>
+
+      <footer id="statusbar" class="statusbar">
+        <span id="status-tool" class="status-tool">Pointer</span>
+        <span id="status-hint" class="status-hint">Welcome, Mayor. Pick a tool and start building.</span>
+        <span id="status-coords" class="status-coords">—</span>
+      </footer>
+    </div>
+    <section id="title-screen" class="title-screen" hidden aria-label="Title screen"></section>
+  </div>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

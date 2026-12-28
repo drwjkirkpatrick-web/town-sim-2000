@@ -40,7 +40,7 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 
 ## 6. Environment & Tooling Notes
 - Node v22.22.2, npm 10.9.7; Chromium in `~/.cache/ms-playwright/chromium-1234/`; `playwright-core` resolvable from `/home/walker/node_modules`.
-- Runtime target: static files, port 4173 (`npm start`).
+- Runtime target: static files, port 4180 (`npm start`).
 - Repo: local `/home/walker/projects/town-sim-2000`, intended public GitHub `drwjkirkpatrick-web/town-sim-2000`.
 - Skills used: `software-development-workflows`, `project-state-management`, `web-design-artifacts`, `threejs-browser-games` (browser smoke + screenshot discipline).
 

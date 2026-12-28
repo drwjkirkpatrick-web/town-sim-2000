@@ -68,7 +68,7 @@ export function createStaticServer(root = ROOT) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT || 4173);
+  const port = Number(process.env.PORT || 4180);
   const host = process.env.HOST || '127.0.0.1';
   createStaticServer(ROOT).listen(port, host, () => {
     console.log(`Town Sim 2000 running at http://${host}:${port}`);

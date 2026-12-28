@@ -46,13 +46,13 @@
       "title": "Scaffold & prove the stack",
       "kind": "foundation",
       "summary": "Create the zero-dependency static app, dev server, test runner and first page shell.",
-      "build": "Add package.json scripts, scripts/serve.mjs (static files, MIME types, path traversal guard, port 4173), index.html, src/main.js, styles.css, tests/smoke.test.js and .gitignore.",
+      "build": "Add package.json scripts, scripts/serve.mjs (static files, MIME types, path traversal guard, port 4180), index.html, src/main.js, styles.css, tests/smoke.test.js and .gitignore.",
       "acceptance": [
-        "`npm start` serves the app at http://127.0.0.1:4173",
+        "`npm start` serves the app at http://127.0.0.1:4180",
         "`npm test` runs node:test and passes",
         "server refuses paths outside the project root"
       ],
-      "verify": "npm test && curl -sI http://127.0.0.1:4173/ | head -1",
+      "verify": "npm test && curl -sI http://127.0.0.1:4180/ | head -1",
       "dependsOn": [],
       "status": "done",
       "evidence": "npm test — 3/3 pass; static server serves / and blocks traversal"
@@ -73,8 +73,8 @@
       "dependsOn": [
         1
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 6/6 pass; Chromium screenshot docs/qa/prompt-02.png (1280x800) reviewed"
     },
     {
       "id": 3,
