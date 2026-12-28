@@ -604,6 +604,18 @@ button { cursor: pointer; }
 .option-row small { display: block; color: #4a4a45; font-size: 10px; }
 .options-body .fine { margin: 3px 0 0; color: #555; font-size: 10px; }
 
+/* ---- Handbook ---------------------------------------------------------- */
+.handbook-body { display: flex; flex-direction: column; gap: 7px; font-size: 11px; }
+.handbook-label { font: 800 10px var(--font-mono); color: #333; }
+.handbook-progress { height: 12px; background: #999; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); }
+.handbook-fill { height: 100%; background: #3c9b4a; width: 0; }
+.handbook-list { display: flex; flex-direction: column; gap: 3px; }
+.handbook-row { display: flex; gap: 8px; align-items: center; padding: 4px 6px; background: #d2d0c8; border: 1px solid #9b978b; }
+.handbook-row.done { background: #d9e4c8; }
+.handbook-box { flex: none; width: 18px; height: 18px; display: grid; place-items: center; background: #f4f1e4; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); font: 900 12px var(--font-mono); color: #1d5c2c; }
+.handbook-row strong { display: block; }
+.handbook-row small { color: #4a4a45; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

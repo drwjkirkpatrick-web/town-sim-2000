@@ -18,6 +18,8 @@ import { openGraphsWindow } from './ui/graphsWindow.js';
 import { recordHistory } from './core/history.js';
 import { createSoundEngine } from './audio/sound.js';
 import { openOptionsWindow } from './ui/optionsWindow.js';
+import { openHandbook } from './ui/handbook.js';
+import { updateTutorial, markTutorial } from './core/tutorial.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -416,6 +418,7 @@ function refreshUtilities() {
   computePower(state);
   computeWater(state);
   computePopulationSnapshot(state);
+  updateTutorial(state);
   updateOrdinances(state);
   computeFields(state);
   computeApproval(state);
@@ -460,6 +463,11 @@ function continueLatest() {
   startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
 }
 
+function openHandbookFlow() {
+  refreshUtilities();
+  return openHandbook(modalLayer, { getState: () => state });
+}
+
 function openOptionsFlow() {
   return openOptionsWindow(modalLayer, { sound, getState: () => state, onChange: () => { updateMenuChecks(); renderer.render(); } });
 }
@@ -488,6 +496,7 @@ function openOrdinanceFlow() {
 }
 
 function openBudgetFlow() {
+  markTutorial(state, 'budget');
   return openBudgetWindow(modalLayer, {
     getState: () => state,
     onChange: () => { refreshUtilities(); updateChrome(); renderer.render(); },
@@ -664,7 +673,7 @@ const handlers = {
   'open-controls': () => openHelp('controls'),
   'open-options': () => openOptionsFlow(),
   'open-about': () => openHelp('about'),
-  'open-handbook': () => openHelp('howto'),
+  'open-handbook': () => openHandbookFlow(),
   'open-budget': () => openBudgetFlow(),
   'open-ordinances': () => openOrdinanceFlow(),
   'open-cityhall': () => openCityHallFlow(),
@@ -781,7 +790,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openHandbookFlow, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

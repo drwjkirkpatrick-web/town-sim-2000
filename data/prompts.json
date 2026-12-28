@@ -788,8 +788,8 @@
         8,
         37
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 131/131 incl. 2 tutorial tests; handbook checklist, auto-ticking steps, saved progress and floating panel"
     },
     {
       "id": 39,
