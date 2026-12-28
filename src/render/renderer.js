@@ -7,6 +7,7 @@ import {
 } from '../core/iso.js';
 import { hash2d } from '../core/rng.js';
 import { PALETTE } from './palette.js';
+import { roadMask } from '../core/networks.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
 
 export class CityRenderer {
@@ -15,6 +16,8 @@ export class CityRenderer {
     this.ctx = canvas.getContext('2d', { alpha: false });
     this.ctx.imageSmoothingEnabled = false;
     this.terrain = null;
+    this.state = null;
+    this.preview = null;
     this.camera = { x: 0, y: 0, zoom: 1, rot: 0 };
     this.cssW = 1; this.cssH = 1; this.dpr = 1;
     this.time = 0;
@@ -55,9 +58,19 @@ export class CityRenderer {
   }
 
   setTerrain(terrain) {
+    this.state = null;
     this.terrain = terrain;
     this.treeSprites = getTreeSprites();
     this.centerOn(terrain.center.x, terrain.center.y, 1);
+    this.render();
+  }
+
+  // Bind the renderer to the full city state (terrain + tile layers + buildings).
+  setState(state) {
+    this.state = state;
+    this.terrain = state.terrain;
+    this.treeSprites = getTreeSprites();
+    this.clampCamera();
     this.render();
   }
 
@@ -167,44 +180,56 @@ export class CityRenderer {
     const ctx = this.ctx;
     const t = this.terrain;
     if (!t) return;
+    const st = this.state;
     ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     ctx.imageSmoothingEnabled = false;
     ctx.fillStyle = this.bg;
     ctx.fillRect(0, 0, this.cssW, this.cssH);
-    if (!t) return;
-
     const s = t.size, rot = this.camera.rot, zoom = this.camera.zoom;
     const items = [];
+    const margin = (TILE_W * zoom) + 90;
 
-    // For 64×64 this is only 4,096 tiles; prompt 45 adds strict view culling.
+    // For 64x64 this is only 4,096 tiles; prompt 45 adds strict view culling.
     for (let y = 0; y < s; y++) {
       for (let x = 0; x < s; x++) {
         const i = y * s + x;
         const [u, v] = rotateGrid(x, y, s, rot);
         const depth = u + v;
-        // Cheap screen reject around the frame.
         const elev = t.height[i];
         const p = tileToScreen(x, y, { size: s, rot, elevation: 0 });
         const sx = (p.x - this.camera.x) * zoom + this.cssW / 2;
         const sy = (p.y - this.camera.y) * zoom + this.cssH / 2;
-        const margin = (TILE_W * zoom) + 80;
         if (sx < -margin || sy < -margin * 2 || sx > this.cssW + margin || sy > this.cssH + margin) continue;
         items.push({ kind: 'ground', depth, x, y, i, elev });
-        if (t.tree[i] && !t.water[i]) items.push({ kind: 'tree', depth: depth + 0.35, x, y, i, elev });
+        const tile = st ? st.tiles[i] : null;
+        if (tile?.wire) items.push({ kind: 'wire', depth: depth + 0.28, x, y, i, elev });
+        const blocked = tile && (tile.road || tile.rail || tile.building != null || tile.wire || tile.landmark);
+        if (t.tree[i] && !t.water[i] && !blocked) items.push({ kind: 'tree', depth: depth + 0.35, x, y, i, elev });
       }
     }
-    items.sort((a, b) => a.depth - b.depth || (a.kind === 'ground' ? -1 : 1) - (b.kind === 'ground' ? -1 : 1));
-
+    if (st) {
+      for (const b of st.buildings) {
+        const cells = [
+          rotateGrid(b.x, b.y, s, rot), rotateGrid(b.x + b.w - 1, b.y, s, rot),
+          rotateGrid(b.x, b.y + b.h - 1, s, rot), rotateGrid(b.x + b.w - 1, b.y + b.h - 1, s, rot),
+        ];
+        let maxSum = -1;
+        for (const [u, v] of cells) maxSum = Math.max(maxSum, u + v);
+        items.push({ kind: 'building', depth: maxSum + 0.45, building: b });
+      }
+    }
+    const rank = { ground: 0, wire: 1, tree: 2, building: 3 };
+    items.sort((a, b) => (a.depth - b.depth) || (rank[a.kind] - rank[b.kind]));
     for (const item of items) {
       if (item.kind === 'ground') this.drawGround(item);
+      else if (item.kind === 'wire') this.drawWireItem(item);
       else if (item.kind === 'tree') this.drawTreeItem(item);
+      else if (item.kind === 'building') this.drawBuildingItem(item);
     }
-
-    // Hover tile highlight (active from prompt 06 onward).
+    if (this.preview) this.drawPreview();
     if (this.hover) this.drawHover();
     this.drawFrameOverlays();
   }
-
   groundColors(i) {
     const t = this.terrain;
     if (t.water[i]) {
@@ -303,6 +328,7 @@ export class CityRenderer {
         ctx.globalAlpha = 1;
       }
     }
+    this.drawTileOverlays(x, y, cx, cy, hw, hh, zoom);
   }
 
   drawWater(cx, cy, x, y, i, hw, hh) {
@@ -340,6 +366,123 @@ export class CityRenderer {
     const ox = (hash2d(item.x, item.y, t.seed + 181) - 0.5) * 16 * zoom;
     const oy = (hash2d(item.x, item.y, t.seed + 191) - 0.5) * 6 * zoom;
     drawTree(ctx, c.x + ox, c.y + oy + 6 * zoom, variant, zoom);
+  }
+
+  // ---- Tile overlays ------------------------------------------------------
+  drawTileOverlays(x, y, cx, cy, hw, hh, zoom) {
+    const st = this.state;
+    if (!st) return;
+    const tile = st.tiles[y * st.size + x];
+    if (!tile) return;
+    if (tile.zone && tile.building == null) this.drawZoneOverlay(tile, x, y, cx, cy, hw, hh, zoom);
+    if (tile.road) this.drawRoad(tile, x, y, cx, cy, hw, hh, zoom);
+    if (tile.rail) this.drawRail(tile, x, y, cx, cy, hw, hh, zoom);
+    if (tile.pipe && this.underground) this.drawPipe(tile, x, y, cx, cy, hw, hh, zoom);
+  }
+
+  drawRoad(tile, x, y, cx, cy, hw, hh, zoom) {
+    const ctx = this.ctx;
+    const mask = roadMask(this.state, x, y);
+    const T = { x: cx, y: cy - hh }, R = { x: cx + hw, y: cy }, B = { x: cx, y: cy + hh }, L = { x: cx - hw, y: cy };
+    const k = 0.76;
+    const Ti = { x: cx, y: cy - hh * k }, Ri = { x: cx + hw * k, y: cy }, Bi = { x: cx, y: cy + hh * k }, Li = { x: cx - hw * k, y: cy };
+    const poly = (pts, fill, stroke = null, lw = 1) => {
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath(); ctx.fillStyle = fill; ctx.fill();
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw; ctx.lineJoin = 'miter'; ctx.stroke(); }
+    };
+    // Sidewalk slab + dark curb
+    poly([T, R, B, L], PALETTE.sidewalk, '#4d4d49', 1);
+    // Asphalt core
+    const tone = hash2d(x * 3, y * 5, this.terrain.seed + 811) > 0.5 ? PALETTE.road : '#626561';
+    poly([Ti, Ri, Bi, Li], tone, tone, 1);
+    // Arms toward connected neighbours (seamless ribbons)
+    if (mask & 1) poly([T, R, Ri, Ti], tone, tone, 1);
+    if (mask & 2) poly([R, B, Bi, Ri], tone, tone, 1);
+    if (mask & 4) poly([B, L, Li, Bi], tone, tone, 1);
+    if (mask & 8) poly([L, T, Ti, Li], tone, tone, 1);
+
+    // Subtle wear / tar patch
+    ctx.fillStyle = PALETTE.roadDark;
+    ctx.globalAlpha = 0.35;
+    const w1 = hash2d(x + 7, y - 3, this.terrain.seed + 821);
+    ctx.fillRect(Math.round(cx - hw * 0.35 + w1 * hw * 0.4), Math.round(cy - 1), Math.round(hw * 0.25), Math.max(1, Math.round(zoom)));
+    ctx.globalAlpha = 1;
+
+    // Yellow centre dashes toward each connected edge
+    ctx.strokeStyle = PALETTE.roadLine;
+    ctx.lineWidth = Math.max(1.5, Math.round(2 * zoom));
+    ctx.lineCap = 'butt';
+    const dash = (dx, dy) => {
+      ctx.beginPath();
+      ctx.moveTo(cx + dx * 0.28, cy + dy * 0.28);
+      ctx.lineTo(cx + dx * 0.62, cy + dy * 0.62);
+      ctx.stroke();
+    };
+    if (mask & 1) dash(hw / 2, -hh / 2);
+    if (mask & 2) dash(hw / 2, hh / 2);
+    if (mask & 4) dash(-hw / 2, hh / 2);
+    if (mask & 8) dash(-hw / 2, -hh / 2);
+    if (!mask) {
+      ctx.fillStyle = PALETTE.roadLine;
+      const s = Math.max(2, Math.round(3 * zoom));
+      ctx.fillRect(Math.round(cx - s / 2), Math.round(cy - s / 2), s, s);
+    }
+
+    // Bridge truss: bold red rails and posts over the deck
+    if (tile.bridge) {
+      ctx.strokeStyle = '#8e1f18'; ctx.lineWidth = Math.max(2, 3 * zoom);
+      ctx.beginPath(); ctx.moveTo(L.x, L.y); ctx.lineTo(B.x, B.y); ctx.lineTo(R.x, R.y); ctx.stroke();
+      ctx.strokeStyle = '#d94835'; ctx.lineWidth = Math.max(1, 1.4 * zoom);
+      ctx.beginPath(); ctx.moveTo(L.x, L.y - 1); ctx.lineTo(B.x, B.y - 1); ctx.lineTo(R.x, R.y - 1); ctx.stroke();
+      ctx.fillStyle = '#f08a70';
+      for (const p of [L, B, R]) ctx.fillRect(Math.round(p.x - 2 * zoom), Math.round(p.y - 8 * zoom), Math.max(2, 3 * zoom), Math.max(4, 8 * zoom));
+      ctx.fillStyle = '#8e1f18';
+      for (const p of [L, B, R]) ctx.fillRect(Math.round(p.x - 2 * zoom), Math.round(p.y - 10 * zoom), Math.max(2, 3 * zoom), Math.max(2, 2 * zoom));
+    }
+  }
+
+  drawZoneOverlay() {}
+  drawRail() {}
+  drawPipe() {}
+  drawWireItem() {}
+  drawBuildingItem() {}
+
+  drawPreview() {
+    const ctx = this.ctx, t = this.terrain, p = this.preview;
+    if (!t || !p || !p.cells?.length) return;
+    const fills = {
+      'zone-r': 'rgba(58,155,72,0.40)', 'zone-c': 'rgba(63,111,212,0.40)', 'zone-i': 'rgba(213,165,46,0.44)',
+      bulldoze: 'rgba(255,110,80,0.32)',
+    };
+    ctx.fillStyle = p.valid === false ? 'rgba(255,80,60,0.32)' : (fills[p.tool] || 'rgba(255,238,150,0.30)');
+    ctx.strokeStyle = p.valid === false ? 'rgba(120,20,10,0.7)' : 'rgba(30,26,12,0.55)';
+    ctx.lineWidth = 1;
+    for (let ci = 0; ci < p.cells.length; ci++) {
+      const c = p.cells[ci];
+      if (c.x < 0 || c.y < 0 || c.x >= t.size || c.y >= t.size) continue;
+      const i = c.y * t.size + c.x;
+      const elev = t.height[i];
+      const scr = this.tileScreen(c.x, c.y, elev);
+      const hw = HALF_W * this.camera.zoom, hh = HALF_H * this.camera.zoom;
+      ctx.beginPath();
+      ctx.moveTo(scr.x, scr.y - hh); ctx.lineTo(scr.x + hw, scr.y); ctx.lineTo(scr.x, scr.y + hh); ctx.lineTo(scr.x - hw, scr.y);
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+    }
+    // Outline the final footprint boundary of a dragged rectangle.
+    if (p.tool && (p.tool.startsWith('zone-') || p.tool === 'bulldoze')) {
+      const xs = p.cells.map(c => c.x), ys = p.cells.map(c => c.y);
+      const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+      const elev = t.height[Math.floor((y0 + y1) / 2) * t.size + Math.floor((x0 + x1) / 2)] || 0;
+      const g = footprintGeometry(x0, y0, x1 - x0 + 1, y1 - y0 + 1, { size: t.size, rot: this.camera.rot, elevation: elev });
+      const pts = g.polygon.map(q => this.worldToScreen(q.x, q.y));
+      ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y);
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y);
+      ctx.closePath();
+      ctx.lineWidth = 2.5; ctx.strokeStyle = p.valid === false ? '#6b120a' : '#1b1b1b'; ctx.stroke();
+      ctx.lineWidth = 1; ctx.strokeStyle = p.valid === false ? '#ffb0a6' : '#fff7c2'; ctx.stroke();
+    }
   }
 
   // Gold hover diamond + hard black/white outline, drawn above the world so

@@ -267,8 +267,8 @@
         8,
         11
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 47/47 pass incl. 4 road tests; Chromium drag preview + 8-tile road placed for $80; docs/qa/prompt-12.png reviewed"
     },
     {
       "id": 13,

@@ -8,7 +8,10 @@ import { initTitleScreen } from './ui/title.js';
 import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
 import { openSaveWindow } from './ui/saveWindow.js';
+import { initToolController } from './ui/toolController.js';
 import { createCityState } from './core/state.js';
+import { applyDrag } from './core/placement.js';
+import { undo } from './core/actions.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
 import { createClock, advanceClock, setSpeed, togglePause, formatGameDate, speedLabel } from './core/clock.js';
@@ -33,7 +36,7 @@ let stateView = {
 };
 
 const renderer = new CityRenderer(canvas);
-renderer.setTerrain(state.terrain);
+renderer.setState(state);
 renderer.centerOn(17, 27, 0.95);
 const placeholder = document.querySelector('#attract-placeholder');
 if (placeholder) placeholder.remove();
@@ -70,6 +73,41 @@ const cameraControls = initCameraControls({
       statusHint.textContent = `${kind}${t.tree[i] ? ' · Woods' : ''} · elevation ${hit.tile.elevation} — right-drag to pan, wheel to zoom.`;
     } else {
       statusHint.textContent = 'Right-drag to pan · wheel to zoom · [ ] rotate · Home centres · arrows/WASD pan.';
+    }
+  },
+});
+
+// ---- Building tools on the canvas ------------------------------------------
+// `supportedTools` grows prompt by prompt; anything not yet wired gives a
+// friendly status message instead of silently failing.
+const supportedTools = new Set(['road']);
+const toolController = initToolController({
+  canvas,
+  renderer,
+  getState: () => state,
+  getUiState: () => uiState,
+  onPreview: (info) => {
+    const item = toolById.get(info.tool);
+    const cost = formatMoney(info.cost);
+    statusHint.textContent = `${item?.name || info.tool}: ${info.cells} tile${info.cells === 1 ? '' : 's'} · ${cost}${info.affordable ? '' : ' — not enough funds'}`;
+  },
+  onApply: ({ tool, start, end, dense }) => {
+    if (!supportedTools.has(tool)) {
+      const item = toolById.get(tool);
+      statusHint.textContent = `${item?.name || tool} arrives in a later build prompt.`;
+      return;
+    }
+    const res = applyDrag(state, tool, start, end, { dense });
+    updateChrome();
+    renderer.render();
+    if (res.placed > 0) {
+      const item = toolById.get(tool);
+      const extra = res.stopped ? ' Funds ran out.' : '';
+      statusHint.textContent = `${item?.name || tool}: placed ${res.placed} tile${res.placed === 1 ? '' : 's'} for ${formatMoney(res.cost)}.${extra}`;
+    } else {
+      const why = Object.keys(res.reasons)[0] || 'nothing to do';
+      const labels = { occupied: 'blocked by a building', water: 'cannot build there', 'no-money': 'not enough funds', 'out-of-bounds': 'outside the map', 'max-height': 'already at maximum height', 'min-height': 'already at sea level', paved: 'paved land cannot be reshaped', zoned: 'land is zoned' };
+      statusHint.textContent = `Nothing changed — ${labels[why] || why}.`;
     }
   },
 });
@@ -126,6 +164,8 @@ function selectTool(id) {
   const item = toolById.get(id);
   if (!item || item.action || item.toggle) return;
   uiState.tool = id;
+  renderer.preview = null;
+  renderer.hover = null;
   toolbar.setActive(id);
   setStatusForTool(item);
   if (id === 'pointer') {
@@ -149,7 +189,7 @@ let titleIsOpen = true;
 
 function applyStateToView(next, { zoom = 1.05, center = null } = {}) {
   state = next;
-  renderer.setTerrain(state.terrain);
+  renderer.setState(state);
   const c = center || state.terrain.center;
   renderer.centerOn(c.x, c.y, zoom);
   updateChrome();
@@ -326,6 +366,7 @@ const handlers = {
   'export-city': () => openSaveFlow(),
   'import-city': () => openSaveFlow(),
   'continue-city': () => continueLatest(),
+  'undo': () => { if (undo(state)) { updateChrome(); renderer.render(); statusHint.textContent = 'Undid the last change.'; } },
 };
 function handleAction(action) {
   if (handlers[action]) { handlers[action](); return; }
@@ -356,6 +397,7 @@ window.addEventListener('keydown', (ev) => {
   const key = ev.key.toLowerCase();
   if (key === '1' || key === '2' || key === '3') { ev.preventDefault(); setGameSpeed(Number(key)); return; }
   if (key === 'h') { handleAction('open-handbook'); return; }
+  if (key === 'z') { ev.preventDefault(); if (undo(state)) { updateChrome(); renderer.render(); statusHint.textContent = 'Undid the last change.'; } else { statusHint.textContent = 'Nothing to undo.'; } return; }
   const id = shortcutMap.get(key);
   if (id) {
     ev.preventDefault();
@@ -398,7 +440,7 @@ updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolbar, quickbar, hud, clock, uiState, title,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,
