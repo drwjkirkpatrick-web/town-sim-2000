@@ -830,8 +830,8 @@
         4,
         39
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 135/135 incl. 2 terrain tests; raise/lower/forest/water drag tools wired with preview, cost, guards"
     },
     {
       "id": 41,
