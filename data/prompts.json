@@ -976,8 +976,8 @@
         1,
         46
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "node scripts/smoke.mjs — 13/13 steps pass, 0 page errors/console errors, 19s; docs/QA.json + smoke-title/city/budget/newspaper/loaded/mobile screenshots"
     },
     {
       "id": 48,

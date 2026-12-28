@@ -1,0 +1,84 @@
+{
+  "generatedAt": "2026-12-28T06:28:12.300Z",
+  "url": "http://127.0.0.1:4180/",
+  "viewport": "1280x800 + 390x844",
+  "durationMs": 19077,
+  "passed": 13,
+  "failed": 0,
+  "pageErrors": [],
+  "results": [
+    {
+      "step": "title loads",
+      "ok": true,
+      "detail": "Town Sim 2000 (1495ms)"
+    },
+    {
+      "step": "new city flow",
+      "ok": true,
+      "detail": "seed 3526271127 (2522ms)"
+    },
+    {
+      "step": "find dry build site",
+      "ok": true,
+      "detail": "site (13, 17) (123ms)"
+    },
+    {
+      "step": "zone residential + commercial",
+      "ok": true,
+      "detail": "5 zoned tiles (4507ms)"
+    },
+    {
+      "step": "lay roads",
+      "ok": true,
+      "detail": "9 road tiles (2551ms)"
+    },
+    {
+      "step": "power plant + pylons",
+      "ok": true,
+      "detail": "coal online, 600 MW (247ms)"
+    },
+    {
+      "step": "water pump + pipes",
+      "ok": true,
+      "detail": "pump at (44,25), tower yes, 2 pipe tiles (155ms)"
+    },
+    {
+      "step": "simulate growth + revenue",
+      "ok": true,
+      "detail": "24 months, 8 buildings, pop 16, revenue $539 (861ms)"
+    },
+    {
+      "step": "budget window",
+      "ok": true,
+      "detail": "18 ledger rows (954ms)"
+    },
+    {
+      "step": "newspaper window",
+      "ok": true,
+      "detail": "A TOWN WITH PLANS (944ms)"
+    },
+    {
+      "step": "save then load",
+      "ok": true,
+      "detail": "save key present (2), restored $39569 (2816ms)"
+    },
+    {
+      "step": "mobile 390x844 layout",
+      "ok": true,
+      "detail": "scrollWidth 390 = viewport 390 (1264ms)"
+    },
+    {
+      "step": "zero browser errors",
+      "ok": true,
+      "detail": "0 page errors (0ms)"
+    }
+  ],
+  "screenshots": [
+    "smoke-budget.png",
+    "smoke-city.png",
+    "smoke-loaded.png",
+    "smoke-mobile.png",
+    "smoke-newspaper.png",
+    "smoke-title.png"
+  ]
+}

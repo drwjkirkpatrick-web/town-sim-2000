@@ -1,0 +1,54 @@
+# QA report — Town Sim 2000
+
+## Automated browser smoke
+
+`node scripts/smoke.mjs` (Playwright + Chromium, 1280×800 desktop and 390×844 mobile) writes `docs/QA.json` and screenshots under `docs/qa/smoke-*.png`.
+
+Last run: **13/13 steps passed, 0 page errors, 0 console errors, ~19 s**.
+
+| Step | Result |
+|---|---|
+| Title loads ("Town Sim 2000") | PASS |
+| New City flow → Smokeville | PASS |
+| Find dry build site | PASS — (13, 17) at seed 3526271127 |
+| Zone residential + commercial | PASS — 5 tiles |
+| Lay roads | PASS — 9 tiles |
+| Coal plant + pylons | PASS — 600 MW |
+| Water pump + tower + pipes | PASS |
+| 24-month growth + revenue | PASS — 8 buildings, pop 16, $539 |
+| Budget window | PASS — 18 ledger rows |
+| Newspaper window | PASS — front page rendered |
+| Save → mutate → Load | PASS — treasury restored to $39,569 |
+| Mobile 390×844 | PASS — scrollWidth 390, no overflow |
+| Browser errors | PASS — none |
+
+Screenshots: `smoke-title.png`, `smoke-city.png`, `smoke-budget.png`, `smoke-newspaper.png`, `smoke-loaded.png`, `smoke-mobile.png`.
+
+### Failures found and resolved during QA
+
+1. **Save window selector** — smoke waited for `Save City`, but the floating window title is `Save / Load City`. Test selector fixed; no game defect.
+2. **Growth smoke stalled (pop 0, revenue $0)** — the smoke test had toggled Dense Zoning on, so zones required water before developing; the water works were on a distant shore. Smoke now zones light R/C beside a powered pylon row. Regression coverage: `tests/balance.test.js` builds a powered light starter and checks 10 years of growth; neglect variant (20% tax, no plant) stays at 0.
+3. **Minimap/utility coverage** — during debugging, pylon lines placed across a road row were rejected as occupied, leaving zones unpowered. Kept as intended rule; smoke places wires on open tiles and verifies 600 MW before growing.
+
+## Balance pass (prompt 48)
+
+`tests/balance.test.js` simulates a properly wired starter town for 120 months:
+
+- Year 1: pop 92, 37 buildings, $43,160 treasury, $1,274 cumulative revenue.
+- Year 5: pop 105, 41 buildings, $43,358, $9,414 cumulative revenue.
+- Year 10: pop 105, 41 buildings, $43,808, $11,970 cumulative revenue, 39% grid load.
+- Neglect variant (20% tax, no power plant): pop 0, 0 buildings, treasury slowly drained by upkeep — development fully stalls.
+
+The managed town grows, then settles at a stable plateau once its zoned land fills; it stays solvent and keeps collecting taxes. Neglect visibly stalls. Costs, growth cadence and disaster rates were left at their existing tuned values because the sim met the balance targets without changes.
+
+## Manual / visual QA
+
+Screenshots for prompts 02–43 are in `docs/qa/`; mobile 390×844 and desktop 1280×800 were reviewed after the responsive pass. Style rules are in `docs/STYLE-GUIDE.md`.
+
+## Re-run
+
+```bash
+npm test
+npm start            # http://127.0.0.1:4180
+node scripts/smoke.mjs
+```
