@@ -16,6 +16,7 @@ import { undo, placeBuilding } from './core/actions.js';
 import { computePower } from './core/power.js';
 import { computeWater, isNearWater } from './core/water.js';
 import { updateDemand } from './core/demand.js';
+import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
@@ -514,9 +515,10 @@ function clockLoop(now) {
     const ticks = advanceClock(clock, dt);
     for (let i = 0; i < ticks; i++) {
       state.monthIndex = clock.monthIndex;
+      const growth = runGrowthTick(state);
       refreshUtilities();
       updateChrome();
-      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex } }));
+      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth } }));
       if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
         autosave(localStorage, state);
         flashLed();
@@ -541,7 +543,7 @@ updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,

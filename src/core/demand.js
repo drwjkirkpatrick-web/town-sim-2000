@@ -15,7 +15,7 @@ export function sectorCounts(state) {
     pop: state.stats?.population || pop,
     jobsC: state.stats?.jobsC ?? jobsC,
     jobsI: state.stats?.jobsI ?? jobsI,
-    jobs: state.stats?.jobs ?? (jobsC + jobsI),
+    jobs: state.stats?.jobs || (jobsC + jobsI),
   };
 }
 

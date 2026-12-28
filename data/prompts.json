@@ -387,8 +387,8 @@
         15,
         17
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 70/70 incl. 4 growth tests; eligibility, deterministic growth, construction timers wired into monthly tick"
     },
     {
       "id": 19,
