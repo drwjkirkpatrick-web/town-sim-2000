@@ -996,8 +996,8 @@
         25,
         47
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 142/142 incl. 2 balance tests (10-year managed town 92→105 pop, solvent +3.8k, revenue $11,970; neglected 20% tax/no power stays at 0); QA failures fixed/documented in docs/QA.md; smoke 13/13"
     },
     {
       "id": 49,
