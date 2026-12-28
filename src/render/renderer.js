@@ -7,7 +7,7 @@ import {
 } from '../core/iso.js';
 import { hash2d } from '../core/rng.js';
 import { PALETTE } from './palette.js';
-import { roadMask, wireMask, pipeMask } from '../core/networks.js';
+import { roadMask, railMask, wireMask, pipeMask } from '../core/networks.js';
 import { getBuildingSprite } from './buildingSprites.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
 
@@ -551,7 +551,51 @@ export class CityRenderer {
       }
     }
   }
-  drawRail() {}
+  drawRail(tile, x, y, cx, cy, hw, hh, zoom) {
+    const ctx = this.ctx;
+    const mask = railMask(this.state, x, y);
+    const dirs = [[1, hw / 2, -hh / 2], [2, hw / 2, hh / 2], [4, -hw / 2, hh / 2], [8, -hw / 2, -hh / 2]];
+    const drawTrack = (dx, dy) => {
+      const len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const px = -uy, py = ux;
+      const half = Math.max(4, 7 * zoom);
+      const quad = (w) => [ptLocal(cx + px * w, cy + py * w), ptLocal(cx + dx + px * w, cy + dy + py * w), ptLocal(cx + dx - px * w, cy + dy - py * w), ptLocal(cx - px * w, cy - py * w)];
+      const fillPoly = (pts, fill) => { ctx.beginPath(); ctx.moveTo(pts[0].x, pts[0].y); for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].x, pts[i].y); ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); };
+      fillPoly(quad(half), '#7a6957');
+      ctx.strokeStyle = '#3f3328'; ctx.lineWidth = 1;
+      const q = quad(half); ctx.beginPath(); ctx.moveTo(q[0].x, q[0].y); ctx.lineTo(q[1].x, q[1].y); ctx.moveTo(q[2].x, q[2].y); ctx.lineTo(q[3].x, q[3].y); ctx.stroke();
+      // sleepers
+      ctx.strokeStyle = '#4e3522'; ctx.lineWidth = Math.max(1, 1.5 * zoom);
+      for (let t = 0.16; t <= 0.96; t += 0.22) {
+        const tx = cx + dx * t, ty = cy + dy * t;
+        ctx.beginPath(); ctx.moveTo(tx + px * half * 0.9, ty + py * half * 0.9); ctx.lineTo(tx - px * half * 0.9, ty - py * half * 0.9); ctx.stroke();
+      }
+      // twin steel rails
+      for (const off of [-half * 0.42, half * 0.42]) {
+        ctx.strokeStyle = '#30353a'; ctx.lineWidth = Math.max(1.5, 2.4 * zoom);
+        ctx.beginPath(); ctx.moveTo(cx + px * off, cy + py * off); ctx.lineTo(cx + dx + px * off, cy + dy + py * off); ctx.stroke();
+        ctx.strokeStyle = '#cdd4d9'; ctx.lineWidth = Math.max(1, 1.1 * zoom);
+        ctx.beginPath(); ctx.moveTo(cx + px * off, cy + py * off); ctx.lineTo(cx + dx + px * off, cy + dy + py * off); ctx.stroke();
+      }
+    };
+    function ptLocal(px, py) { return { x: px, y: py }; }
+    if (!mask) {
+      // single disconnected stretch, north-south
+      drawTrack(hw * 0.34, -hh * 0.34);
+      drawTrack(-hw * 0.34, hh * 0.34);
+    } else {
+      for (const [bit, dx, dy] of dirs) if (mask & bit) drawTrack(dx, dy);
+    }
+    if (tile.bridge) {
+      ctx.strokeStyle = '#8e1f18'; ctx.lineWidth = Math.max(2, 3 * zoom);
+      ctx.beginPath(); ctx.moveTo(cx - hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx + hw, cy); ctx.stroke();
+      ctx.strokeStyle = '#d94835'; ctx.lineWidth = Math.max(1, 1.4 * zoom);
+      ctx.beginPath(); ctx.moveTo(cx - hw, cy - 1); ctx.lineTo(cx, cy + hh - 1); ctx.lineTo(cx + hw, cy - 1); ctx.stroke();
+      ctx.fillStyle = '#f08a70';
+      for (const p of [[cx - hw, cy], [cx, cy + hh], [cx + hw, cy]]) ctx.fillRect(Math.round(p[0] - 2 * zoom), Math.round(p[1] - 8 * zoom), Math.max(2, 3 * zoom), Math.max(4, 8 * zoom));
+    }
+  }
   drawPipe(tile, x, y, cx, cy, hw, hh, zoom) {
     const ctx = this.ctx, st = this.state;
     if (!st) return;

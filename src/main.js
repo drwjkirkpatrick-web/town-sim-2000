@@ -9,6 +9,7 @@ import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
 import { openSaveWindow } from './ui/saveWindow.js';
 import { openPlantPicker } from './ui/plantPicker.js';
+import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
 import { createCityState } from './core/state.js';
 import { applyDrag } from './core/placement.js';
@@ -18,7 +19,7 @@ import { computeWater, isNearWater } from './core/water.js';
 import { updateDemand } from './core/demand.js';
 import { computeFields } from './core/fields.js';
 import { runGrowthTick } from './core/growth.js';
-import { PUMP, WATER_TOWER, SERVICE_BY_ID } from './core/catalog.js';
+import { PUMP, WATER_TOWER, SERVICE_BY_ID, STATION } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
@@ -109,6 +110,10 @@ const toolController = initToolController({
       placeWaterBuilding(tool, anchor || end);
       return;
     }
+    if (tool === 'rail-station') {
+      placeStation(anchor || end);
+      return;
+    }
     if (SERVICE_BY_ID[tool]) {
       placeServiceBuilding(tool, anchor || end);
       return;
@@ -185,6 +190,7 @@ function setGameSpeed(speed) {
 
 function selectTool(id) {
   if (id === 'power-plant') { openPlantFlow(); return; }
+  if (id === 'rail') { openRailFlow(); return; }
   const item = toolById.get(id);
   if (!item || item.action || item.toggle) return;
   uiState.tool = id;
@@ -258,6 +264,43 @@ function placeChosenPlant(anchor) {
   updateChrome();
   renderer.render();
   statusHint.textContent = `${plant.name} online: ${p.capacity} MW capacity, ${p.load} MW load. String power lines to your zones.`;
+  window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
+}
+
+function openRailFlow() {
+  openRailPicker(modalLayer, {
+    onChoose: (choice) => {
+      if (choice === 'track') {
+        uiState.tool = 'rail'; uiState.footprint = null; uiState.fixedCost = null; uiState.validator = null;
+        renderer.preview = null; renderer.hover = null;
+        toolbar.setActive('rail'); canvas.classList.add('tool-cursor');
+        statusTool.textContent = 'Rail'; statusHint.textContent = 'Rail: drag an L-shaped line of track — $20/tile, bridges +$25.';
+      } else {
+        uiState.tool = 'rail-station';
+        uiState.footprint = { w: STATION.w, h: STATION.h };
+        uiState.fixedCost = STATION.cost; uiState.validator = null;
+        renderer.preview = null; renderer.hover = null;
+        toolbar.setActive('rail'); canvas.classList.add('tool-cursor');
+        statusTool.textContent = STATION.name;
+        statusHint.textContent = `Train Station: click a clear 2×2 site — ${formatMoney(STATION.cost)} + ${formatMoney(STATION.upkeep)}/mo.`;
+      }
+    },
+    onCancel: () => { statusHint.textContent = 'Rail Department closed. Pick another tool or try again.'; },
+  });
+}
+
+function placeStation(anchor) {
+  const res = placeBuilding(state, {
+    ...STATION, kind: 'rail-station', type: 'transit', name: STATION.name, source: 'station',
+    zone: 'transit', upkeep: STATION.upkeep, radius: STATION.radius,
+  }, anchor.x, anchor.y);
+  if (!res.ok) {
+    const labels = { occupied: 'that site is already built on', water: 'stations cannot stand in water', beach: 'the shoreline is too soft to build on', paved: 'that site has road or rail', 'no-money': 'not enough funds', 'out-of-bounds': 'the footprint hangs off the map' };
+    statusHint.textContent = `Cannot place ${STATION.name} — ${labels[res.reason] || res.reason}.`;
+    return;
+  }
+  refreshUtilities(); updateChrome(); renderer.render();
+  statusHint.textContent = `${STATION.name} opened — nearby zones within 3 tiles gain rail commute access.`;
   window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
 }
 

@@ -745,6 +745,36 @@ function drawStadium(ctx, G) {
   return { height: H + 30, smoke: [] };
 }
 
+function drawStation(ctx, G, b) {
+  plinth(ctx, G, '#a8a598');
+  // platform canopy
+  const k = 0.74, dy = G.halfH * 0.12;
+  const q = insetBase(G, k, dy);
+  const H = 19;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, '#c29a68', '#96744a', '#5f4a33', OUTLINE);
+  roofPyramid(ctx, top.Tp, top.Rp, top.Bp, top.Lp, 8, '#7a4c35');
+  panes(ctx, q.L, q.B, 1, 4, 4, 7, 4.5, '#ffe6a8', '#efe4cb');
+  panes(ctx, q.B, q.R, 1, 3, 4, 7, 4.5, '#f6d896', '#efe4cb');
+  wallPanel(ctx, q.B, q.R, 0.40, 0.62, 0.8, 8, '#3a2a1c', '#1c120a');
+  // platform canopy along the right-front edge
+  const c0 = { x: 12, y: 22 }, c1 = { x: 54, y: 1 }, c2 = { x: 60, y: 12 }, c3 = { x: 18, y: 35 };
+  polygon(ctx, [c0, c1, c2, c3], '#e4ddc8', OUTLINE, 1);
+  ctx.strokeStyle = '#8c3b2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(c0.x + 2, c0.y - 3); ctx.lineTo(c3.x + 2, c3.y - 3); ctx.stroke();
+  // columns
+  for (const [px, py] of [[c0.x + 3, c0.y + 1], [c2.x - 2, c2.y + 2], [(c0.x + c2.x) / 2, (c0.y + c2.y) / 2 + 2]]) {
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 11); ctx.stroke();
+    ctx.strokeStyle = '#ddd4bb'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px, py - 10); ctx.stroke();
+  }
+  // station clock / sign
+  const sx = top.Bp.x * 0.15, sy = top.Tp.y - 10;
+  ctx.fillStyle = '#f4ecd6'; ctx.beginPath(); ctx.arc(sx, sy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = '#2c2a26'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx, sy - 4); ctx.moveTo(sx, sy); ctx.lineTo(sx + 3, sy + 1); ctx.stroke();
+  // tiny rails alongside platform
+  ctx.strokeStyle = '#6a5542'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(4, 36); ctx.lineTo(58, 10); ctx.stroke();
+  ctx.strokeStyle = '#c4cbd0'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(4, 35); ctx.lineTo(58, 9); ctx.moveTo(6, 38); ctx.lineTo(60, 12); ctx.stroke();
+  return { height: H + 26, smoke: [] };
+}
+
 function drawCivic(ctx, G, b) {
   switch (b.kind) {
     case 'police': return drawPolice(ctx, G, b);
@@ -862,6 +892,8 @@ export function getBuildingSprite(b) {
     meta = plan.tier === 'block' ? drawFactoryComplex(ctx, G, b) : drawFactory(ctx, G, b, plan.family === 'factory-large');
   } else if (['police', 'fire', 'school', 'hospital', 'park', 'stadium'].includes(b.kind)) {
     meta = drawCivic(ctx, G, b);
+  } else if (b.kind === 'rail-station') {
+    meta = drawStation(ctx, G, b);
   } else {
     meta = drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 20 + (b.level || 1) * 6 });
   }

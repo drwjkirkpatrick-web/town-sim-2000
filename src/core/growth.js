@@ -27,6 +27,17 @@ export function roadWithin(state, x, y, radius = 2) {
   return false;
 }
 
+// A rail station within three tiles gives a zone commute access even without
+// a road on its doorstep (transit-oriented development).
+export function stationWithin(state, x, y, radius = 3) {
+  for (const b of state.buildings) {
+    if (b.kind !== 'rail-station' || b.abandoned) continue;
+    const cx = b.x + (b.w - 1) / 2, cy = b.y + (b.h - 1) / 2;
+    if (Math.max(Math.abs(x - cx), Math.abs(y - cy)) <= radius) return true;
+  }
+  return false;
+}
+
 export function eligibleForGrowth(state, x, y) {
   if (!inMap(state, x, y)) return { ok: false, reason: 'out-of-bounds' };
   const tile = tileAt(state, x, y);
@@ -35,7 +46,7 @@ export function eligibleForGrowth(state, x, y) {
   if (state.terrain.water[idx(state, x, y)]) return { ok: false, reason: 'water' };
   const info = ZONE_INFO[tile.zone];
   if (!info) return { ok: false, reason: 'bad-zone' };
-  if (!roadWithin(state, x, y, 2)) return { ok: false, reason: 'no-road' };
+  if (!roadWithin(state, x, y, 2) && !stationWithin(state, x, y, 3)) return { ok: false, reason: 'no-road' };
   if (!isTilePowered(state, x, y)) return { ok: false, reason: 'no-power' };
   if (tile.dense && !isTileWatered(state, x, y)) return { ok: false, reason: 'no-water' };
   const demand = state.demand?.[info.key] ?? 0;

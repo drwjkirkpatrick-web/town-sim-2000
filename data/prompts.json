@@ -486,8 +486,8 @@
         12,
         22
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 86/86 incl. 3 rail tests; Chromium rail line + station reviewed in docs/qa/prompt-23.png"
     },
     {
       "id": 24,
