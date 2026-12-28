@@ -9,6 +9,7 @@ import { hash2d } from '../core/rng.js';
 import { PALETTE } from './palette.js';
 import { roadMask, railMask, wireMask, pipeMask } from '../core/networks.js';
 import { getBuildingSprite } from './buildingSprites.js';
+import { ambientCars, birdFlock, dayNightFactor, fractionalTileToScreen } from './ambient.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
 
 export class CityRenderer {
@@ -228,6 +229,7 @@ export class CityRenderer {
       else if (item.kind === 'tree') this.drawTreeItem(item);
       else if (item.kind === 'building') this.drawBuildingItem(item);
     }
+    if (!this.underground) this.drawAmbient();
     this.drawDisasterFx();
     this.drawPowerWarnings();
     if (this.preview) this.drawPreview();
@@ -834,7 +836,66 @@ export class CityRenderer {
   }
 
   drawFrameOverlays() {
-    // Prompt 37 adds day/night tint; prompt 42 adds optional scanlines.
+    const st = this.state, ctx = this.ctx;
+    if (!st) return;
+    if (st.flags?.dayNight !== false) {
+      const a = dayNightFactor(this.time + 20);
+      if (a > 0.004) {
+        ctx.fillStyle = `rgba(10, 20, 52, ${a.toFixed(3)})`;
+        ctx.fillRect(0, 0, this.cssW, this.cssH);
+      }
+    }
+  }
+
+  drawAmbient() {
+    const st = this.state, ctx = this.ctx, t = this.terrain;
+    if (!st) return;
+    const zoom = this.camera.zoom, rot = this.camera.rot, size = st.size;
+    const toScreen = (fx, fy, elev = 0) => {
+      const p = fractionalTileToScreen(fx, fy, { size, rot, elevation: elev });
+      return this.worldToScreen(p.x, p.y);
+    };
+    // Smoke from factories and power plants
+    for (const b of st.buildings) {
+      if (b.abandoned || !(b.type === 'I' || b.kind === 'plant')) continue;
+      const spr = getBuildingSprite(b);
+      const emitters = spr.meta?.smoke || [];
+      if (!emitters.length && b.type !== 'I') continue;
+      const cxCell = b.x + Math.floor(b.w / 2), cyCell = b.y + Math.floor(b.h / 2);
+      const elev = t.height[cyCell * size + cxCell] || 0;
+      const g = footprintGeometry(b.x, b.y, b.w, b.h, { size, rot, elevation: elev });
+      const c = this.worldToScreen(g.center.x, g.center.y);
+      const use = emitters.length ? emitters : [{ dx: 18, dy: -34 }];
+      for (const em of use) {
+        for (let k = 0; k < 3; k++) {
+          const ph = ((this.time * 0.35 + k * 0.33 + (b.id % 7) * 0.11) % 1);
+          const px = c.x + (em.dx + ph * 16 + Math.sin(this.time + k) * 3) * zoom;
+          const py = c.y + (em.dy - ph * 38) * zoom;
+          ctx.globalAlpha = 0.28 * (1 - ph);
+          ctx.fillStyle = k % 2 ? '#d9d6cf' : '#b9b6ae';
+          ctx.beginPath(); ctx.arc(px, py, (3 + ph * 7) * zoom, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    // Cars on connected road tiles
+    for (const car of ambientCars(st, this.time)) {
+      const i = Math.floor(car.fy) * size + Math.floor(car.fx);
+      const elev = t.water[i] ? 0 : (t.height[i] || 0);
+      const p = toScreen(car.fx, car.fy, elev);
+      if (p.x < -10 || p.y < -10 || p.x > this.cssW + 10 || p.y > this.cssH + 10) continue;
+      const w = 6 * zoom, h = 3.4 * zoom;
+      ctx.fillStyle = '#141414'; ctx.fillRect(Math.round(p.x - w / 2), Math.round(p.y - 1), Math.round(w), Math.round(h + 1));
+      ctx.fillStyle = car.color; ctx.fillRect(Math.round(p.x - w / 2 + 1), Math.round(p.y), Math.round(w - 2), Math.round(h));
+      ctx.fillStyle = '#b9dcf6'; ctx.fillRect(Math.round(p.x - 1), Math.round(p.y), Math.round(2 * zoom), Math.round(h * 0.6));
+    }
+    // Birds drifting across the sky
+    for (const b of birdFlock(this.time)) {
+      ctx.strokeStyle = 'rgba(30,34,38,0.75)'; ctx.lineWidth = Math.max(1, 1.3 * zoom);
+      ctx.beginPath();
+      ctx.moveTo(b.x - 5, b.y); ctx.lineTo(b.x, b.y - 2 - b.flap * 2); ctx.lineTo(b.x + 5, b.y);
+      ctx.stroke();
+    }
   }
 }
 

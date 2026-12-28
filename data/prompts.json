@@ -768,8 +768,8 @@
         18,
         36
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 129/129 incl. 2 ambient tests; Chromium cars, smoke, birds and day tint visible; docs/qa/prompt-37.png"
     },
     {
       "id": 38,
