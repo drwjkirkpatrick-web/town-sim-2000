@@ -183,8 +183,7 @@ export function buildToolbar(container, { onSelect, onAction, onToggle, tooltip 
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       const flag = btn.querySelector('.dense-flag');
       if (flag) flag.textContent = on ? 'D' : 'L';
-      const item = ALL_TOOLS.find(t => t.id === 'dense-toggle');
-      tooltip?.show(btn, { ...item, desc: on ? 'Dense zoning is ON: R/C/I tools draw $10 dense zones.' : 'Dense zoning is OFF: R/C/I tools draw $5 light zones.' });
+      btn.setAttribute('aria-label', `Dense Zoning: ${on ? 'ON — R/C/I tools draw $10 dense zones' : 'OFF — R/C/I tools draw $5 light zones'}. ${btn.dataset.tip || ''}`.trim());
     },
     setUnderground(on) {
       const btn = buttons.get('underground');

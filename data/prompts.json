@@ -209,8 +209,8 @@
       "dependsOn": [
         8
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 32/32; Chromium flow title→New City→Found City passes; screenshots docs/qa/prompt-09-title.png, prompt-09-newcity.png, prompt-09-city.png"
     },
     {
       "id": 10,

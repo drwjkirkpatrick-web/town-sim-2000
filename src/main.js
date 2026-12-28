@@ -3,25 +3,55 @@
 import { initMenus } from './ui/menus.js';
 import { initCameraControls } from './ui/cameraControls.js';
 import { buildToolbar, buildQuickbar, createTooltip, ALL_TOOLS } from './ui/toolbar.js';
-import { generateTerrain } from './core/terrain.js';
+import { initTitleScreen } from './ui/title.js';
+import { openNewCityDialog } from './ui/newCityDialog.js';
+import { openModal, closeModal, button } from './ui/modal.js';
+import { createCityState } from './core/state.js';
+import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { CityRenderer } from './render/renderer.js';
 
 const menubar = document.querySelector('#menubar');
 const statusHint = document.querySelector('#status-hint');
 const statusTool = document.querySelector('#status-tool');
 const statusCoords = document.querySelector('#status-coords');
+const titleReadout = document.querySelector('#title-readout');
+const titleScreenEl = document.querySelector('#title-screen');
+const modalLayer = document.querySelector('#modal-layer');
 const canvas = document.querySelector('#city-canvas');
 const tooltipEl = document.querySelector('#tooltip');
 
-// ---- World preview ---------------------------------------------------------
-const seed = 2000;
-const terrain = generateTerrain(seed);
+// ---- World + state ---------------------------------------------------------
+// A showcase town supplies the live backdrop for the title screen. Starting a
+// real game swaps in the player's city state and terrain.
+let state = createCityState({ name: 'Lakeview', seed: 2000, difficulty: 'easy', money: 20000 });
+let stateView = {
+  renderer: null,
+};
+
 const renderer = new CityRenderer(canvas);
-renderer.setTerrain(terrain);
+renderer.setTerrain(state.terrain);
 renderer.centerOn(17, 27, 0.95);
 const placeholder = document.querySelector('#attract-placeholder');
 if (placeholder) placeholder.remove();
 
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function formatMoney(n) {
+  const v = Math.round(Number(n) || 0);
+  return `${v < 0 ? '-$' : '$'}${Math.abs(v).toLocaleString('en-US')}`;
+}
+
+function dateParts(st) {
+  return { month: MONTHS[st.monthIndex % 12], year: st.startYear + Math.floor(st.monthIndex / 12) };
+}
+
+function updateChrome() {
+  const d = dateParts(state);
+  titleReadout.textContent = `${d.month} ${d.year} · ${state.name} · ${formatMoney(state.money)}`;
+  toolbar?.setRCI?.(state.demand);
+}
+
+// ---- Camera controls -------------------------------------------------------
 let spaceHeld = false;
 window.addEventListener('keydown', (ev) => { if (ev.code === 'Space' && !isTyping(ev)) spaceHeld = true; });
 window.addEventListener('keyup', (ev) => { if (ev.code === 'Space') spaceHeld = false; });
@@ -33,9 +63,9 @@ const cameraControls = initCameraControls({
   statusCoords,
   isSpaceHeld: () => spaceHeld,
   onHover: (hit) => {
-    if (activeTool !== 'pointer') return;
+    if (uiState.tool !== 'pointer') return;
     if (hit) {
-      const t = renderer.terrain;
+      const t = state.terrain;
       const i = hit.y * t.size + hit.x;
       const kind = t.water[i] ? 'Water' : t.beach[i] ? 'Beach' : 'Land';
       statusHint.textContent = `${kind}${t.tree[i] ? ' · Woods' : ''} · elevation ${hit.tile.elevation} — right-drag to pan, wheel to zoom.`;
@@ -63,7 +93,9 @@ const toolbar = buildToolbar(document.querySelector('#toolbar'), {
     if (which === 'dense') {
       uiState.dense = !uiState.dense;
       toolbar.setDense(uiState.dense);
-      statusHint.textContent = uiState.dense ? 'Dense zoning ON — R/C/I tools now draw tall, water-hungry districts ($10/tile).' : 'Light zoning ON — R/C/I tools draw low neighbourhoods ($5/tile).';
+      statusHint.textContent = uiState.dense
+        ? 'Dense zoning ON — R/C/I tools now draw tall, water-hungry districts ($10/tile).'
+        : 'Light zoning ON — R/C/I tools draw low neighbourhoods ($5/tile).';
     } else if (which === 'underground') {
       toggleUnderground();
     }
@@ -82,7 +114,6 @@ function selectTool(id) {
   toolbar.setActive(id);
   setStatusForTool(item);
   if (id === 'pointer') {
-    statusTool.textContent = 'Pointer';
     statusHint.textContent = 'Right-drag to pan · wheel to zoom · hover a tile to read it.';
   }
   window.dispatchEvent(new CustomEvent('town:tool', { detail: { tool: id, dense: uiState.dense } }));
@@ -93,7 +124,135 @@ function toggleUnderground() {
   toolbar.setUnderground(uiState.underground);
   renderer.underground = uiState.underground;
   renderer.render();
-  statusHint.textContent = uiState.underground ? 'Underground view ON — pipes and wires are highlighted (detail arrives with the waterworks).' : 'Underground view OFF.';
+  statusHint.textContent = uiState.underground
+    ? 'Underground view ON — pipes and wires are highlighted (detail arrives with the waterworks).'
+    : 'Underground view OFF.';
+}
+
+// ---- Title screen + New City ----------------------------------------------
+let titleIsOpen = true;
+
+function applyStateToView(next, { zoom = 1.05, center = null } = {}) {
+  state = next;
+  if (center) renderer.centerOn(center.x, center.y, zoom);
+  else renderer.centerOn(state.terrain.center.x, state.terrain.center.y, zoom);
+  renderer.setTerrain(state.terrain);
+  if (center) renderer.centerOn(center.x, center.y, zoom);
+  updateChrome();
+}
+
+function startCity(next) {
+  closeModal();
+  title.hide();
+  titleIsOpen = false;
+  applyStateToView(next, { zoom: 1.05 });
+  uiState.dense = false; uiState.underground = false;
+  toolbar.setDense(false);
+  toolbar.setUnderground(false);
+  renderer.underground = false;
+  selectTool('pointer');
+  statusTool.textContent = 'Pointer';
+  statusHint.textContent = `Welcome to ${state.name}, Mayor. Zone homes, shops and factories — then connect roads, power and water.`;
+  window.dispatchEvent(new CustomEvent('town:city-started', { detail: { state } }));
+}
+
+function openNewCityFlow(fromTitle = false) {
+  if (fromTitle) {
+    titleScreenEl.hidden = true;
+    titleIsOpen = false;
+  }
+  const defaults = {
+    name: fromTitle || state.name === 'Lakeview' ? randomCityName() : state.name,
+    seed: 2000,
+    difficulty: state.difficulty || 'medium',
+  };
+  openNewCityDialog(modalLayer, {
+    defaults,
+    onStart: (opts) => {
+      const city = foundCity(opts);
+      startCity(city);
+    },
+    onCancel: () => {
+      if (fromTitle) showTitle();
+    },
+  });
+}
+
+function showTitle() {
+  closeModal();
+  titleIsOpen = true;
+  title.show();
+  titleScreenEl.hidden = false;
+  if (tooltipEl) tooltipEl.hidden = true;
+}
+
+const title = initTitleScreen(titleScreenEl, {
+  hasSave: hasSavedCity(),
+  onNew: () => openNewCityFlow(true),
+  onContinue: () => handleAction('continue-city'),
+  onHowTo: () => openHelp('howto'),
+  onAbout: () => openHelp('about'),
+});
+title.show();
+titleScreenEl.hidden = false;
+
+function makeEl(tag, cls, text) {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text !== undefined) n.textContent = text;
+  return n;
+}
+
+function openHelp(kind) {
+  const wrap = makeEl('div', 'info-body');
+  let titleText = 'Help';
+  if (kind === 'howto') {
+    titleText = "Mayor's Quick Start";
+    wrap.append(makeEl('h3', '', 'The six-step founding loop'));
+    const ol = makeEl('ol');
+    for (const line of [
+      'Zone residential (green), commercial (blue) and industrial (yellow) land. Drag a rectangle with the R, C or I tool.',
+      'Lay roads with the Road tool. Every growing neighbourhood needs road access.',
+      'Place a power plant, then string Power Lines from the plant to every zone.',
+      'Add a Water Pump beside water, connect it with underground pipes, and flip Underground View to check your work.',
+      'Open the City Desk → Budget. Set fair taxes, keep services funded and watch the RCI demand gauge.',
+      'When the Town Crier arrives, read it. Disasters, advice and the occasional frog convention are all in there.',
+    ]) ol.append(makeEl('li', '', line));
+    wrap.append(ol);
+    wrap.append(makeEl('p', 'fine', 'Tip: the game pauses whenever a dialog or city window is open. Use Space to pause, 1–3 for speed.'));
+  } else if (kind === 'controls') {
+    titleText = 'Controls & Shortcuts';
+    wrap.append(makeEl('h3', '', 'Keyboard'));
+    const keys = makeEl('div', 'keys');
+    for (const [k, v] of [
+      ['Arrows / WASD', 'Pan the city view'],
+      ['+ / -', 'Zoom in and out'],
+      ['[ / ]', 'Rotate the view 90°'],
+      ['Home', 'Centre on the founding basin'],
+      ['Space + drag', 'Pan with the left mouse button'],
+      ['Right / middle drag', 'Pan the city view'],
+      ['Wheel', 'Zoom toward the cursor'],
+      ['V X Q', 'Pointer, Bulldozer, Query'],
+      ['R C I', 'Residential, Commercial, Industrial zone'],
+      ['O L P', 'Road, Rail, Power Plant'],
+      ['H', 'Open the Mayor’s Handbook'],
+    ]) { keys.append(makeEl('kbd', '', k), makeEl('span', '', v)); }
+    wrap.append(keys);
+  } else if (kind === 'about') {
+    titleText = 'About Town Sim 2000';
+    wrap.append(makeEl('h3', '', 'A love letter to the isometric age'));
+    wrap.append(makeEl('p', '', 'Town Sim 2000 is an original browser city builder: 2:1 isometric pixel art, beveled 1990s chrome, a three-column tool palette, and a living town of zones, taxes, pipes and newspapers.'));
+    wrap.append(makeEl('p', '', 'Every tile, building, icon and sound is generated in code. No art, code, text or audio from SimCity 2000 or any other commercial game is included.'));
+    wrap.append(makeEl('p', 'fine', 'Not affiliated with or endorsed by Maxis or Electronic Arts. Research notes and sources live in docs/RESEARCH.md.'));
+  }
+  const modal = openModal(modalLayer, {
+    title: titleText,
+    content: wrap,
+    footer: button('Close', 'btn90 primary', () => closeModal()),
+    className: 'info-dialog',
+    width: 540,
+  });
+  return modal;
 }
 
 // ---- Action router --------------------------------------------------------
@@ -102,8 +261,14 @@ const handlers = {
   'view-zoom-out': () => renderer.setZoom(renderer.camera.zoom / 1.15),
   'view-rotate-cw': () => renderer.rotate(1),
   'view-rotate-ccw': () => renderer.rotate(-1),
-  'view-center': () => renderer.centerOn(terrain.center.x, terrain.center.y),
+  'view-center': () => renderer.centerOn(state.terrain.center.x, state.terrain.center.y),
   'toggle-underground': toggleUnderground,
+  'new-city': () => openNewCityFlow(false),
+  'quit-title': () => showTitle(),
+  'open-controls': () => openHelp('controls'),
+  'open-about': () => openHelp('about'),
+  'open-handbook': () => openHelp('howto'),
+  'continue-city': () => { statusHint.textContent = 'Continue Saved City arrives with the save system.'; },
 };
 function handleAction(action) {
   if (handlers[action]) { handlers[action](); return; }
@@ -126,24 +291,28 @@ window.addEventListener('town:action', (ev) => {
 const shortcutMap = new Map(ALL_TOOLS.filter(t => t.key && !t.action).map(t => [t.key.toLowerCase(), t.id]));
 window.addEventListener('keydown', (ev) => {
   if (isTyping(ev) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+  if (titleIsOpen || modalLayer.querySelector('.modal-backdrop')) return;
   const key = ev.key.toLowerCase();
   if (key === 'h') { handleAction('open-handbook'); return; }
   const id = shortcutMap.get(key);
-  if (id && (!ev.shiftKey || ['+'].includes(key))) {
+  if (id) {
     ev.preventDefault();
     selectTool(id);
   }
 });
 
 renderer.start();
+updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, terrain, seed, cameraControls, toolbar, quickbar, uiState,
-  selectTool, handleAction,
+  renderer, cameraControls, toolbar, quickbar, uiState, title,
+  get state() { return state; },
+  get terrain() { return state.terrain; },
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp,
   getActiveTool: () => uiState.tool,
 };
-console.info('Town Sim 2000 palette ready');
+console.info('Town Sim 2000 ready');
 
 function isTyping(ev) {
   const tag = (ev.target?.tagName || '').toLowerCase();
