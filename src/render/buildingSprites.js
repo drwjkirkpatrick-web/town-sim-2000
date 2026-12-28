@@ -241,6 +241,55 @@ function drawNuclear(ctx, G) {
   return { height: 68, smoke: [{ dx: -G.halfW * 0.32, dy: -G.halfH * 0.05 - 62 }, { dx: G.halfW * 0.22, dy: -G.halfH * 0.30 - 54 }] };
 }
 
+function drawPump(ctx, G) {
+  plinth(ctx, G, '#a7a497');
+  // pipe elbow feeding from the shoreline side
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 9; ctx.lineCap = 'butt';
+  ctx.beginPath(); ctx.moveTo(-G.halfW * 0.72, G.halfH * 0.12); ctx.lineTo(-G.halfW * 0.18, G.halfH * 0.18); ctx.stroke();
+  ctx.strokeStyle = '#3d7fc4'; ctx.lineWidth = 6;
+  ctx.beginPath(); ctx.moveTo(-G.halfW * 0.72, G.halfH * 0.12); ctx.lineTo(-G.halfW * 0.18, G.halfH * 0.18); ctx.stroke();
+  ctx.fillStyle = '#8b8a82'; ctx.fillRect(Math.round(-G.halfW * 0.24), Math.round(G.halfH * 0.1), 10, 12);
+  // pump house
+  const k = 0.56;
+  const T = pt(G.T.x * k, G.T.y * k + 12), R = pt(G.R.x * k, G.R.y * k), B = pt(G.B.x * k, G.B.y * k), L = pt(G.L.x * k, G.L.y * k + 12);
+  extrude(ctx, T, R, B, L, 22, '#5d96d2', '#3f73ad', '#254a78');
+  panes(ctx, L, B, 1, 2, 5, 9, 5, '#d6f1ff');
+  panes(ctx, B, R, 1, 2, 5, 9, 5, '#c3e6ff');
+  // valve wheel
+  const vx = B.x + 5, vy = B.y - 8;
+  ctx.strokeStyle = '#7d241c'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(vx, vy, 7, 0, Math.PI * 2); ctx.stroke();
+  ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(vx, vy, 4.5, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(vx - 4, vy); ctx.lineTo(vx + 4, vy); ctx.moveTo(vx, vy - 4); ctx.lineTo(vx, vy + 4); ctx.stroke();
+  // water-drop sign
+  polygon(ctx, [pt(T.x + 1, T.y - 20), pt(T.x - 4, T.y - 27), pt(T.x - 3, T.y - 33), pt(T.x + 1, T.y - 36), pt(T.x + 5, T.y - 33), pt(T.x + 6, T.y - 27)], '#59c7ff', OUTLINE, 1);
+  return { height: 32, smoke: [] };
+}
+
+function drawWaterTower(ctx, G) {
+  plinth(ctx, G, '#a7a497');
+  // legs with cross-bracing
+  const topY = -40, baseY = 4;
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 4; ctx.lineCap = 'butt';
+  for (const dx of [-16, -6, 6, 16]) { ctx.beginPath(); ctx.moveTo(dx, baseY); ctx.lineTo(dx * 0.8, topY + 6); ctx.stroke(); }
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(-16, baseY - 4); ctx.lineTo(16, topY + 18); ctx.moveTo(-16, topY + 18); ctx.lineTo(6, baseY - 4); ctx.stroke();
+  ctx.strokeStyle = '#8a867b'; ctx.lineWidth = 2;
+  for (const dx of [-16, -6, 6, 16]) { ctx.beginPath(); ctx.moveTo(dx, baseY); ctx.lineTo(dx * 0.8, topY + 6); ctx.stroke(); }
+  // tank body
+  const tw = 48, th = 28;
+  ctx.fillStyle = '#6fa5d8'; ctx.fillRect(-tw / 2, topY - th, tw, th);
+  ctx.fillStyle = '#3d6ea4'; ctx.fillRect(tw / 2 - 14, topY - th, 14, th);
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(-tw / 2 + 0.5, topY - th + 0.5, tw - 1, th - 1);
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(-tw / 2 + 1, topY - 17, tw - 2, 4);
+  ctx.fillStyle = '#22456e'; ctx.beginPath(); ctx.ellipse(0, topY - th, tw / 2, 7, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = '#c9e7ff'; ctx.fillRect(-12, topY - th - 3, 10, 2);
+  // ladder
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(-tw / 2 + 5, topY - th + 6); ctx.lineTo(-tw / 2 + 5, baseY); ctx.moveTo(-tw / 2 + 9, topY - th + 6); ctx.lineTo(-tw / 2 + 9, baseY); ctx.stroke();
+  for (let yy = topY - th + 8; yy < baseY; yy += 5) { ctx.beginPath(); ctx.moveTo(-tw / 2 + 5, yy); ctx.lineTo(-tw / 2 + 9, yy); ctx.stroke(); }
+  return { height: 76, smoke: [] };
+}
+
 // ---- Generic fallback (replaced/extended by later building prompts) --------
 function drawGeneric(ctx, G, b, colors) {
   const k = 0.72;
@@ -299,6 +348,10 @@ export function getBuildingSprite(b) {
     else if (src === 'wind') meta = drawWind(ctx, G);
     else if (src === 'solar') meta = drawSolar(ctx, G);
     else meta = drawNuclear(ctx, G);
+  } else if (b.kind === 'pump') {
+    meta = drawPump(ctx, G, b);
+  } else if (b.kind === 'water-tower') {
+    meta = drawWaterTower(ctx, G, b);
   } else {
     meta = drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 20 + (b.level || 1) * 6 });
   }

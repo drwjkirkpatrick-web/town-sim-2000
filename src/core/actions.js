@@ -272,7 +272,7 @@ export function placeBuilding(state, spec, x, y) {
     x, y, w, h,
     variant: spec.variant || 0,
     level: spec.level || 1,
-    residents: 0, jobs: 0, capacity: 0,
+    residents: 0, jobs: 0, capacity: spec.capacity || 0,
     builtMonth: state.monthIndex,
     construction: spec.construction || 0,
     abandoned: false,

@@ -305,8 +305,8 @@
       "dependsOn": [
         13
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 57/57 incl. 5 water tests; Chromium: shore pump, powered 160 gal, 3 active pipes, underground view verified; docs/qa/prompt-14.png + prompt-14-underground.png reviewed"
     },
     {
       "id": 15,

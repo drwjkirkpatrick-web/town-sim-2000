@@ -7,7 +7,7 @@ import {
 } from '../core/iso.js';
 import { hash2d } from '../core/rng.js';
 import { PALETTE } from './palette.js';
-import { roadMask, wireMask } from '../core/networks.js';
+import { roadMask, wireMask, pipeMask } from '../core/networks.js';
 import { getBuildingSprite } from './buildingSprites.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
 
@@ -203,9 +203,9 @@ export class CityRenderer {
         if (sx < -margin || sy < -margin * 2 || sx > this.cssW + margin || sy > this.cssH + margin) continue;
         items.push({ kind: 'ground', depth, x, y, i, elev });
         const tile = st ? st.tiles[i] : null;
-        if (tile?.wire) items.push({ kind: 'wire', depth: depth + 0.28, x, y, i, elev });
+        if (tile?.wire && !this.underground) items.push({ kind: 'wire', depth: depth + 0.28, x, y, i, elev });
         const blocked = tile && (tile.road || tile.rail || tile.building != null || tile.wire || tile.landmark);
-        if (t.tree[i] && !t.water[i] && !blocked) items.push({ kind: 'tree', depth: depth + 0.35, x, y, i, elev });
+        if (t.tree[i] && !t.water[i] && !blocked && !this.underground) items.push({ kind: 'tree', depth: depth + 0.35, x, y, i, elev });
       }
     }
     if (st) {
@@ -330,6 +330,11 @@ export class CityRenderer {
         ctx.globalAlpha = 1;
       }
     }
+    if (this.underground) {
+      ctx.fillStyle = 'rgba(6,18,40,0.62)';
+      this.diamondPath(ctx, cx, cy, hw, hh);
+      ctx.fill();
+    }
     this.drawTileOverlays(x, y, cx, cy, hw, hh, zoom);
   }
 
@@ -376,10 +381,13 @@ export class CityRenderer {
     if (!st) return;
     const tile = st.tiles[y * st.size + x];
     if (!tile) return;
-    if (tile.zone && tile.building == null) this.drawZoneOverlay(tile, x, y, cx, cy, hw, hh, zoom);
-    if (tile.road) this.drawRoad(tile, x, y, cx, cy, hw, hh, zoom);
-    if (tile.rail) this.drawRail(tile, x, y, cx, cy, hw, hh, zoom);
-    if (tile.pipe && this.underground) this.drawPipe(tile, x, y, cx, cy, hw, hh, zoom);
+    if (!this.underground) {
+      if (tile.zone && tile.building == null) this.drawZoneOverlay(tile, x, y, cx, cy, hw, hh, zoom);
+      if (tile.road) this.drawRoad(tile, x, y, cx, cy, hw, hh, zoom);
+      if (tile.rail) this.drawRail(tile, x, y, cx, cy, hw, hh, zoom);
+    } else if (tile.pipe) {
+      this.drawPipe(tile, x, y, cx, cy, hw, hh, zoom);
+    }
   }
 
   drawRoad(tile, x, y, cx, cy, hw, hh, zoom) {
@@ -447,7 +455,47 @@ export class CityRenderer {
 
   drawZoneOverlay() {}
   drawRail() {}
-  drawPipe() {}
+  drawPipe(tile, x, y, cx, cy, hw, hh, zoom) {
+    const ctx = this.ctx, st = this.state;
+    if (!st) return;
+    const i = y * st.size + x;
+    const mask = pipeMask(st, x, y);
+    const w = st._water;
+    const active = !!(w && w.active && w.active[i]);
+    const outer = active ? '#0b3a70' : '#2b3446';
+    const core = active ? '#59d4ff' : '#72819b';
+    const lw = Math.max(2, Math.round(5 * zoom));
+    const edgePts = [
+      [1, cx + hw / 2, cy - hh / 2], [2, cx + hw / 2, cy + hh / 2],
+      [4, cx - hw / 2, cy + hh / 2], [8, cx - hw / 2, cy - hh / 2],
+    ];
+    ctx.lineCap = 'square';
+    for (const [bit, ex, ey] of edgePts) {
+      if (!(mask & bit)) continue;
+      ctx.strokeStyle = outer; ctx.lineWidth = lw;
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+      ctx.strokeStyle = core; ctx.lineWidth = Math.max(1, Math.round(2 * zoom));
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(ex, ey); ctx.stroke();
+    }
+    // Junction box
+    const r = Math.max(3, Math.round(6 * zoom));
+    ctx.fillStyle = outer;
+    ctx.fillRect(Math.round(cx - r), Math.round(cy - r * 0.7), r * 2, Math.round(r * 1.4));
+    ctx.fillStyle = core;
+    ctx.fillRect(Math.round(cx - r * 0.55), Math.round(cy - r * 0.35), Math.round(r * 1.1), Math.round(r * 0.7));
+    if (active) {
+      ctx.fillStyle = '#d8f6ff';
+      ctx.fillRect(Math.round(cx - 1 * zoom), Math.round(cy - 4 * zoom), Math.round(2 * zoom), Math.round(2 * zoom));
+    }
+    // Pump / tower node markers
+    const b = tile.building != null ? st.buildings.find(b => b.id === tile.building) : null;
+    if (b && (b.kind === 'pump' || b.kind === 'water-tower')) {
+      ctx.fillStyle = b.powered && active ? '#f2c14e' : '#9a3b30';
+      ctx.fillRect(Math.round(cx - 5 * zoom), Math.round(cy - 12 * zoom), Math.round(10 * zoom), Math.round(8 * zoom));
+      ctx.fillStyle = '#17357f';
+      ctx.fillRect(Math.round(cx - 3 * zoom), Math.round(cy - 10 * zoom), Math.round(6 * zoom), Math.round(4 * zoom));
+    }
+  }
   drawWireItem(item) {
     const st = this.state, ctx = this.ctx;
     if (!st) return;
@@ -494,7 +542,9 @@ export class CityRenderer {
     const g = footprintGeometry(b.x, b.y, b.w, b.h, { size: s, rot: this.camera.rot, elevation: elev });
     const c = this.worldToScreen(g.center.x, g.center.y);
     const spr = getBuildingSprite(b);
+    if (this.underground) ctx.globalAlpha = 0.28;
     ctx.drawImage(spr.canvas, Math.round(c.x - spr.ax * zoom), Math.round(c.y - spr.ay * zoom), Math.round(spr.w * zoom), Math.round(spr.h * zoom));
+    if (this.underground) ctx.globalAlpha = 1;
   }
 
 
@@ -537,7 +587,7 @@ export class CityRenderer {
   // Small yellow lightning badge marks zoned tiles that still lack power.
   drawPowerWarnings() {
     const st = this.state;
-    if (!st) return;
+    if (!st || this.underground) return;
     const p = st._power;
     if (!p) return;
     const ctx = this.ctx, t = st.terrain, zoom = this.camera.zoom;

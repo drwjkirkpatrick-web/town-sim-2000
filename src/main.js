@@ -14,6 +14,8 @@ import { createCityState } from './core/state.js';
 import { applyDrag } from './core/placement.js';
 import { undo, placeBuilding } from './core/actions.js';
 import { computePower } from './core/power.js';
+import { computeWater, isNearWater } from './core/water.js';
+import { PUMP, WATER_TOWER } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
@@ -38,7 +40,7 @@ let stateView = {
   renderer: null,
 };
 
-computePower(state);
+computePower(state); computeWater(state);
 const renderer = new CityRenderer(canvas);
 renderer.setState(state);
 renderer.centerOn(17, 27, 0.95);
@@ -84,7 +86,7 @@ const cameraControls = initCameraControls({
 // ---- Building tools on the canvas ------------------------------------------
 // `supportedTools` grows prompt by prompt; anything not yet wired gives a
 // friendly status message instead of silently failing.
-const supportedTools = new Set(['road', 'wire']);
+const supportedTools = new Set(['road', 'wire', 'pipe']);
 const toolController = initToolController({
   canvas,
   renderer,
@@ -100,13 +102,17 @@ const toolController = initToolController({
       placeChosenPlant(anchor || end);
       return;
     }
+    if (tool === 'water-pump' || tool === 'water-tower') {
+      placeWaterBuilding(tool, anchor || end);
+      return;
+    }
     if (!supportedTools.has(tool)) {
       const item = toolById.get(tool);
       statusHint.textContent = `${item?.name || tool} arrives in a later build prompt.`;
       return;
     }
     const res = applyDrag(state, tool, start, end, { dense });
-    computePower(state);
+    refreshUtilities();
     updateChrome();
     renderer.render();
     if (res.placed > 0) {
@@ -123,7 +129,7 @@ const toolController = initToolController({
 
 // ---- Tool palette + City Desk ---------------------------------------------
 const tooltip = createTooltip(tooltipEl);
-const uiState = { tool: 'pointer', dense: false, underground: false, plantId: null, footprint: null, fixedCost: null };
+const uiState = { tool: 'pointer', dense: false, underground: false, plantId: null, footprint: null, fixedCost: null, validator: null };
 const toolById = new Map(ALL_TOOLS.map(t => [t.id, t]));
 
 function setStatusForTool(item) {
@@ -174,7 +180,21 @@ function selectTool(id) {
   const item = toolById.get(id);
   if (!item || item.action || item.toggle) return;
   uiState.tool = id;
-  uiState.plantId = null; uiState.footprint = null; uiState.fixedCost = null;
+  uiState.plantId = null; uiState.footprint = null; uiState.fixedCost = null; uiState.validator = null;
+  if (id === 'water-pump' || id === 'water-tower') {
+    const spec = id === 'water-pump' ? PUMP : WATER_TOWER;
+    uiState.footprint = { w: 1, h: 1 };
+    uiState.fixedCost = spec.cost;
+    if (id === 'water-pump') uiState.validator = (st, a) => isNearWater(st, a.x, a.y, 2);
+    renderer.preview = null; renderer.hover = null;
+    toolbar.setActive(id);
+    canvas.classList.add('tool-cursor');
+    statusTool.textContent = spec.name;
+    statusHint.textContent = id === 'water-pump'
+      ? `Water Pump: click a land tile within 2 tiles of water — ${formatMoney(spec.cost)}. Needs power to pump.`
+      : `Water Tower: click a tile to add 80 gallons of storage — ${formatMoney(spec.cost)}. Needs power.`;
+    return;
+  }
   renderer.preview = null;
   renderer.hover = null;
   toolbar.setActive(id);
@@ -192,7 +212,7 @@ function openPlantFlow() {
       uiState.tool = 'power-plant';
       uiState.plantId = plant.id;
       uiState.footprint = { w: plant.w, h: plant.h };
-      uiState.fixedCost = plant.cost;
+      uiState.fixedCost = plant.cost; uiState.validator = null;
       toolbar.setActive('power-plant');
       canvas.classList.add('tool-cursor');
       statusTool.textContent = plant.name;
@@ -214,10 +234,33 @@ function placeChosenPlant(anchor) {
     statusHint.textContent = `Cannot place ${plant.name} — ${labels[res.reason] || res.reason}.`;
     return;
   }
-  const p = computePower(state);
+  refreshUtilities();
+  const p = state._power;
   updateChrome();
   renderer.render();
   statusHint.textContent = `${plant.name} online: ${p.capacity} MW capacity, ${p.load} MW load. String power lines to your zones.`;
+  window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
+}
+
+function placeWaterBuilding(tool, anchor) {
+  const spec = tool === 'water-pump' ? PUMP : WATER_TOWER;
+  if (tool === 'water-pump' && !isNearWater(state, anchor.x, anchor.y, 2)) {
+    statusHint.textContent = 'A water pump must sit within 2 tiles of open water.';
+    return;
+  }
+  const res = placeBuilding(state, {
+    ...spec, kind: spec.kind, type: 'water', name: spec.name, source: spec.id,
+    zone: null, output: 0, radius: 0,
+  }, anchor.x, anchor.y);
+  if (!res.ok) {
+    const labels = { occupied: 'that tile is already built on', water: 'pumps belong on land beside water', beach: 'the sand is too soft to build on', paved: 'that tile has road or rail', 'no-money': 'not enough funds', 'out-of-bounds': 'outside the map' };
+    statusHint.textContent = `Cannot place ${spec.name} — ${labels[res.reason] || res.reason}.`;
+    return;
+  }
+  refreshUtilities(); updateChrome(); renderer.render();
+  const w = state._water;
+  const powerNote = res.building.powered ? '' : ' It needs a powered connection before it can pump.';
+  statusHint.textContent = `${spec.name} built. Water capacity ${w.capacity} gal, demand ${w.load}.${powerNote}`;
   window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
 }
 
@@ -225,9 +268,11 @@ function toggleUnderground() {
   uiState.underground = !uiState.underground;
   toolbar.setUnderground(uiState.underground);
   renderer.underground = uiState.underground;
+  const banner = document.querySelector('#view-banner');
+  if (banner) banner.hidden = !uiState.underground;
   renderer.render();
   statusHint.textContent = uiState.underground
-    ? 'Underground view ON — pipes and wires are highlighted (detail arrives with the waterworks).'
+    ? 'Underground view ON — bright pipes are fed by a powered pump; dim pipes are dry or disconnected.'
     : 'Underground view OFF.';
 }
 
@@ -236,7 +281,7 @@ let titleIsOpen = true;
 
 function applyStateToView(next, { zoom = 1.05, center = null } = {}) {
   state = next;
-  computePower(state);
+  refreshUtilities();
   renderer.setState(state);
   const c = center || state.terrain.center;
   renderer.centerOn(c.x, c.y, zoom);
@@ -249,6 +294,11 @@ function flashLed() {
   led.classList.add('flash');
   clearTimeout(flashLed._t);
   flashLed._t = setTimeout(() => led.classList.remove('flash'), 650);
+}
+
+function refreshUtilities() {
+  computePower(state);
+  computeWater(state);
 }
 
 function startCity(next, { loaded = false, source = null } = {}) {
@@ -462,7 +512,7 @@ function clockLoop(now) {
     const ticks = advanceClock(clock, dt);
     for (let i = 0; i < ticks; i++) {
       state.monthIndex = clock.monthIndex;
-      computePower(state);
+      refreshUtilities();
       updateChrome();
       window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex } }));
       if (state.monthIndex > 0 && state.monthIndex % 6 === 0) {
@@ -489,7 +539,7 @@ updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,

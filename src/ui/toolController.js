@@ -22,7 +22,7 @@ export function initToolController({ canvas, renderer, getState, getUiState, onA
     if (ui?.footprint) {
       cells = footprintCells(endTile, ui.footprint.w, ui.footprint.h);
       cost = Number(ui.fixedCost) || 0;
-      valid = footprintValid(state, cells) && cost <= state.money;
+      valid = footprintValid(state, cells) && cost <= state.money && (!ui.validator || !!ui.validator(state, endTile));
     } else {
       cells = planCells(drag.tool, drag.start, endTile);
       cost = previewCost(state, drag.tool, cells, { dense: drag.dense });
