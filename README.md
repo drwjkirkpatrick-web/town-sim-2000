@@ -2,9 +2,9 @@
 
 **A love letter to the isometric city builders of 1994 — built from scratch for the browser, with every pixel drawn in code.**
 
-[![Tests](https://img.shields.io/badge/tests-142%20passing-2f7d32)](#testing)
+[![Tests](https://img.shields.io/badge/tests-147%20passing-2f7d32)](#testing)
 [![Play](https://img.shields.io/badge/play-live%20on%20GitHub%20Pages-1f3f8f)](https://drwjkirkpatrick-web.github.io/town-sim-2000/)
-[![Release](https://img.shields.io/badge/release-v1.0.0-2f7d32)](https://github.com/drwjkirkpatrick-web/town-sim-2000/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/release-v1.1.0-2f7d32)](https://github.com/drwjkirkpatrick-web/town-sim-2000/releases/tag/v1.1.0)
 [![License](https://img.shields.io/badge/license-MIT-6b6b6b)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/runtime%20deps-zero-f2c14e)](#architecture)
 
@@ -37,14 +37,25 @@ Then pick **New City…** on the title screen. Keep the seed if you want the sam
 
 ## What's in the box
 
-- **A living valley:** 64×64 seeded terrain with a lake, shoreline, hills and woods, drawn as crisp 2:1 isometric tiles with elevation-aware picking, hover and drag previews.
+- **A living valley:** 64×64 seeded terrain with a lake, shoreline, hills and **24 original tree and shrub species** — oaks, maples, birches, pines, spruces, poplars, cypresses, cherries, willows, autumn foliage, berry bushes and even a weathered snag — drawn as crisp 2:1 isometric tiles with elevation-aware picking, hover and drag previews.
+- **A richer skyline:** every major zone family gets **24 distinct building varieties** — 24 houses, 24 apartments, 24 apartment blocks, 24 shops, 24 offices, 24 office blocks, 24 factories, 24 large factories and 24 factory complexes — built from a 24-color palette bank plus varied storeys, roofs, dormers, porches, balconies, towers, pools, sawtooth roofs, stacks, tanks, cafés, gardens and signs.
 - **Real city mechanics:** R/C/I light and dense zoning, roads, rail, bridges, power grid, water pumps/towers/mains, construction delays, abandonment, land value, pollution, crime, education, health, fire/police coverage, demand, tax base, bonds and a monthly ledger.
-- **The 1990s desktop experience:** beveled silver windows, painted pixel wordmark, City Desk quickbar, 30 hand-built pixel icons, floating draggable windows, newsprint front pages, sound effects and an optional synthesized pad.
+- **The 1990s desktop experience:** beveled silver windows, painted pixel wordmark, City Desk quickbar, 30 hand-built pixel icons, floating draggable windows, newsprint front pages, sound effects and an optional synthesized pad. Every button shares one polished bevel system with crisp hover, pressed, selected and focus states.
 - **City Hall:** approval score, advisor cards, twelve ordinances, budget taxes/funding, and a Mayor's Handbook that ticks off first steps.
 - **Disasters:** fires that spread, dispatchable fire crews, tornadoes, earthquakes, floods, meteors, and a No Disasters switch.
 - **Scenarios and milestones:** Free Play, Harbor Rebound and Millennium Boom with live goal tracking; population milestones award fountains, arches, a monument and a plaza.
 - **Data tools:** minimap with Zones/Power/Water layers, tile Query card, five-tab Graphs window, save slots + autosave + JSON export/import.
 - **Built for everyone:** keyboard shortcuts, focus rings, live announcements, reduced-motion handling, color-plus-letter zone glyphs, responsive phone layout (390×844 verified) and pinch zoom.
+
+## Visual variety
+
+The town is drawn from a palette bank in `src/render/variety.js` and a species list in `src/render/sprites.js` — no external sprites. Each of the nine major zone families has 24 unique procedural looks; growth rolls variants across the full 24-style range.
+
+![Variety town](docs/qa/variety-town.png)
+
+![24 tree species](docs/qa/variety-trees.png)
+
+More contact sheets: [houses](docs/qa/variety-house.png) · [apartments](docs/qa/variety-apartment.png) · [apartment blocks](docs/qa/variety-apartment-block.png) · [shops](docs/qa/variety-shop.png) · [offices](docs/qa/variety-office.png) · [office blocks](docs/qa/variety-office-block.png) · [factories](docs/qa/variety-factory.png) · [large factories](docs/qa/variety-factory-large.png) · [factory complexes](docs/qa/variety-factory-complex.png).
 
 ## Controls
 
@@ -66,12 +77,12 @@ Then pick **New City…** on the title screen. Keep the seed if you want the sam
 ## Testing
 
 ```bash
-npm test              # 142 node:test checks, no skips
+npm test              # 147 node:test checks, no skips
 node scripts/smoke.mjs  # real Chromium pass; writes docs/QA.json + screenshots
 npm run prompts:verify  # 50-prompt contract + PROMPTS.md in sync
 ```
 
-- **Unit + simulation tests:** seeded RNG/iso math, terrain, roads/rail, power/water, zoning, growth, lifecycle, services, budget, ordinances, approval, disasters, newspaper, graphs, milestones, scenarios, tutorial, save/load, sound, windows, accessibility, perf.
+- **Unit + simulation tests:** seeded RNG/iso math, terrain, roads/rail, power/water, zoning, growth, lifecycle, services, budget, ordinances, approval, disasters, newspaper, graphs, milestones, scenarios, tutorial, save/load, sound, windows, accessibility, perf, 24-style variety coverage and UI button polish.
 - **Integration:** a real starter town goes founding → zone → road/power → growth → tax revenue → save round-trip, plus a 24-month and 36-month soak (`tests/integration.test.js`).
 - **Balance:** 10-year managed town grows from 92 to 105 residents, stays solvent and collects $11,970; the neglected variant (20% tax, no plant) stalls at zero (`tests/balance.test.js`).
 - **Browser QA:** `node scripts/smoke.mjs` runs 13 steps in headless Chromium at 1280×800 and 390×844 — title, new city, zoning, roads, power, water, growth, budget, newspaper, save/load, mobile overflow, zero console errors. Latest run: [docs/QA.json](docs/QA.json), report in [docs/QA.md](docs/QA.md).

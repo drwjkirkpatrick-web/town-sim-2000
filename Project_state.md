@@ -1,7 +1,7 @@
 # Project State: Town Sim 2000
 
 > **Last updated:** 2026-12-27
-> **Current phase:** Complete — v1.0.0 released
+> **Current phase:** Complete — v1.1.0 released (visual variety + button polish)
 > **Overall health:** green — 142 tests passing, browser QA 13/13, zero console errors
 
 ---
@@ -31,7 +31,7 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 | Port 4180 | Avoids 4173 used by another local app | 2026-12-27 |
 
 ## 4. Verified Numbers
-- `npm test`: **142 pass / 0 fail** (incl. integration 24-month + 36-month soak, 10-year balance, prompt contract, a11y, perf soak).
+- `npm test`: **147 pass / 0 fail** (incl. integration 24-month + 36-month soak, 10-year balance, prompt contract, a11y, perf soak, 24-style variety audit, UI polish checks).
 - `node scripts/smoke.mjs`: **13/13 steps**, 0 page errors/console errors, ~19 s; desktop 1280×800 and mobile 390×844; artifacts `docs/qa/smoke-*.png`, `docs/QA.json`.
 - Prompt contract: 50 sequential prompts, phases 10/11/10/10/9, every done prompt has evidence.
 
@@ -68,3 +68,4 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - 2026-12-27 — Prompts 46–48: integration + contract tests (140→142), smoke QA script, QA report, balance pass.
 - 2026-12-27 — Prompt 49: README, architecture, QA, style guide, state ledger.
 - 2026-12-27 — Prompt 50: released v1.0.0 at https://drwjkirkpatrick-web.github.io/town-sim-2000/ (Pages verified HTTP 200, live Chromium check 0 errors).
+- 2026-12-27 — v1.1.0: 24 tree/shrub species, 24 styles for each of 9 major zone building families (216 looks), polished button system, variety contact sheets + in-game expo screenshot, 147 tests, smoke 13/13 — pushed live.

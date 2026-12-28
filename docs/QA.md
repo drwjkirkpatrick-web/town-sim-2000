@@ -41,6 +41,14 @@ Screenshots: `smoke-title.png`, `smoke-city.png`, `smoke-budget.png`, `smoke-new
 
 The managed town grows, then settles at a stable plateau once its zoned land fills; it stays solvent and keeps collecting taxes. Neglect visibly stalls. Costs, growth cadence and disaster rates were left at their existing tuned values because the sim met the balance targets without changes.
 
+## Visual variety pass (v1.1.0)
+
+- Browser sprite audit: `getTreeSprites()` returns 24 tree canvases with **24 unique pixel hashes**; every one of the 9 major building families has **24 unique sprite hashes** (house, apartment, apartment-block, shop, office, office-block, factory, factory-large, factory-complex).
+- Contact sheets generated under `docs/qa/variety-*.png` and reviewed: `variety-trees.png`, `variety-house.png`, `variety-shop.png`, `variety-apartment-block.png`, `variety-office-block.png`, `variety-factory-complex.png`, etc. Factory sawtooth roofs were repositioned onto the building after a visual check caught roof slabs floating to the right.
+- In-game expo shot `docs/qa/variety-town.png`: 138 buildings, 24/24 tree species placed around roads and blocks, 0 console errors.
+- Button polish verified in-game and via `tests/ui-polish.test.js` (bevel, hover, pressed, active gold underline, framed icons, focus rings, no rounded chrome).
+- `node scripts/smoke.mjs`: still 13/13, 0 errors, 19.5 s.
+
 ## Manual / visual QA
 
 Screenshots for prompts 02–43 are in `docs/qa/`; mobile 390×844 and desktop 1280×800 were reviewed after the responsive pass. Style rules are in `docs/STYLE-GUIDE.md`.

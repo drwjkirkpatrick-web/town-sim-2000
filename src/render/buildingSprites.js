@@ -2,6 +2,7 @@
 // introduces the five power plants; later prompts add zone architecture and
 // civic services to the same factory. All art is original and code-drawn.
 import { HALF_W, HALF_H } from '../core/iso.js';
+import { styleFor } from './variety.js';
 
 const OUTLINE = '#1b1a17';
 const cache = new Map();
@@ -323,36 +324,86 @@ const HOUSE_STYLES = [
 ];
 
 function drawHouse(ctx, G, b) {
-  const style = HOUSE_STYLES[Math.abs((b.variant || 0) + (b.level || 1)) % HOUSE_STYLES.length];
-  const twoStory = (b.variant || 0) % 5 === 4 || (b.level || 1) >= 2;
-  const wallH = twoStory ? 20 : 13;
-  const k = 0.62, dy = G.halfH * 0.16;
+  const st = styleFor('house', b.variant);
+  const v = st.variant;
+  const twoStory = st.twoStory || (b.level || 1) >= 2;
+  const wallH = twoStory ? 20 : 12 + (v % 3) * 2;
+  const k = 0.58 + (v % 4) * 0.03, dy = G.halfH * 0.16;
   const q = insetBase(G, k, dy);
-  // front path + yard bushes
+  // front path + yard planting
   polygon(ctx, [pt(G.B.x * 0.16 - 3, G.B.y * 0.9), pt(G.B.x * 0.16 + 5, G.B.y * 0.9), pt(G.B.x * 0.18 + 5, G.B.y * 0.58), pt(G.B.x * 0.18 - 3, G.B.y * 0.58)], '#cbbd9a', null);
-  ctx.fillStyle = '#2d6a35';
-  for (const [ox, oy] of [[-G.halfW * 0.58, G.halfH * 0.30], [G.halfW * 0.52, G.halfH * 0.08], [G.halfW * 0.30, -G.halfH * 0.05]]) {
-    ctx.fillRect(Math.round(ox), Math.round(oy), Math.max(3, 4), Math.max(3, 4));
-    ctx.fillStyle = '#4c964d'; ctx.fillRect(Math.round(ox), Math.round(oy), Math.max(2, 2), Math.max(2, 2)); ctx.fillStyle = '#2d6a35';
+  const bushCount = 2 + (v % 3);
+  for (let i = 0; i < bushCount; i++) {
+    const ox = [-G.halfW * 0.58, G.halfW * 0.52, G.halfW * 0.30, -G.halfW * 0.38][i % 4] + (v % 5);
+    const oy = [G.halfH * 0.30, G.halfH * 0.08, -G.halfH * 0.05, G.halfH * 0.42][i % 4];
+    ctx.fillStyle = '#2d6a35'; ctx.fillRect(Math.round(ox), Math.round(oy), 4, 4);
+    ctx.fillStyle = v % 3 === 0 ? '#7fae58' : '#4c964d'; ctx.fillRect(Math.round(ox), Math.round(oy), 2, 2);
   }
-  const top = extrude(ctx, q.T, q.R, q.B, q.L, wallH, style.left, style.right, style.roof, OUTLINE);
-  // roof
-  const roofH = twoStory ? 11 : 9;
-  roofPyramid(ctx, top.Tp, top.Rp, top.Bp, top.Lp, roofH, style.roof);
-  // white fascia under the eaves
-  ctx.strokeStyle = style.trim; ctx.lineWidth = 1.5;
+  if (st.hasFlowers) {
+    const colors = ['#e58aa5', '#f2c14e', '#e2634b', '#b88be0'];
+    for (let i = 0; i < 4; i++) { ctx.fillStyle = colors[(v + i) % colors.length]; ctx.fillRect(Math.round(-G.halfW * 0.5 + i * 5 + (v % 7)), Math.round(G.halfH * 0.42 - (i % 2) * 2), 2, 2); }
+  }
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, wallH, st.left, st.right, st.roof, OUTLINE);
+  // Roof: pyramid, flat modern roof, or low pyramidal with a cross gable.
+  let roofH = st.roofStyle === 2 ? 3 : (twoStory ? 10 : 7) + (v % 3) * 2;
+  if (st.roofStyle === 2) {
+    polygon(ctx, [top.Tp, top.Rp, top.Bp, top.Lp], st.roof, OUTLINE, 1);
+    ctx.strokeStyle = st.trim; ctx.lineWidth = 1;
+    ctx.strokeRect(top.Tp.x * 0.4 + top.Bp.x * 0.2 - 5, top.Tp.y + 2, 12, 4);
+    // solar panel or roof deck
+    if (st.hasSolar) {
+      polygon(ctx, [pt(top.Lp.x * 0.45, top.Lp.y * 0.45 + 2), pt(top.Lp.x * 0.15, top.Lp.y * 0.15 + 2), pt(top.Lp.x * 0.15 + 13, top.Lp.y * 0.15 - 3), pt(top.Lp.x * 0.45 + 13, top.Lp.y * 0.45 - 3)], '#234a91', '#0d2148', 1);
+    }
+  } else {
+    roofPyramid(ctx, top.Tp, top.Rp, top.Bp, top.Lp, roofH, st.roof);
+    if (st.roofStyle === 3) {
+      // cross gable bump on the front slope
+      const gx = top.Tp.x * 0.28 + top.Rp.x * 0.2, gy = top.Tp.y * 0.28 + top.Rp.y * 0.2 - roofH * 0.2;
+      polygon(ctx, [pt(gx - 8, gy + 5), pt(gx, gy - 5), pt(gx + 9, gy + 1), pt(gx + 1, gy + 9)], shade(st.roof, 0.10), OUTLINE, 1);
+    }
+    if (st.hasDormer) {
+      const dx = top.Bp.x * 0.52 + top.Rp.x * 0.18, dy2 = top.Bp.y * 0.52 + top.Rp.y * 0.18 - roofH * 0.44;
+      ctx.fillStyle = shade(st.roof, 0.2); ctx.fillRect(Math.round(dx - 5), Math.round(dy2 - 4), 10, 7);
+      ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(dx - 5) + 0.5, Math.round(dy2 - 4) + 0.5, 9, 6);
+      ctx.fillStyle = st.win; ctx.fillRect(Math.round(dx - 2), Math.round(dy2 - 2), 4, 3);
+      polygon(ctx, [pt(dx - 7, dy2 - 4), pt(dx, dy2 - 8), pt(dx + 7, dy2 - 4)], shade(st.roof, -0.1), OUTLINE, 1);
+    }
+  }
+  // eaves
+  ctx.strokeStyle = st.trim; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(top.Lp.x, top.Lp.y); ctx.lineTo(top.Bp.x, top.Bp.y); ctx.lineTo(top.Rp.x, top.Rp.y); ctx.stroke();
-  // windows on both visible walls
+  // windows
   const rows = twoStory ? 2 : 1;
-  panes(ctx, q.L, q.B, rows, 2, 3, twoStory ? 8 : 6, 4.5, '#c8e8ff', '#e8e2cf');
-  panes(ctx, q.B, q.R, rows, 2, 3, twoStory ? 8 : 6, 4.5, '#b9dcf6', '#d8d2bf');
-  // door on the right-front face
-  wallPanel(ctx, q.B, q.R, 0.10, 0.34, 1, 8.5, style.door, '#2a1a10');
-  ctx.fillStyle = '#e8c75a'; ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.28), Math.round(q.B.y + (q.R.y - q.B.y) * 0.28 - 4.5), 1.5, 1.5);
-  // chimney
-  const cx = q.T.x + (q.R.x - q.T.x) * 0.58, cy = q.T.y + (q.R.y - q.T.y) * 0.58 - wallH - roofH * 0.35;
-  ctx.fillStyle = '#7b5a45'; ctx.fillRect(Math.round(cx), Math.round(cy - 9), 5, 10);
-  ctx.fillStyle = '#4a3426'; ctx.fillRect(Math.round(cx - 0.5), Math.round(cy - 11), 6, 2);
+  panes(ctx, q.L, q.B, rows, 2, 3, twoStory ? 8 : 6, 4.5, st.win, '#e8e2cf');
+  panes(ctx, q.B, q.R, rows, 2, 3, twoStory ? 8 : 6, 4.5, shade(st.win, -0.06), '#d8d2bf');
+  if (!st.hasBalcony) {
+    // shutters around the ground-floor windows
+    ctx.fillStyle = st.trim;
+    for (let c = 0; c < 2; c++) { ctx.fillRect(Math.round(q.L.x + (q.B.x - q.L.x) * (0.06 + c * 0.5)), Math.round(q.L.y + (q.B.y - q.L.y) * (0.06 + c * 0.5) - 7), 2, 7); }
+  }
+  // door with porch canopy on some houses
+  wallPanel(ctx, q.B, q.R, 0.10, 0.34, 1, 8.5, st.door, '#2a1a10');
+  ctx.fillStyle = st.accent; ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.28), Math.round(q.B.y + (q.R.y - q.B.y) * 0.28 - 4.5), 2, 2);
+  if (st.hasPorch) {
+    ctx.fillStyle = shade(st.roof, -0.1);
+    ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.05), Math.round(q.B.y + (q.R.y - q.B.y) * 0.05 - 10), 15, 2);
+    ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.05) + 1, Math.round(q.B.y + (q.R.y - q.B.y) * 0.05 - 8), 2, 8);
+    ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.05) + 12, Math.round(q.B.y + (q.R.y - q.B.y) * 0.05 - 8), 2, 8);
+  }
+  if (st.hasBalcony && twoStory) {
+    const by = q.B.y - 11;
+    ctx.fillStyle = shade(st.trim, -0.08); ctx.fillRect(Math.round(q.B.x - 8), Math.round(by), 15, 2);
+    ctx.strokeStyle = '#5a5448'; ctx.lineWidth = 1;
+    for (let x = -7; x <= 6; x += 4) { ctx.beginPath(); ctx.moveTo(Math.round(q.B.x + x), Math.round(by - 1)); ctx.lineTo(Math.round(q.B.x + x), Math.round(by - 6)); ctx.stroke(); }
+    ctx.beginPath(); ctx.moveTo(Math.round(q.B.x - 7), Math.round(by - 6)); ctx.lineTo(Math.round(q.B.x + 6), Math.round(by - 6)); ctx.stroke();
+  }
+  // chimney: position and presence vary
+  if (v % 5 !== 4) {
+    const tpos = 0.28 + (v % 4) * 0.13;
+    const cx = top.Tp.x + (top.Rp.x - top.Tp.x) * tpos, cy = top.Tp.y + (top.Rp.y - top.Tp.y) * tpos - wallH - roofH * 0.35;
+    ctx.fillStyle = v % 3 === 0 ? '#8a6a55' : '#7b5a45'; ctx.fillRect(Math.round(cx), Math.round(cy - 9), 5, 10);
+    ctx.fillStyle = '#4a3426'; ctx.fillRect(Math.round(cx - 0.5), Math.round(cy - 11), 6, 2);
+  }
   // porch step
   polygon(ctx, [pt(q.B.x - 5, q.B.y + 1), pt(q.B.x + 5, q.B.y + 1), pt(q.B.x + 6, q.B.y + 3.5), pt(q.B.x - 4, q.B.y + 3.5)], '#c4b696', OUTLINE, 1);
   return { height: wallH + roofH + 12, smoke: [] };
@@ -366,30 +417,51 @@ const APT_STYLES = [
 ];
 
 function drawApartment(ctx, G, b) {
-  const st = APT_STYLES[Math.abs(b.variant || 0) % APT_STYLES.length];
+  const st = styleFor('apartment', b.variant);
+  const v = st.variant;
   const lvl = Math.max(2, b.level || 2);
-  const H = 22 + (lvl - 2) * 6;
-  const k = 0.70, dy = G.halfH * 0.10;
+  const floors = Math.max(2, 2 + (v % 4) + Math.max(0, lvl - 2));
+  const H = 18 + (floors - 2) * 6;
+  const k = 0.66 + (v % 3) * 0.03, dy = G.halfH * 0.10;
   const q = insetBase(G, k, dy);
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
-  // roof parapet
+  // roof treatment: parapet; some have an extra storey, penthouse or roof tank
   polygon(ctx, [top.Tp, top.Rp, top.Bp, top.Lp], st.roof, OUTLINE, 1);
-  // rows of windows + balconies
-  const rows = 2 + (lvl - 2);
-  panes(ctx, q.L, q.B, rows, 3, 3, 6.2, 3.5, st.win, st.trim);
-  panes(ctx, q.B, q.R, rows, 3, 3, 6.2, 3.5, st.win, st.trim);
-  // balconies (dark horizontal ledges across middle column)
-  for (let r = 0; r < rows; r++) {
-    const y = 3 + r * 6.2;
-    wallPanel(ctx, q.L, q.B, 0.36, 0.66, y + 0.8, y - 0.8, shade(st.left, -0.20), OUTLINE);
-    wallPanel(ctx, q.B, q.R, 0.36, 0.66, y + 0.8, y - 0.8, shade(st.right, -0.16), OUTLINE);
+  if (st.roofStyle === 3) {
+    const q2 = insetBase(G, 0.42, dy - H);
+    const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 7, shade(st.left, 0.05), shade(st.right, 0.05), st.roof, OUTLINE);
+    ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Tp.x - 5), Math.round(top2.Tp.y - 2), 10, 3);
   }
-  // entrance canopy
-  wallPanel(ctx, q.B, q.R, 0.08, 0.32, 1, 7, '#4b3b2c', '#241a12');
-  polygon(ctx, [pt(q.R.x * 0.72, q.B.y * 0.72 - 7), pt(q.R.x * 0.98, q.B.y * 0.98 - 7), pt(q.R.x * 0.98 + 2, q.B.y * 0.98 - 5), pt(q.R.x * 0.72 + 2, q.B.y * 0.72 - 5)], '#b04834', OUTLINE, 1);
-  // rooftop water tank + AC
-  tank(ctx, top.Bp.x * 0.2 - 2, top.Bp.y * 0.16 - 4, 12, 12, '#b8a27e', '#6b5a44');
+  // facade windows + balconies or plain lintels
+  const rows = floors, rowH = 6.2, paneH = 3.5;
+  const cols = 2 + (v % 2);
+  panes(ctx, q.L, q.B, rows, cols, 3, rowH, paneH, st.win, st.trim);
+  panes(ctx, q.B, q.R, rows, cols, 3, rowH, paneH, shade(st.win, -0.06), st.trim);
+  if (st.hasBalcony) {
+    for (let r = 0; r < rows; r++) {
+      const y = 3 + r * rowH;
+      const cA = v % 3 === 0 ? 0.12 : 0.36, cB = v % 3 === 0 ? 0.40 : 0.66;
+      wallPanel(ctx, q.L, q.B, cA, cB, y + 0.8, y - 0.8, shade(st.left, -0.20), OUTLINE);
+      wallPanel(ctx, q.B, q.R, cA, cB, y + 0.8, y - 0.8, shade(st.right, -0.16), OUTLINE);
+    }
+  } else {
+    // horizontal string courses
+    ctx.strokeStyle = st.trim; ctx.lineWidth = 1;
+    for (let r = 1; r < rows; r++) { const y = 3 + r * rowH - 2; ctx.beginPath(); ctx.moveTo(q.L.x, q.L.y - y); ctx.lineTo(q.B.x, q.B.y - y); ctx.lineTo(q.R.x, q.R.y - y); ctx.stroke(); }
+  }
+  // entrance + canopy
+  const doorT = v % 2 ? 0.08 : 0.68;
+  wallPanel(ctx, q.B, q.R, doorT, doorT + 0.22, 1, 7, st.door, '#241a12');
+  const cT = doorT - 0.02;
+  polygon(ctx, [pt(q.B.x + (q.R.x - q.B.x) * cT, q.B.y + (q.R.y - q.B.y) * cT - 9),
+    pt(q.B.x + (q.R.x - q.B.x) * (cT + 0.28), q.B.y + (q.R.y - q.B.y) * (cT + 0.28) - 9),
+    pt(q.B.x + (q.R.x - q.B.x) * (cT + 0.28) + 2, q.B.y + (q.R.y - q.B.y) * (cT + 0.28) - 6),
+    pt(q.B.x + (q.R.x - q.B.x) * cT + 2, q.B.y + (q.R.y - q.B.y) * cT - 6)], st.awn, OUTLINE, 1);
+  // rooftop details
+  if (st.hasTank) tank(ctx, top.Bp.x * 0.2 - 2, top.Bp.y * 0.16 - 4, 12, 12, '#b8a27e', st.band);
   ctx.fillStyle = '#55534e'; ctx.fillRect(Math.round(top.Tp.x - 9), Math.round(top.Tp.y * 0.5 - 2), 8, 5);
+  if (st.hasSolar) polygon(ctx, [pt(top.Rp.x * 0.3, top.Rp.y * 0.3), pt(top.Rp.x * 0.55, top.Rp.y * 0.55), pt(top.Rp.x * 0.55 + 8, top.Rp.y * 0.55 - 5), pt(top.Rp.x * 0.3 + 8, top.Rp.y * 0.3 - 5)], '#234a91', '#0d2148', 1);
+  if (st.hasSign) { ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top.Lp.x * 0.5), Math.round(top.Lp.y * 0.5 - 6), 3, 8); ctx.fillRect(Math.round(top.Lp.x * 0.5) - 2, Math.round(top.Lp.y * 0.5 - 9), 7, 4); }
   return { height: H + 24, smoke: [] };
 }
 
@@ -401,34 +473,57 @@ const SHOP_STYLES = [
 ];
 
 function drawShop(ctx, G, b) {
-  const st = SHOP_STYLES[Math.abs(b.variant || 0) % SHOP_STYLES.length];
-  const H = 15;
-  const k = 0.70, dy = G.halfH * 0.12;
+  const st = styleFor('shop', b.variant);
+  const v = st.variant;
+  const upstairs = v % 5 === 0 || (st.twoStory && v % 2 === 0);
+  const H = upstairs ? 23 : 14 + (v % 2);
+  const k = 0.68 + (v % 3) * 0.02, dy = G.halfH * 0.12;
   const q = insetBase(G, k, dy);
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
-  // big storefront windows
-  panes(ctx, q.L, q.B, 1, 3, 2.5, 7, 6, st.win, st.roof);
-  panes(ctx, q.B, q.R, 1, 2, 2.5, 7, 6, shade(st.win, -0.05), st.roof);
-  // striped awnings above the windows
+  // upper-storey windows for two-storey main-street shops
+  const rows = upstairs ? 2 : 1;
+  panes(ctx, q.L, q.B, rows, 3, 2.5, upstairs ? 9 : 7, 5.5, st.win, st.roof);
+  panes(ctx, q.B, q.R, rows, 2, 2.5, upstairs ? 9 : 7, 5.5, shade(st.win, -0.05), st.roof);
+  // striped or solid awning
+  const awnTop = upstairs ? 11.5 : 8.2;
+  const solid = v % 3 === 1;
   for (let c = 0; c < 3; c++) {
     const c0 = c / 3, c1 = (c + 1) / 3;
-    wallPanel(ctx, q.L, q.B, c0 + 0.015, c1 - 0.015, 8.4, 10.8, c % 2 ? st.awn2 : st.awn, OUTLINE);
+    wallPanel(ctx, q.L, q.B, c0 + 0.015, c1 - 0.015, awnTop, awnTop + 2.4, solid ? st.awn : (c % 2 ? st.awn2 : st.awn), OUTLINE);
   }
   for (let c = 0; c < 2; c++) {
     const c0 = c / 2, c1 = (c + 1) / 2;
-    wallPanel(ctx, q.B, q.R, c0 + 0.015, c1 - 0.015, 8.4, 10.8, c % 2 ? st.awn : st.awn2, OUTLINE);
+    wallPanel(ctx, q.B, q.R, c0 + 0.015, c1 - 0.015, awnTop, awnTop + 2.4, solid ? st.awn : (c % 2 ? st.awn : st.awn2), OUTLINE);
   }
-  // door on right-front
-  wallPanel(ctx, q.B, q.R, 0.10, 0.32, 0.8, 7.2, '#3a2a1e', '#1e140d');
-  // rooftop sign facing the street
-  const sx = top.Bp.x * 0.2, sy = top.Bp.y + 3;
-  ctx.fillStyle = '#3a2a1c'; ctx.fillRect(Math.round(sx - 13), Math.round(top.Tp.y - 8), 2, 10); ctx.fillRect(Math.round(sx + 11), Math.round(top.Tp.y - 8), 2, 10);
-  ctx.fillStyle = st.sign; ctx.fillRect(Math.round(sx - 14), Math.round(top.Tp.y - 15), 28, 9);
-  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(sx - 13.5), Math.round(top.Tp.y - 14.5), 27, 8);
-  ctx.fillStyle = '#2b2418'; ctx.fillRect(Math.round(sx - 9), Math.round(top.Tp.y - 12), 18, 2); ctx.fillRect(Math.round(sx - 6), Math.round(top.Tp.y - 9), 12, 1);
-  // roof AC unit + vent
+  // door
+  const doorSide = v % 2;
+  wallPanel(ctx, q.B, q.R, doorSide ? 0.66 : 0.08, doorSide ? 0.90 : 0.32, 0.8, 7.0, st.door, '#1e140d');
+  // rooftop sign
+  if (st.hasSign) {
+    const wide = 22 + (v % 3) * 3;
+    const sx = top.Bp.x * 0.2, sy = top.Tp.y;
+    ctx.fillStyle = '#3a2a1c'; ctx.fillRect(Math.round(sx - wide / 2 + 1), Math.round(sy - 8), 2, 10); ctx.fillRect(Math.round(sx + wide / 2 - 3), Math.round(sy - 8), 2, 10);
+    ctx.fillStyle = st.sign; ctx.fillRect(Math.round(sx - wide / 2), Math.round(sy - 15), wide, 8);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(sx - wide / 2) + 0.5, Math.round(sy - 15) + 0.5, wide - 1, 7);
+    ctx.fillStyle = '#2b2418';
+    if (v % 2 === 0) { ctx.fillRect(Math.round(sx - wide / 2 + 4), Math.round(sy - 12), wide - 8, 2); }
+    else { ctx.fillRect(Math.round(sx - wide / 2 + 4), Math.round(sy - 12), 6, 2); ctx.fillRect(Math.round(sx + 1), Math.round(sy - 12), 6, 2); }
+  }
+  // roof AC / tank / vents
   ctx.fillStyle = '#67655f'; ctx.fillRect(Math.round(top.Rp.x * 0.30 - 6), Math.round(top.Rp.y * 0.5 - 2), 8, 5);
-  ctx.fillStyle = '#43423e'; ctx.fillRect(Math.round(top.Bp.x * 0.4 - 4), Math.round(top.Bp.y * 0.12 - 4), 5, 4);
+  if (st.hasTank) tank(ctx, top.Lp.x * 0.35, top.Lp.y * 0.35 - 1, 11, 10, '#cfc6b0', st.band);
+  if (st.hasFlags) { ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(top.Tp.x + 10, top.Tp.y); ctx.lineTo(top.Tp.x + 10, top.Tp.y - 12); ctx.stroke(); ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top.Tp.x + 10), Math.round(top.Tp.y - 12), 7, 4); }
+  // sidewalk flower stand or cafe umbrella
+  if (st.hasFlowers) {
+    ctx.fillStyle = st.awn; ctx.fillRect(Math.round(q.B.x - 18), Math.round(q.B.y + 1), 10, 3);
+    const fc = ['#e58aa5', '#f2c14e', '#e2634b'];
+    for (let i = 0; i < 3; i++) { ctx.fillStyle = fc[(v + i) % 3]; ctx.fillRect(Math.round(q.B.x - 17 + i * 3), Math.round(q.B.y - 1), 2, 2); }
+  }
+  if (st.hasCafe) {
+    const ux = Math.round(G.B.x * 0.45 + 10), uy = Math.round(G.B.y * 0.45 + 2);
+    ctx.fillStyle = st.awn; ctx.beginPath(); ctx.moveTo(ux - 7, uy - 4); ctx.lineTo(ux, uy - 9); ctx.lineTo(ux + 7, uy - 4); ctx.closePath(); ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.stroke();
+    ctx.fillStyle = '#5a4a3a'; ctx.fillRect(ux, uy - 4, 1, 5); ctx.fillStyle = st.awn2; ctx.fillRect(ux - 3, uy, 7, 2);
+  }
   return { height: H + 18, smoke: [] };
 }
 
@@ -440,29 +535,47 @@ const OFFICE_STYLES = [
 ];
 
 function drawOffice(ctx, G, b) {
-  const st = OFFICE_STYLES[Math.abs(b.variant || 0) % OFFICE_STYLES.length];
+  const st = styleFor('office', b.variant);
+  const v = st.variant;
   const lvl = Math.max(2, b.level || 2);
-  const H = 27 + (lvl - 2) * 8;
-  const k = 0.64, dy = G.halfH * 0.06;
+  const floors = Math.max(3, 3 + (v % 5) + Math.max(0, lvl - 2));
+  const H = 18 + floors * 5.2;
+  const k = 0.62 + (v % 3) * 0.02, dy = G.halfH * 0.06;
   const q = insetBase(G, k, dy);
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
-  // vertical piers + glass panes
-  const rows = 3 + (lvl - 2);
-  panes(ctx, q.L, q.B, rows, 3, 3, H * 0.24, H * 0.16, st.win, st.pier);
-  panes(ctx, q.B, q.R, rows, 3, 3, H * 0.24, H * 0.16, shade(st.win, -0.06), st.pier);
-  // ground-floor entrance
-  wallPanel(ctx, q.B, q.R, 0.08, 0.32, 1, 7, '#26323c', '#131b22');
-  wallPanel(ctx, q.L, q.B, 0.08, 0.30, 1, 7, '#2f3d48', '#131b22');
-  // stepped penthouse
-  const k2 = 0.46;
-  const q2 = insetBase(G, k2, dy - H);
+  const cols = 2 + (v % 3 === 0 ? 1 : 0);
+  panes(ctx, q.L, q.B, floors, cols + 1, 3, H * 0.18, H * 0.12, st.win, st.pier);
+  panes(ctx, q.B, q.R, floors, cols + 1, 3, H * 0.18, H * 0.12, shade(st.win, -0.06), st.pier);
+  // corner pilaster stripes on some variants
+  if (v % 3 === 1) {
+    ctx.strokeStyle = st.pier; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(q.B.x, q.B.y - 1); ctx.lineTo(q.B.x, q.B.y - H + 1); ctx.stroke();
+  }
+  // ground floor entrance side alternates
+  if (v % 2 === 0) { wallPanel(ctx, q.B, q.R, 0.08, 0.32, 1, 7, '#26323c', '#131b22'); wallPanel(ctx, q.L, q.B, 0.08, 0.30, 1, 7, '#2f3d48', '#131b22'); }
+  else { wallPanel(ctx, q.L, q.B, 0.68, 0.92, 1, 7, '#26323c', '#131b22'); wallPanel(ctx, q.B, q.R, 0.66, 0.90, 1, 7, '#2f3d48', '#131b22'); }
+  // stepped penthouse with one of four crowns
+  const q2 = insetBase(G, 0.44, dy - H);
   const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 7, shade(st.left, 0.04), shade(st.right, 0.04), st.roof, OUTLINE);
-  ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Tp.x - 6), Math.round(top2.Tp.y - 2), 12, 3);
-  // antenna
-  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(top2.Bp.x * 0.15, top2.Bp.y * 0.3 - 6); ctx.lineTo(top2.Bp.x * 0.15, top2.Bp.y * 0.3 - 26); ctx.stroke();
-  ctx.fillStyle = '#c0392b'; ctx.fillRect(Math.round(top2.Bp.x * 0.15 - 2), Math.round(top2.Bp.y * 0.3 - 27), 4, 4);
-  // rooftop AC
+  if (st.roofStyle === 1) {
+    roofPyramid(ctx, top2.Tp, top2.Rp, top2.Bp, top2.Lp, 11 + (v % 3) * 2, st.accent);
+  } else if (st.roofStyle === 2) {
+    // rooftop sign on a frame
+    ctx.fillStyle = st.roofDark; ctx.fillRect(Math.round(top2.Tp.x - 1), Math.round(top2.Tp.y - 15), 2, 16); ctx.fillRect(Math.round(top2.Tp.x + 17), Math.round(top2.Tp.y - 15), 2, 16);
+    ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Tp.x - 3), Math.round(top2.Tp.y - 20), 24, 8);
+    ctx.fillStyle = '#2b2418'; ctx.fillRect(Math.round(top2.Tp.x + 2), Math.round(top2.Tp.y - 17), 14, 2);
+  } else if (st.roofStyle === 3) {
+    // twin spires + helipad tint
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2;
+    for (const ox of [-10, 14]) { ctx.beginPath(); ctx.moveTo(top2.Tp.x + ox, top2.Tp.y + 2); ctx.lineTo(top2.Tp.x + ox, top2.Tp.y - 17 - (v % 3) * 3); ctx.stroke(); }
+    ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Tp.x - 12), Math.round(top2.Tp.y - 19 - (v % 3) * 3), 4, 4); ctx.fillRect(Math.round(top2.Tp.x + 12), Math.round(top2.Tp.y - 19 - (v % 3) * 3), 4, 4);
+  } else {
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(top2.Bp.x * 0.15, top2.Bp.y * 0.3 - 6); ctx.lineTo(top2.Bp.x * 0.15, top2.Bp.y * 0.3 - 26); ctx.stroke();
+    ctx.fillStyle = v % 2 ? '#c0392b' : st.accent; ctx.fillRect(Math.round(top2.Bp.x * 0.15 - 2), Math.round(top2.Bp.y * 0.3 - 27), 4, 4);
+  }
+  ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Tp.x - 6), Math.round(top2.Tp.y - 2), 12, 2);
   ctx.fillStyle = '#55534f'; ctx.fillRect(Math.round(top2.Lp.x * 0.2 + 3), Math.round(top2.Lp.y * 0.5 - 2), 8, 4);
+  if (st.hasSolar) polygon(ctx, [pt(top.Lp.x * 0.3, top.Lp.y * 0.3), pt(top.Lp.x * 0.55, top.Lp.y * 0.55), pt(top.Lp.x * 0.55 + 9, top.Lp.y * 0.55 - 5), pt(top.Lp.x * 0.3 + 9, top.Lp.y * 0.3 - 5)], '#234a91', '#0d2148', 1);
   return { height: H + 30, smoke: [] };
 }
 
@@ -473,123 +586,210 @@ const FACTORY_STYLES = [
 ];
 
 function drawFactory(ctx, G, b, large = false) {
-  const st = FACTORY_STYLES[Math.abs(b.variant || 0) % FACTORY_STYLES.length];
-  const H = large ? 18 : 13;
+  const st = styleFor(large ? 'factory-large' : 'factory', b.variant);
+  const v = st.variant;
+  const H = large ? 17 + (v % 3) * 2 : 12 + (v % 2) * 2;
   const k = large ? 0.74 : 0.70, dy = G.halfH * 0.10;
   const q = insetBase(G, k, dy);
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
-  // sawtooth roof ridges for large factories
-  if (large) {
-    for (let r = 0; r < 2; r++) {
-      const x = q.T.x * 0.35 + r * 16, y = q.T.y * 0.35 + 8;
-      polygon(ctx, [pt(x - 12, y), pt(x, y - 10), pt(x + 4, y + 2), pt(x - 8, y + 12)], '#b8b2a2', OUTLINE, 1);
-      polygon(ctx, [pt(x, y - 10), pt(x + 12, y - 4), pt(x + 12, y + 8), pt(x + 4, y + 2)], '#8f897b', OUTLINE, 1);
+  // sawtooth roof ridges: common on large factories, occasional on light industry
+  if (large || st.hasSawtooth) {
+    const ridges = large ? 2 + (v % 2) : 2;
+    const baseY = top.Tp.y + 6;
+    for (let r = 0; r < ridges; r++) {
+      const x = (r - (ridges - 1) / 2) * 13;
+      polygon(ctx, [pt(x - 9, baseY + 5), pt(x, baseY - 6), pt(x + 4, baseY + 1), pt(x - 6, baseY + 11)], shade(st.roof, 0.28), OUTLINE, 1);
+      polygon(ctx, [pt(x, baseY - 6), pt(x + 11, baseY - 1), pt(x + 11, baseY + 7), pt(x + 4, baseY + 1)], shade(st.roof, 0.10), OUTLINE, 1);
     }
   }
-  // high windows and big loading door
+  // brick / corrugated banding
+  if (v % 3 === 0) {
+    ctx.strokeStyle = shade(st.left, -0.12); ctx.lineWidth = 1;
+    for (let yy = 3; yy < H; yy += 5) { ctx.beginPath(); ctx.moveTo(q.L.x, q.L.y - yy); ctx.lineTo(q.B.x, q.B.y - yy); ctx.stroke(); }
+  }
   panes(ctx, q.L, q.B, 1, 3, 4, 7, 4, st.win, st.door);
   panes(ctx, q.B, q.R, 1, 2, 4, 7, 4, shade(st.win, -0.05), st.door);
-  wallPanel(ctx, q.B, q.R, 0.08, 0.34, 0.8, 9.5, st.door, '#1c130d');
-  ctx.fillStyle = '#c9b98e'; for (let yy = 2; yy < 9; yy += 2) ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.09), Math.round(q.B.y + (q.R.y - q.B.y) * 0.09 - yy), 10, 1);
-  // stack (and a small tank)
-  const sx = top.Rp.x * 0.52, sy = top.Rp.y * 0.48;
-  const sh = large ? 46 : 38;
-  stack(ctx, sx, sy, 11, sh, st.stack, st.band);
-  if (large) {
-    tank(ctx, top.Lp.x * 0.32, top.Lp.y * 0.32 + 8, 14, 15, '#d9d1bd', st.band);
+  const doorT = v % 2 ? 0.62 : 0.08;
+  wallPanel(ctx, q.B, q.R, doorT, doorT + 0.26, 0.8, 9.5, st.door, '#1c130d');
+  ctx.fillStyle = st.trim;
+  for (let yy = 2; yy < 9; yy += 2) ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * (doorT + 0.01)), Math.round(q.B.y + (q.R.y - q.B.y) * (doorT + 0.01) - yy), 10, 1);
+  // loading dock canopy on some variants
+  if (st.hasAnnex) {
+    ctx.fillStyle = st.roofDark; ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.04), Math.round(q.B.y + (q.R.y - q.B.y) * 0.04 - 11), 17, 2);
+    ctx.fillStyle = '#5a5144'; ctx.fillRect(Math.round(q.B.x + (q.R.x - q.B.x) * 0.04) + 1, Math.round(q.B.y + (q.R.y - q.B.y) * 0.04 - 9), 2, 8);
   }
-  // vent pipe on roof
+  // stacks: one or two, varying height and side
+  const side = v % 2 === 0;
+  const sx = side ? top.Rp.x * 0.52 : top.Lp.x * 0.52, sy = side ? top.Rp.y * 0.48 : top.Lp.y * 0.48;
+  const sh = (large ? 42 : 32) + (v % 4) * 4;
+  stack(ctx, sx, sy, 10 + (v % 3), sh, st.stack, st.band);
+  const smoke = [{ dx: sx, dy: sy - sh - 2 }];
+  if (st.hasTwinStack) {
+    const sx2 = side ? top.Rp.x * 0.78 : top.Lp.x * 0.82, sy2 = side ? top.Rp.y * 0.72 : top.Lp.y * 0.76;
+    const sh2 = sh * 0.72;
+    stack(ctx, sx2, sy2, 8, sh2, shade(st.stack, -0.04), st.band);
+    smoke.push({ dx: sx2, dy: sy2 - sh2 - 2 });
+  }
+  // storage tank / water tank / vent
+  if (v % 3 === 1 || large) tank(ctx, top.Lp.x * 0.34, top.Lp.y * 0.34 + 8, 13, 14, '#d9d1bd', st.band);
+  if (st.hasAnnex) {
+    const axx = top.Tp.x * 0.18 - 8, ayy = top.Tp.y * 0.2 + 2;
+    ctx.fillStyle = shade(st.left, 0.05); ctx.fillRect(Math.round(axx), Math.round(ayy - 8), 12, 10);
+    ctx.strokeStyle = OUTLINE; ctx.strokeRect(Math.round(axx) + 0.5, Math.round(ayy - 8) + 0.5, 11, 9);
+    ctx.fillStyle = st.win; ctx.fillRect(Math.round(axx + 3), Math.round(ayy - 5), 5, 3);
+    ctx.fillStyle = st.roofDark; ctx.fillRect(Math.round(axx - 1), Math.round(ayy - 10), 14, 2);
+  }
   ctx.fillStyle = '#4d4a44'; ctx.fillRect(Math.round(top.Bp.x * 0.32), Math.round(top.Bp.y * 0.28 - 7), 4, 8);
-  return { height: H + sh + 14, smoke: [{ dx: sx, dy: sy - sh - 2 }] };
+  return { height: H + sh + 14, smoke };
 }
 
 // Dedicated 2x2 dense-block sprites (apartments, offices, factory complex).
 function drawApartmentBlock(ctx, G, b) {
-  const st = APT_STYLES[Math.abs(b.variant || 0) % APT_STYLES.length];
-  const k = 0.78, dy = G.halfH * 0.10;
+  const st = styleFor('apartment-block', b.variant);
+  const v = st.variant;
+  const k = 0.76, dy = G.halfH * 0.10;
   const q = insetBase(G, k, dy);
-  const H = 38;
+  const H = 34 + (v % 3) * 4;
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
   // stepped roof storey
   const q2 = insetBase(G, 0.52, dy - H);
   const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 8, shade(st.left, 0.03), shade(st.right, 0.03), st.roof, OUTLINE);
   // facade windows with balcony ledges
-  const rows = 5, rowH = 6.2, paneH = 3.8;
-  panes(ctx, q.L, q.B, rows, 5, 4, rowH, paneH, st.win, st.trim);
-  panes(ctx, q.B, q.R, rows, 5, 4, rowH, paneH, st.win, st.trim);
-  for (let r = 0; r < rows; r++) {
-    const y = 4 + r * rowH;
-    for (const [c0, c1] of [[0.12, 0.30], [0.42, 0.60], [0.72, 0.90]]) {
-      wallPanel(ctx, q.L, q.B, c0, c1, y + 0.7, y - 0.7, shade(st.left, -0.22), OUTLINE);
-      wallPanel(ctx, q.B, q.R, c0, c1, y + 0.7, y - 0.7, shade(st.right, -0.17), OUTLINE);
+  const rows = 4 + (v % 3), rowH = 6.0, paneH = 3.6, cols = 4 + (v % 2);
+  panes(ctx, q.L, q.B, rows, cols, 4, rowH, paneH, st.win, st.trim);
+  panes(ctx, q.B, q.R, rows, cols, 4, rowH, paneH, shade(st.win, -0.06), st.trim);
+  if (st.hasBalcony) {
+    for (let r = 0; r < rows; r++) {
+      const y = 4 + r * rowH;
+      const colsB = v % 3 === 0 ? [[0.12, 0.30], [0.42, 0.60], [0.72, 0.90]] : [[0.08, 0.26], [0.58, 0.76]];
+      for (const [c0, c1] of colsB) {
+        wallPanel(ctx, q.L, q.B, c0, c1, y + 0.7, y - 0.7, shade(st.left, -0.22), OUTLINE);
+        wallPanel(ctx, q.B, q.R, c0, c1, y + 0.7, y - 0.7, shade(st.right, -0.17), OUTLINE);
+      }
     }
   }
   // central entrance and canopy
-  wallPanel(ctx, q.B, q.R, 0.40, 0.60, 0.8, 8.5, '#3b2c20', '#1c120b');
+  wallPanel(ctx, q.B, q.R, 0.40, 0.60, 0.8, 8.5, st.door, '#1c120b');
   polygon(ctx, [pt(q.B.x + (q.R.x - q.B.x) * 0.34, q.B.y + (q.R.y - q.B.y) * 0.34 - 9),
     pt(q.B.x + (q.R.x - q.B.x) * 0.66, q.B.y + (q.R.y - q.B.y) * 0.66 - 9),
     pt(q.B.x + (q.R.x - q.B.x) * 0.70 + 3, q.B.y + (q.R.y - q.B.y) * 0.70 - 6),
-    pt(q.B.x + (q.R.x - q.B.x) * 0.30 + 3, q.B.y + (q.R.y - q.B.y) * 0.30 - 6)], '#b04834', OUTLINE, 1);
+    pt(q.B.x + (q.R.x - q.B.x) * 0.30 + 3, q.B.y + (q.R.y - q.B.y) * 0.30 - 6)], st.awn, OUTLINE, 1);
+  // corner tower / penthouse
+  if (st.hasTower) {
+    const tw = insetBase(G, 0.24, dy - H - 9);
+    const tp = extrude(ctx, tw.T, tw.R, tw.B, tw.L, 9, shade(st.left, 0.06), shade(st.right, 0.04), st.roof, OUTLINE);
+    if (st.roofStyle === 1) roofPyramid(ctx, tp.Tp, tp.Rp, tp.Bp, tp.Lp, 8, st.accent);
+    else { ctx.fillStyle = st.accent; ctx.fillRect(Math.round(tp.Tp.x - 8), Math.round(tp.Tp.y - 3), 16, 4); }
+  }
+  // rooftop pool or garden
+  if (st.hasPool) {
+    polygon(ctx, [pt(top2.Lp.x * 0.18, top2.Lp.y * 0.18 + 2), pt(top2.Bp.x * 0.18 - 4, top2.Bp.y * 0.18 + 2), pt(top2.Bp.x * 0.18 + 8, top2.Bp.y * 0.18 - 2), pt(top2.Lp.x * 0.18 + 12, top2.Lp.y * 0.18 - 2)], '#59b7e8', '#1d5b7a', 1);
+  }
+  if (st.hasGarden) {
+    ctx.fillStyle = '#3f7a3a'; ctx.fillRect(Math.round(top2.Rp.x * 0.16), Math.round(top2.Rp.y * 0.2 - 2), 15, 5);
+    ctx.fillStyle = st.awn; ctx.fillRect(Math.round(top2.Rp.x * 0.16) + 3, Math.round(top2.Rp.y * 0.2 - 3), 3, 2); ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Rp.x * 0.16) + 9, Math.round(top2.Rp.y * 0.2 - 3), 3, 2);
+  }
   // rooftop tank, vents, sign
-  tank(ctx, top2.Bp.x * 0.35, top2.Bp.y * 0.35, 16, 16, '#c4b08a', '#6b5a44');
+  if (st.hasTank) tank(ctx, top2.Bp.x * 0.35, top2.Bp.y * 0.35, 15, 15, '#c4b08a', st.band);
   ctx.fillStyle = '#575550'; ctx.fillRect(Math.round(top2.Tp.x - 10), Math.round(top2.Tp.y * 0.4 - 3), 12, 6);
-  ctx.fillStyle = st.trim; ctx.fillRect(Math.round(top2.Lp.x * 0.35), Math.round(top2.Lp.y * 0.35 - 4), 18, 3);
-  return { height: H + 22, smoke: [] };
+  if (st.hasSign) { ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top2.Lp.x * 0.35), Math.round(top2.Lp.y * 0.35 - 4), 18, 3); ctx.fillStyle = '#2b2418'; ctx.fillRect(Math.round(top2.Lp.x * 0.35) + 3, Math.round(top2.Lp.y * 0.35 - 3), 12, 1); }
+  if (st.hasFlags) { ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(top2.Tp.x + 12, top2.Tp.y - 2); ctx.lineTo(top2.Tp.x + 12, top2.Tp.y - 14); ctx.stroke(); ctx.fillStyle = st.awn; ctx.fillRect(Math.round(top2.Tp.x + 12), Math.round(top2.Tp.y - 14), 7, 4); }
+  return { height: H + 24, smoke: [] };
 }
 
 function drawOfficeBlock(ctx, G, b) {
-  const st = OFFICE_STYLES[Math.abs(b.variant || 0) % OFFICE_STYLES.length];
-  const k = 0.74, dy = G.halfH * 0.07;
+  const st = styleFor('office-block', b.variant);
+  const v = st.variant;
+  const k = 0.72, dy = G.halfH * 0.07;
   const q = insetBase(G, k, dy);
-  const H = 46;
+  const H = 40 + (v % 4) * 4;
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
-  const rows = 6, cols = 5, rowH = 6.4, paneH = 3.8;
+  const rows = 5 + (v % 3), cols = 4 + (v % 2), rowH = 6.0, paneH = 3.6;
   panes(ctx, q.L, q.B, rows, cols, 4, rowH, paneH, st.win, st.pier);
   panes(ctx, q.B, q.R, rows, cols, 4, rowH, paneH, shade(st.win, -0.06), st.pier);
+  // vertical glass atrium on some variants
+  if (v % 3 === 0) wallPanel(ctx, q.L, q.B, 0.42, 0.58, H - 4, 3, st.awn, OUTLINE);
   // entrance podium
   wallPanel(ctx, q.B, q.R, 0.34, 0.66, 0.8, 8.5, '#24313b', '#111a20');
   wallPanel(ctx, q.L, q.B, 0.34, 0.66, 0.8, 8.5, '#2c3c48', '#111a20');
+  if (st.hasFlags) { ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; for (const ox of [-12, 12]) { ctx.beginPath(); ctx.moveTo(q.B.x + ox, q.B.y + 2); ctx.lineTo(q.B.x + ox, q.B.y - 14); ctx.stroke(); } ctx.fillStyle = st.awn; ctx.fillRect(Math.round(q.B.x - 12), Math.round(q.B.y - 14), 6, 4); ctx.fillStyle = st.accent; ctx.fillRect(Math.round(q.B.x + 12), Math.round(q.B.y - 14), 6, 4); }
   // upper setback tower
   const q2 = insetBase(G, 0.48, dy - H);
-  const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 15, shade(st.left, 0.02), shade(st.right, 0.02), st.roof, OUTLINE);
+  const top2 = extrude(ctx, q2.T, q2.R, q2.B, q2.L, 14, shade(st.left, 0.02), shade(st.right, 0.02), st.roof, OUTLINE);
   panes(ctx, q2.L, q2.B, 2, 3, 3, 5.5, 3.2, st.win, st.pier);
   panes(ctx, q2.B, q2.R, 2, 3, 3, 5.5, 3.2, shade(st.win, -0.05), st.pier);
-  // crown + antenna
-  const q3 = insetBase(G, 0.28, dy - H - 15);
-  const top3 = extrude(ctx, q3.T, q3.R, q3.B, q3.L, 6, st.accent, shade(st.accent, -0.18), st.roof, OUTLINE);
-  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
-  ctx.beginPath(); ctx.moveTo(top3.Tp.x * 0.2, top3.Tp.y * 0.2 - 3); ctx.lineTo(top3.Tp.x * 0.2, top3.Tp.y * 0.2 - 30); ctx.stroke();
-  ctx.fillStyle = '#c0392b'; ctx.fillRect(Math.round(top3.Tp.x * 0.2 - 3), Math.round(top3.Tp.y * 0.2 - 32), 5, 5);
+  // crown variants
+  const q3 = insetBase(G, 0.28, dy - H - 14);
+  if (st.roofStyle === 1) {
+    const top3 = extrude(ctx, q3.T, q3.R, q3.B, q3.L, 5, st.accent, shade(st.accent, -0.18), st.roof, OUTLINE);
+    roofPyramid(ctx, top3.Tp, top3.Rp, top3.Bp, top3.Lp, 12, st.awn);
+  } else if (st.roofStyle === 2) {
+    const top3 = extrude(ctx, q3.T, q3.R, q3.B, q3.L, 6, st.left, st.right, st.roof, OUTLINE);
+    ctx.fillStyle = st.accent; ctx.fillRect(Math.round(top3.Tp.x - 1), Math.round(top3.Tp.y - 14), 2, 15); ctx.fillRect(Math.round(top3.Tp.x + 17), Math.round(top3.Tp.y - 14), 2, 15);
+    ctx.fillStyle = st.awn; ctx.fillRect(Math.round(top3.Tp.x - 3), Math.round(top3.Tp.y - 20), 24, 9);
+    ctx.fillStyle = '#2b2418'; ctx.fillRect(Math.round(top3.Tp.x + 2), Math.round(top3.Tp.y - 16), 14, 2);
+  } else if (st.roofStyle === 3) {
+    const top3 = extrude(ctx, q3.T, q3.R, q3.B, q3.L, 5, st.left, st.right, st.roof, OUTLINE);
+    ctx.fillStyle = '#4d5f55'; ctx.beginPath(); ctx.ellipse(top3.Tp.x, top3.Tp.y + 2, 12, 5, 0, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#e8e2d0'; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = '#e8e2d0'; ctx.fillRect(Math.round(top3.Tp.x - 3), Math.round(top3.Tp.y), 2, 4); ctx.fillRect(Math.round(top3.Tp.x + 1), Math.round(top3.Tp.y), 2, 4);
+    ctx.fillStyle = '#e8e2d0'; ctx.fillRect(Math.round(top3.Tp.x - 2), Math.round(top3.Tp.y), 5, 1);
+  } else {
+    const top3 = extrude(ctx, q3.T, q3.R, q3.B, q3.L, 6, st.accent, shade(st.accent, -0.18), st.roof, OUTLINE);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(top3.Tp.x * 0.2, top3.Tp.y * 0.2 - 3); ctx.lineTo(top3.Tp.x * 0.2, top3.Tp.y * 0.2 - 27); ctx.stroke();
+    ctx.fillStyle = v % 2 ? '#c0392b' : st.awn; ctx.fillRect(Math.round(top3.Tp.x * 0.2 - 3), Math.round(top3.Tp.y * 0.2 - 30), 5, 5);
+  }
   // plaza planter
   ctx.fillStyle = '#3f7a3a'; ctx.fillRect(Math.round(G.B.x * 0.14 - 4), Math.round(G.B.y * 0.14 - 2), 10, 7);
-  return { height: H + 32, smoke: [] };
+  return { height: H + 34, smoke: [] };
 }
 
 function drawFactoryComplex(ctx, G, b) {
-  const st = FACTORY_STYLES[Math.abs(b.variant || 0) % FACTORY_STYLES.length];
-  const k = 0.80, dy = G.halfH * 0.10;
+  const st = styleFor('factory-complex', b.variant);
+  const v = st.variant;
+  const k = 0.78, dy = G.halfH * 0.10;
   const q = insetBase(G, k, dy);
-  const H = 23;
+  const H = 21 + (v % 3) * 2;
   const top = extrude(ctx, q.T, q.R, q.B, q.L, H, st.left, st.right, st.roof, OUTLINE);
   // sawtooth roofs across the hall
-  for (let r = 0; r < 3; r++) {
+  const ridges = st.hasSawtooth ? 3 : 2;
+  for (let r = 0; r < ridges; r++) {
     const x = -34 + r * 24, y = -10 + r * 5;
-    polygon(ctx, [pt(x - 10, y + 8), pt(x + 2, y - 8), pt(x + 5, y + 2), pt(x - 7, y + 18)], '#b9b3a4', OUTLINE, 1);
-    polygon(ctx, [pt(x + 2, y - 8), pt(x + 16, y - 1), pt(x + 16, y + 11), pt(x + 5, y + 2)], '#918b7e', OUTLINE, 1);
+    polygon(ctx, [pt(x - 10, y + 8), pt(x + 2, y - 8), pt(x + 5, y + 2), pt(x - 7, y + 18)], shade(st.roof, 0.28), OUTLINE, 1);
+    polygon(ctx, [pt(x + 2, y - 8), pt(x + 16, y - 1), pt(x + 16, y + 11), pt(x + 5, y + 2)], shade(st.roof, 0.10), OUTLINE, 1);
   }
-  panes(ctx, q.L, q.B, 2, 5, 4, 7.5, 4, st.win, st.door);
-  panes(ctx, q.B, q.R, 2, 4, 4, 7.5, 4, shade(st.win, -0.05), st.door);
-  // two loading doors
+  const rows = 2, cols = 4 + (v % 2);
+  panes(ctx, q.L, q.B, rows, cols + 1, 4, 7.5, 4, st.win, st.door);
+  panes(ctx, q.B, q.R, rows, cols, 4, 7.5, 4, shade(st.win, -0.05), st.door);
+  // loading doors: one or two
   wallPanel(ctx, q.B, q.R, 0.08, 0.28, 0.8, 11, st.door, '#1c130d');
-  wallPanel(ctx, q.B, q.R, 0.66, 0.86, 0.8, 11, st.door, '#1c130d');
-  // twin stacks + storage tanks
-  stack(ctx, top.Rp.x * 0.48, top.Rp.y * 0.48, 14, 54, st.stack, st.band);
-  stack(ctx, top.Rp.x * 0.72, top.Rp.y * 0.72, 12, 44, st.stack, st.band);
-  tank(ctx, top.Lp.x * 0.34, top.Lp.y * 0.34 + 10, 20, 20, '#ddd5c0', st.band);
-  tank(ctx, top.Lp.x * 0.62, top.Lp.y * 0.62 + 12, 18, 18, '#d2c9b3', st.band);
+  if (v % 2 === 0) wallPanel(ctx, q.B, q.R, 0.66, 0.86, 0.8, 11, st.door, '#1c130d');
+  else wallPanel(ctx, q.L, q.B, 0.1, 0.28, 0.8, 11, shade(st.door, 0.08), '#1c130d');
+  // stacks: vary count, height and placement
+  const sxA = top.Rp.x * (st.hasTwinStack ? 0.48 : 0.58), syA = top.Rp.y * (st.hasTwinStack ? 0.48 : 0.58);
+  const shA = 46 + (v % 4) * 3;
+  stack(ctx, sxA, syA, 13, shA, st.stack, st.band);
+  const smoke = [{ dx: sxA, dy: syA - shA - 2 }];
+  if (st.hasTwinStack) {
+    const sxB = top.Rp.x * 0.74, syB = top.Rp.y * 0.74, shB = 34 + (v % 3) * 4;
+    stack(ctx, sxB, syB, 10, shB, shade(st.stack, -0.04), st.band);
+    smoke.push({ dx: sxB, dy: syB - shB - 2 });
+  }
+  // storage tank farm
+  const tanks = 1 + (v % 3);
+  for (let i = 0; i < tanks; i++) tank(ctx, top.Lp.x * (0.28 + i * 0.2), top.Lp.y * (0.28 + i * 0.2) + 10, 18 - i * 2, 18 - i * 2, i % 2 ? '#d2c9b3' : '#ddd5c0', st.band);
+  // admin annex / gatehouse
+  if (st.hasAdmin) {
+    const axx = top.Tp.x * 0.26 - 14, ayy = top.Tp.y * 0.3 + 6;
+    ctx.fillStyle = shade(st.left, 0.10); ctx.fillRect(Math.round(axx), Math.round(ayy - 14), 18, 16);
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(axx) + 0.5, Math.round(ayy - 14) + 0.5, 17, 15);
+    ctx.fillStyle = shade(st.roof, 0.1); ctx.fillRect(Math.round(axx - 1), Math.round(ayy - 17), 20, 3);
+    ctx.fillStyle = st.win; ctx.fillRect(Math.round(axx + 3), Math.round(ayy - 10), 4, 4); ctx.fillRect(Math.round(axx + 10), Math.round(ayy - 10), 4, 4);
+  }
   // rail siding / pallet yard
   ctx.fillStyle = '#6b4a32'; for (let i = 0; i < 4; i++) ctx.fillRect(Math.round(G.B.x * 0.55 + i * 7), Math.round(G.B.y * 0.55 - 2), 5, 4);
-  return { height: H + 56, smoke: [{ dx: top.Rp.x * 0.48, dy: top.Rp.y * 0.48 - 56 }, { dx: top.Rp.x * 0.72, dy: top.Rp.y * 0.72 - 46 }] };
+  if (st.hasFlags) { ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(top.Lp.x * 0.2, top.Lp.y * 0.2); ctx.lineTo(top.Lp.x * 0.2, top.Lp.y * 0.2 - 14); ctx.stroke(); ctx.fillStyle = st.awn; ctx.fillRect(Math.round(top.Lp.x * 0.2), Math.round(top.Lp.y * 0.2 - 14), 7, 4); }
+  return { height: H + 56, smoke };
 }
 
 

@@ -15,3 +15,8 @@
 6. Typography: compact bold sans for chrome, monospace for numbers; the title wordmark is painted low-res and scaled nearest-neighbour.
 7. Motion is subtle: water glints, smoke, small cars, birds, slow tint. Respect `prefers-reduced-motion`.
 8. All art is drawn in code — no copied sprites, logos, screenshots, text or audio.
+
+## Variety & button polish (v1.1.0)
+- Trees: 24 species in `src/render/sprites.js` (`TREE_SPECIES`) — round broadleaf, conifer, columnar, birch, willow, bush and dead-snag silhouettes; unique leaf palettes; blossoms/berries/flowers.
+- Buildings: 24 styles for each of 9 major families (`house`, `apartment`, `apartment-block`, `shop`, `office`, `office-block`, `factory`, `factory-large`, `factory-complex`) via `styleFor(family, variant)` in `src/render/variety.js`. Growth rolls `variant` over 0–23.
+- Buttons: shared layered bevel (`inset` highlight + `inset` shadow + 1px hard drop), hover lift only on desktop icons, pressed state shifts 1px, active tool gets a dark inset blue and a 2px gold underline, quickbar icons sit in a tiny recessed well, close box turns red on hover. Always square corners, dotted focus ring.

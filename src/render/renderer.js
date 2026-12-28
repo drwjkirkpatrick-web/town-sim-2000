@@ -11,6 +11,7 @@ import { roadMask, railMask, wireMask, pipeMask } from '../core/networks.js';
 import { getBuildingSprite } from './buildingSprites.js';
 import { ambientCars, birdFlock, dayNightFactor, fractionalTileToScreen } from './ambient.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
+import { TREE_VARIETIES } from '../core/variety.js';
 
 export class CityRenderer {
   constructor(canvas, opts = {}) {
@@ -379,7 +380,7 @@ export class CityRenderer {
     const p = tileToScreen(item.x, item.y, { size: t.size, rot: this.camera.rot, elevation: item.elev });
     const c = this.worldToScreen(p.x, p.y);
     const h = hash2d(item.x * 3 + 1, item.y * 5 - 2, t.seed + 177);
-    const variant = Math.floor(h * 4);
+    const variant = Math.floor(h * TREE_VARIETIES) % TREE_VARIETIES;
     // Keep trees inside the diamond a little, and let them overlap nicely.
     const ox = (hash2d(item.x, item.y, t.seed + 181) - 0.5) * 16 * zoom;
     const oy = (hash2d(item.x, item.y, t.seed + 191) - 0.5) * 6 * zoom;

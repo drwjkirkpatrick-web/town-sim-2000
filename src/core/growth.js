@@ -8,6 +8,7 @@ import { updateDemand } from './demand.js';
 import { computeFields } from './fields.js';
 import { isTilePowered } from './power.js';
 import { createRng, hash2d, shuffled } from './rng.js';
+import { BUILDING_VARIETIES } from './variety.js';
 
 export const MAX_GROWTH_PER_MONTH = 24;
 export const GROWTH_MIN_DEMAND = { light: 8, dense: 20 };
@@ -71,7 +72,7 @@ function makeGrowthBuilding(state, x, y, type, dense, h) {
   else jobCapacity = dense ? 16 + Math.floor(h * 9) : 6 + Math.floor(h * 5);
   const b = {
     id, kind, type, name: nameFor(state, type, x, y), x, y, w: 1, h: 1,
-    variant: Math.floor(hash2d(x * 7, y * 11, state.seed + 3407) * 16),
+    variant: Math.floor(hash2d(x * 7, y * 11, state.seed + 3407) * BUILDING_VARIETIES) % BUILDING_VARIETIES,
     level, residents: 0, jobs: 0, popCapacity, jobCapacity, capacity: 0,
     builtMonth: state.monthIndex,
     construction: dense ? 2 : 1,
@@ -142,7 +143,7 @@ function makeDenseBlock(state, x, y, type, h) {
   else jobCapacity = 40 + Math.floor(h * 25);
   const b = {
     id, kind: type, type, name: names[Math.floor(hash2d(x * 5 + 2, y * 7 - 1, state.seed + 3711) * names.length) % names.length],
-    x, y, w: 2, h: 2, variant: Math.floor(hash2d(x * 11, y * 13, state.seed + 3727) * 16),
+    x, y, w: 2, h: 2, variant: Math.floor(hash2d(x * 11, y * 13, state.seed + 3727) * BUILDING_VARIETIES) % BUILDING_VARIETIES,
     level: 3, residents: 0, jobs: 0, popCapacity, jobCapacity, capacity: 0,
     builtMonth: state.monthIndex, construction: 3, abandoned: false,
     powered: true, watered: true, hasRoad: true, railServed: false,

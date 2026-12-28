@@ -1,3 +1,27 @@
+# Release v1.1.0 — Visual Variety & Button Polish
+
+**Released:** 2026-12-27
+
+- **Live game:** https://drwjkirkpatrick-web.github.io/town-sim-2000/
+- **Repository:** https://github.com/drwjkirkpatrick-web/town-sim-2000
+- **Tag:** `v1.1.0`
+
+## What's new
+
+- **24 original tree and shrub species** — broadleaf oaks, maples, elms, beech, copper beech, cherry and dogwood blossom trees, autumn maples/oaks, golden ginkgo, birches and aspens, poplars and cypresses, pines, spruces, firs and cedars, weeping willows/birches, berry and flowering shrubs, juniper and an ancient snag.
+- **24 distinct varieties for every major zone building family** (9 families × 24 = 216 looks): houses, apartments, apartment blocks, shops, offices, office blocks, factories, large factories and factory complexes. Palettes, roof styles, storeys, dormers, porches, balconies, towers, pools, roof gardens, café umbrellas, sawtooth roofs, twin stacks, storage tanks, annexes and flags vary per variant.
+- **Polished GUI buttons** — layered 1990s bevels, desktop hover lift, 1px pressed travel, gold underline on the active tool, recessed icon wells in the quickbar, red-hover close box, title-button polish and dotted focus rings.
+- Test suite grows to **147 passing checks**, including 24-style uniqueness, 24 tree species and button-polish regressions.
+
+## Verification
+
+- Browser sprite audit: 24/24 unique tree canvases; 24/24 unique canvases for each of 9 building families.
+- `docs/qa/variety-town.png` reviewed: 138 buildings, 24 tree species, 0 console errors.
+- `npm test`: 147 pass / 0 fail.
+- `node scripts/smoke.mjs`: 13/13 steps, 0 page errors, 0 console errors.
+
+---
+
 # Release v1.0.0 — Town Sim 2000
 
 **Released:** 2026-12-27
