@@ -18,6 +18,7 @@ import { computePower } from './core/power.js';
 import { computeWater, isNearWater } from './core/water.js';
 import { updateDemand } from './core/demand.js';
 import { computeFields } from './core/fields.js';
+import { computePopulationSnapshot, updatePopulation } from './core/population.js';
 import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER, SERVICE_BY_ID, STATION } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
@@ -44,7 +45,7 @@ let stateView = {
   renderer: null,
 };
 
-computePower(state); computeWater(state); computeFields(state); updateDemand(state);
+computePower(state); computeWater(state); computePopulationSnapshot(state); computeFields(state); updateDemand(state);
 const renderer = new CityRenderer(canvas);
 renderer.setState(state);
 renderer.centerOn(17, 27, 0.95);
@@ -378,6 +379,7 @@ function flashLed() {
 function refreshUtilities() {
   computePower(state);
   computeWater(state);
+  computePopulationSnapshot(state);
   computeFields(state);
   updateDemand(state);
 }
@@ -594,6 +596,7 @@ function clockLoop(now) {
     for (let i = 0; i < ticks; i++) {
       state.monthIndex = clock.monthIndex;
       const growth = runGrowthTick(state);
+      updatePopulation(state);
       refreshUtilities();
       updateChrome();
       window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex, growth } }));
@@ -621,7 +624,7 @@ updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, flashLed,
