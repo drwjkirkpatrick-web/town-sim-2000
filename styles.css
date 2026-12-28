@@ -460,6 +460,13 @@ button { cursor: pointer; }
   pointer-events: none; white-space: nowrap;
 }
 
+/* ---- HUD overlay selector --------------------------------------------- */
+.hud-overlay-cell { padding: 0 5px; }
+.hud-select {
+  height: 22px; max-width: 92px; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark);
+  background: #f4f1e4; font: 700 10px var(--font-ui); color: #222; padding: 0 2px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

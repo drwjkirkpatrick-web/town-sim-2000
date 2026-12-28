@@ -466,8 +466,8 @@
       "dependsOn": [
         21
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 83/83 incl. 4 fields tests; coverage, pollution, crime, land value overlays wired to HUD selector"
     },
     {
       "id": 23,

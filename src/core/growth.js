@@ -5,6 +5,7 @@ import { ZONE_INFO, ZONE } from './catalog.js';
 import { computePower } from './power.js';
 import { computeWater, isTileWatered } from './water.js';
 import { updateDemand } from './demand.js';
+import { computeFields } from './fields.js';
 import { isTilePowered } from './power.js';
 import { createRng, hash2d, shuffled } from './rng.js';
 
@@ -232,6 +233,7 @@ export function runGrowthTick(state, { max = MAX_GROWTH_PER_MONTH, skipRefresh =
   if (!skipRefresh) {
     computePower(state);
     computeWater(state);
+    computeFields(state);
     updateDemand(state);
   }
   const completed = progressConstruction(state);

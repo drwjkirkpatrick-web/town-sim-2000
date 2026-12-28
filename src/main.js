@@ -16,6 +16,7 @@ import { undo, placeBuilding } from './core/actions.js';
 import { computePower } from './core/power.js';
 import { computeWater, isNearWater } from './core/water.js';
 import { updateDemand } from './core/demand.js';
+import { computeFields } from './core/fields.js';
 import { runGrowthTick } from './core/growth.js';
 import { PUMP, WATER_TOWER, SERVICE_BY_ID } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
@@ -42,7 +43,7 @@ let stateView = {
   renderer: null,
 };
 
-computePower(state); computeWater(state); updateDemand(state);
+computePower(state); computeWater(state); computeFields(state); updateDemand(state);
 const renderer = new CityRenderer(canvas);
 renderer.setState(state);
 renderer.centerOn(17, 27, 0.95);
@@ -168,6 +169,7 @@ const quickbar = buildQuickbar(document.querySelector('#quickbar'), {
 // ---- HUD + simulation clock -----------------------------------------------
 const hud = buildHud(document.querySelector('#hud'), {
   onSpeed: (speed) => setGameSpeed(speed),
+  onOverlay: (value) => { renderer.overlay = value || null; renderer.render(); },
 });
 const clock = createClock(0, 1);
 hud.setSpeed(1);
@@ -333,6 +335,7 @@ function flashLed() {
 function refreshUtilities() {
   computePower(state);
   computeWater(state);
+  computeFields(state);
   updateDemand(state);
 }
 

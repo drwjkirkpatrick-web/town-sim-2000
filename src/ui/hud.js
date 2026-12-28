@@ -19,6 +19,20 @@ export function buildHud(container, { onSpeed } = {}) {
   const appr = cell('APPROVAL', 'hud-approval');
   strip.append(pop, appr);
 
+  // Data overlay selector (land value, pollution, crime, fire coverage, utilities)
+  const ovCell = document.createElement('div');
+  ovCell.className = 'hud-cell hud-overlay-cell';
+  const ovLabel = document.createElement('span'); ovLabel.className = 'hud-label'; ovLabel.textContent = 'VIEW';
+  const ovSelect = document.createElement('select');
+  ovSelect.className = 'hud-select'; ovSelect.id = 'overlay-select';
+  ovSelect.setAttribute('aria-label', 'Map data overlay');
+  for (const [value, label] of [['none', 'Normal'], ['landValue', 'Land Value'], ['pollution', 'Pollution'], ['crime', 'Crime'], ['fire', 'Fire Coverage'], ['power', 'Power'], ['water', 'Water']]) {
+    const o = document.createElement('option'); o.value = value; o.textContent = label; ovSelect.append(o);
+  }
+  ovSelect.addEventListener('change', () => onOverlay?.(ovSelect.value === 'none' ? null : ovSelect.value));
+  ovCell.append(ovLabel, ovSelect);
+  strip.append(ovCell);
+
   const speedWrap = document.createElement('div');
   speedWrap.className = 'hud-speed';
   speedWrap.setAttribute('role', 'group');

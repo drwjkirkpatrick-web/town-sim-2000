@@ -19,6 +19,7 @@ export class CityRenderer {
     this.terrain = null;
     this.state = null;
     this.preview = null;
+    this.overlay = null;
     this.camera = { x: 0, y: 0, zoom: 1, rot: 0 };
     this.cssW = 1; this.cssH = 1; this.dpr = 1;
     this.time = 0;
@@ -381,6 +382,7 @@ export class CityRenderer {
     if (!st) return;
     const tile = st.tiles[y * st.size + x];
     if (!tile) return;
+    if (this.overlay && !this.underground) this.drawDataOverlay(tile, x, y, cx, cy, hw, hh, zoom);
     if (!this.underground) {
       if (tile.zone && tile.building == null) this.drawZoneOverlay(tile, x, y, cx, cy, hw, hh, zoom);
       if (tile.road) this.drawRoad(tile, x, y, cx, cy, hw, hh, zoom);
@@ -388,6 +390,51 @@ export class CityRenderer {
     } else if (tile.pipe) {
       this.drawPipe(tile, x, y, cx, cy, hw, hh, zoom);
     }
+  }
+
+  drawDataOverlay(tile, x, y, cx, cy, hw, hh, zoom) {
+    const st = this.state, ctx = this.ctx;
+    if (!st || !st._fields) return;
+    const i = y * st.size + x;
+    if (st.terrain.water[i]) return;
+    const F = st._fields;
+    let color = null;
+    switch (this.overlay) {
+      case 'landValue': {
+        const v = F.landValue[i];
+        color = v >= 65 ? `rgba(50,170,80,${0.28 + (v - 65) / 130})` : v >= 45 ? `rgba(235,200,60,${0.28 + (v - 40) / 160})` : `rgba(215,70,50,${0.30 + (45 - v) / 140})`;
+        break;
+      }
+      case 'pollution': {
+        const v = F.pollution[i]; if (v > 2) color = `rgba(120,64,40,${Math.min(0.68, 0.12 + v / 100)})`;
+        break;
+      }
+      case 'crime': {
+        const v = F.crime[i]; if (v > 4) color = `rgba(190,30,30,${Math.min(0.68, 0.10 + v / 85)})`;
+        break;
+      }
+      case 'fire': {
+        const v = F.fire[i]; if (v > 0) color = `rgba(60,140,235,${Math.min(0.60, 0.12 + v / 140)})`;
+        break;
+      }
+      case 'power': {
+        if (!(tile.zone || tile.building != null || tile.road || tile.wire)) return;
+        const p = st._power; if (!p) return;
+        color = p.tileGrid[i] && !p.shortage ? 'rgba(60,190,90,0.34)' : 'rgba(220,60,45,0.42)';
+        break;
+      }
+      case 'water': {
+        if (!(tile.zone || tile.building != null || tile.pipe)) return;
+        const w = st._water; if (!w) return;
+        color = w.tileGrid[i] && !w.shortage ? 'rgba(60,150,235,0.36)' : 'rgba(220,140,45,0.38)';
+        break;
+      }
+      default: return;
+    }
+    if (!color) return;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - hh); ctx.lineTo(cx + hw, cy); ctx.lineTo(cx, cy + hh); ctx.lineTo(cx - hw, cy); ctx.closePath();
+    ctx.fillStyle = color; ctx.fill();
   }
 
   drawRoad(tile, x, y, cx, cy, hw, hh, zoom) {
