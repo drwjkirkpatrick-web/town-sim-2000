@@ -17,7 +17,7 @@ import { computePower } from './core/power.js';
 import { computeWater, isNearWater } from './core/water.js';
 import { updateDemand } from './core/demand.js';
 import { runGrowthTick } from './core/growth.js';
-import { PUMP, WATER_TOWER } from './core/catalog.js';
+import { PUMP, WATER_TOWER, SERVICE_BY_ID } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
@@ -106,6 +106,10 @@ const toolController = initToolController({
     }
     if (tool === 'water-pump' || tool === 'water-tower') {
       placeWaterBuilding(tool, anchor || end);
+      return;
+    }
+    if (SERVICE_BY_ID[tool]) {
+      placeServiceBuilding(tool, anchor || end);
       return;
     }
     if (!supportedTools.has(tool)) {
@@ -197,6 +201,17 @@ function selectTool(id) {
       : `Water Tower: click a tile to add 80 gallons of storage — ${formatMoney(spec.cost)}. Needs power.`;
     return;
   }
+  if (SERVICE_BY_ID[id]) {
+    const spec = SERVICE_BY_ID[id];
+    uiState.footprint = { w: spec.w, h: spec.h };
+    uiState.fixedCost = spec.cost;
+    renderer.preview = null; renderer.hover = null;
+    toolbar.setActive(id);
+    canvas.classList.add('tool-cursor');
+    statusTool.textContent = spec.name;
+    statusHint.textContent = `${spec.name}: click a clear ${spec.w}×${spec.h} site — ${formatMoney(spec.cost)} + ${formatMoney(spec.upkeep)}/mo.`;
+    return;
+  }
   renderer.preview = null;
   renderer.hover = null;
   toolbar.setActive(id);
@@ -263,6 +278,23 @@ function placeWaterBuilding(tool, anchor) {
   const w = state._water;
   const powerNote = res.building.powered ? '' : ' It needs a powered connection before it can pump.';
   statusHint.textContent = `${spec.name} built. Water capacity ${w.capacity} gal, demand ${w.load}.${powerNote}`;
+  window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
+}
+
+function placeServiceBuilding(tool, anchor) {
+  const spec = SERVICE_BY_ID[tool];
+  if (!spec) return;
+  const res = placeBuilding(state, {
+    ...spec, kind: spec.kind, type: 'service', name: spec.name, source: spec.id,
+    zone: spec.zone || null, upkeep: spec.upkeep, radius: spec.radius,
+  }, anchor.x, anchor.y);
+  if (!res.ok) {
+    const labels = { occupied: 'that site is already built on', water: 'services cannot stand in water', beach: 'the shoreline is too soft to build on', paved: 'that site has road or rail', 'no-money': 'not enough funds', 'out-of-bounds': 'the footprint hangs off the map' };
+    statusHint.textContent = `Cannot place ${spec.name} — ${labels[res.reason] || res.reason}.`;
+    return;
+  }
+  refreshUtilities(); updateChrome(); renderer.render();
+  statusHint.textContent = `${spec.name} opened — ${formatMoney(spec.cost)} spent, ${formatMoney(spec.upkeep)}/mo upkeep. ${spec.desc}`;
   window.dispatchEvent(new CustomEvent('town:building-placed', { detail: { state, building: res.building } }));
 }
 

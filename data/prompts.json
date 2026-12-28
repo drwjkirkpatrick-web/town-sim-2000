@@ -447,8 +447,8 @@
         8,
         20
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 79/79 incl. 3 service tests; Chromium civic showcase (police, fire, school, hospital, stadium, parks) reviewed in docs/qa/prompt-21.png"
     },
     {
       "id": 22,

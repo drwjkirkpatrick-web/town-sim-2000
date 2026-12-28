@@ -593,6 +593,171 @@ function drawFactoryComplex(ctx, G, b) {
 }
 
 
+// Civic service sprites: police, fire, school, hospital, park and stadium.
+function drawPolice(ctx, G, b) {
+  plinth(ctx, G, '#a8a598');
+  const q = insetBase(G, 0.72, G.halfH * 0.08);
+  const H = 27;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, '#6f8cc9', '#4f6da6', '#2f467c', OUTLINE);
+  panes(ctx, q.L, q.B, 2, 4, 5, 7.5, 4, '#d9ecff', '#e9e5d8');
+  panes(ctx, q.B, q.R, 2, 4, 5, 7.5, 4, '#c9e2fb', '#e9e5d8');
+  wallPanel(ctx, q.B, q.R, 0.38, 0.62, 0.8, 8.5, '#24345a', '#101724');
+  // badge star on roof
+  const sx = top.Bp.x * 0.2, sy = top.Bp.y;
+  ctx.fillStyle = '#f2c14e'; ctx.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5; const rr = i % 2 ? 4.5 : 9.5; const px = sx + Math.cos(a) * rr, py = top.Tp.y - 12 + Math.sin(a) * rr; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+  ctx.closePath(); ctx.fill(); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.stroke();
+  ctx.fillStyle = '#1e3e7d'; ctx.fillRect(Math.round(sx - 7), Math.round(top.Tp.y - 8), 14, 7);
+  ctx.fillStyle = '#fff'; ctx.fillRect(Math.round(sx - 4), Math.round(top.Tp.y - 5.5), 8, 2);
+  // flagpole
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(top.Lp.x * 0.35, top.Lp.y * 0.35 - 2); ctx.lineTo(top.Lp.x * 0.35, top.Lp.y * 0.35 - 28); ctx.stroke();
+  ctx.fillStyle = '#2f66cf'; ctx.fillRect(Math.round(top.Lp.x * 0.35), Math.round(top.Lp.y * 0.35 - 28), 11, 7);
+  return { height: H + 22, smoke: [] };
+}
+
+function drawFire(ctx, G, b) {
+  plinth(ctx, G, '#a8a598');
+  const q = insetBase(G, 0.76, G.halfH * 0.10);
+  const H = 23;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, '#c65b4d', '#9c3f34', '#70291f', OUTLINE);
+  // two garage bays on the right-front wall
+  for (const [t0, t1] of [[0.08, 0.44], [0.56, 0.92]]) {
+    wallPanel(ctx, q.B, q.R, t0, t1, 0.8, 13.5, '#2b211a', '#160f0b');
+    wallPanel(ctx, q.B, q.R, t0 + 0.04, t1 - 0.04, 2.5, 12.5, '#8f2c22', '#3a1611');
+    for (let yy = 4; yy < 12; yy += 2.4) {
+      const y0 = yy / 1;
+      const A = q.B, B = q.R;
+      ctx.strokeStyle = 'rgba(255,220,190,0.35)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.moveTo(A.x + (B.x - A.x) * (t0 + 0.05), A.y + (B.y - A.y) * (t0 + 0.05) - y0); ctx.lineTo(A.x + (B.x - A.x) * (t1 - 0.05), A.y + (B.y - A.y) * (t1 - 0.05) - y0); ctx.stroke();
+    }
+  }
+  panes(ctx, q.L, q.B, 2, 3, 4, 7, 4, '#ffe9bd', '#e9d8be');
+  // hose-drying tower
+  const tx = top.Tp.x * 0.55, ty = top.Tp.y * 0.55 + 2;
+  polygon(ctx, [pt(tx - 7, ty + 4), pt(tx + 5, ty + 10), pt(tx + 5, ty - 26), pt(tx - 7, ty - 32)], '#b65043', OUTLINE, 1);
+  polygon(ctx, [pt(tx + 5, ty + 10), pt(tx + 12, ty + 6), pt(tx + 12, ty - 28), pt(tx + 5, ty - 26)], '#8f372d', OUTLINE, 1);
+  polygon(ctx, [pt(tx - 8, ty - 32), pt(tx + 5, ty - 27), pt(tx + 13, ty - 30), pt(tx, ty - 36)], '#5a3d31', OUTLINE, 1);
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(Math.round(top.Bp.x * 0.28 - 10), Math.round(top.Tp.y - 4), 20, 8);
+  ctx.fillStyle = '#7d231b'; ctx.fillRect(Math.round(top.Bp.x * 0.28 - 7), Math.round(top.Tp.y - 1.5), 14, 2);
+  return { height: H + 36, smoke: [] };
+}
+
+function drawSchool(ctx, G, b) {
+  plinth(ctx, G, '#a8a598');
+  const q = insetBase(G, 0.74, G.halfH * 0.09);
+  const H = 21;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, '#d9bb7e', '#b0905e', '#7a5c35', OUTLINE);
+  roofPyramid(ctx, top.Tp, top.Rp, top.Bp, top.Lp, 9, '#a54c35');
+  panes(ctx, q.L, q.B, 2, 4, 4, 6.5, 4, '#d6eeff', '#f2e8cf');
+  panes(ctx, q.B, q.R, 2, 4, 4, 6.5, 4, '#c4e2f8', '#f2e8cf');
+  wallPanel(ctx, q.B, q.R, 0.40, 0.60, 0.8, 8, '#4c3320', '#24160b');
+  // bell cupola
+  const cx = top.Bp.x * 0.1, cy = top.Tp.y - 10;
+  polygon(ctx, [pt(cx - 7, cy + 6), pt(cx + 7, cy + 6), pt(cx + 5, cy - 7), pt(cx - 5, cy - 7)], '#efe7d2', OUTLINE, 1);
+  polygon(ctx, [pt(cx - 8, cy - 7), pt(cx, cy - 17), pt(cx + 8, cy - 7)], '#8e3327', OUTLINE, 1);
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(Math.round(cx - 2), Math.round(cy - 4), 4, 4);
+  // flag
+  ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx + 12, top.Tp.y * 0.5 - 4); ctx.lineTo(cx + 12, cy - 22); ctx.stroke();
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(Math.round(cx + 12), Math.round(cy - 22), 12, 8);
+  return { height: H + 26, smoke: [] };
+}
+
+function drawHospital(ctx, G, b) {
+  plinth(ctx, G, '#a8a598');
+  const q = insetBase(G, 0.74, G.halfH * 0.08);
+  const H = 34;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, '#eeebe1', '#c6c3b8', '#8d8b82', OUTLINE);
+  panes(ctx, q.L, q.B, 4, 4, 4, 7, 4, '#9fd9ff', '#dedbd0');
+  panes(ctx, q.B, q.R, 4, 4, 4, 7, 4, '#8fcdf4', '#dedbd0');
+  // ambulance canopy on right-front
+  wallPanel(ctx, q.B, q.R, 0.32, 0.68, 0.8, 8.5, '#4c5157', '#1e2328');
+  polygon(ctx, [pt(q.B.x + (q.R.x - q.B.x) * 0.28, q.B.y + (q.R.y - q.B.y) * 0.28 - 9), pt(q.B.x + (q.R.x - q.B.x) * 0.72, q.B.y + (q.R.y - q.B.y) * 0.72 - 9), pt(q.B.x + (q.R.x - q.B.x) * 0.76 + 3, q.B.y + (q.R.y - q.B.y) * 0.76 - 6), pt(q.B.x + (q.R.x - q.B.x) * 0.24 + 3, q.B.y + (q.R.y - q.B.y) * 0.24 - 6)], '#d8d6cd', OUTLINE, 1);
+  // red cross roof sign
+  const cx = top.Bp.x * 0.2, cy = top.Tp.y - 12;
+  ctx.fillStyle = '#f6f2e8'; ctx.fillRect(Math.round(cx - 14), Math.round(cy - 11), 28, 22); ctx.strokeStyle = OUTLINE; ctx.strokeRect(Math.round(cx - 13.5), Math.round(cy - 10.5), 27, 21);
+  ctx.fillStyle = '#c0392b'; ctx.fillRect(Math.round(cx - 4), Math.round(cy - 8), 8, 16); ctx.fillRect(Math.round(cx - 8), Math.round(cy - 4), 16, 8);
+  // rooftop helipad hint
+  ctx.fillStyle = '#6f6f6a'; ctx.fillRect(Math.round(top.Lp.x * 0.25), Math.round(top.Lp.y * 0.25 - 2), 13, 8);
+  ctx.fillStyle = '#f5f2e6'; ctx.fillRect(Math.round(top.Lp.x * 0.25) + 2, Math.round(top.Lp.y * 0.25), 2, 4); ctx.fillRect(Math.round(top.Lp.x * 0.25) + 7, Math.round(top.Lp.y * 0.25), 2, 4); ctx.fillRect(Math.round(top.Lp.x * 0.25) + 4, Math.round(top.Lp.y * 0.25) + 1.5, 3, 1);
+  return { height: H + 26, smoke: [] };
+}
+
+function drawPark(ctx, G) {
+  // full-tile lawn with path, pond and clusters of trees
+  polygon(ctx, [pt(G.T.x * 0.94, G.T.y * 0.94), pt(G.R.x * 0.94, G.R.y * 0.94), pt(G.B.x * 0.94, G.B.y * 0.94), pt(G.L.x * 0.94, G.L.y * 0.94)], '#74a552', '#39612d', 1);
+  // path
+  polygon(ctx, [pt(-G.halfW * 0.05, -G.halfH * 0.1), pt(G.halfW * 0.35, G.halfH * 0.55), pt(G.halfW * 0.16, G.halfH * 0.67), pt(-G.halfW * 0.25, G.halfH * 0.0)], '#d6c79d', null);
+  // pond
+  ctx.fillStyle = '#2f70c9'; ctx.beginPath(); ctx.ellipse(-G.halfW * 0.30, G.halfH * 0.20, 11, 6, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#bfe0ff'; ctx.lineWidth = 1; ctx.stroke();
+  ctx.strokeStyle = '#8fc4ff'; ctx.beginPath(); ctx.moveTo(-G.halfW * 0.37, G.halfH * 0.20); ctx.lineTo(-G.halfW * 0.31, G.halfH * 0.20); ctx.stroke();
+  // trees
+  const trees = [[-14, -2, 13, '#1d4a2c', '#347a3e', '#69b25b'], [12, -8, 14, '#1d4a2c', '#275f35', '#4b964c'], [4, 7, 11, '#1d4a2c', '#347a3e', '#69b25b'], [20, 12, 10, '#1d4a2c', '#275f35', '#4b964c']];
+  for (const [tx, ty, r, dark, mid, light] of trees) {
+    ctx.fillStyle = '#4e311b'; ctx.fillRect(Math.round(tx - 2), Math.round(ty), 4, 10);
+    ctx.fillStyle = dark; ctx.beginPath(); ctx.arc(tx, ty - 5, r, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = mid; ctx.beginPath(); ctx.arc(tx - 2, ty - 7, r * 0.72, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = light; ctx.fillRect(Math.round(tx - r * 0.45), Math.round(ty - 8 - r * 0.4), Math.max(3, r * 0.3), Math.max(3, r * 0.3));
+  }
+  // flower dots
+  ctx.fillStyle = '#f2c14e'; for (let i = 0; i < 5; i++) ctx.fillRect(Math.round(-22 + i * 10), Math.round(14 - (i % 2) * 4), 2, 2);
+  ctx.fillStyle = '#e77b9a'; for (let i = 0; i < 4; i++) ctx.fillRect(Math.round(-18 + i * 11), Math.round(-11 + (i % 2) * 5), 2, 2);
+  return { height: 28, smoke: [] };
+}
+
+function drawStadium(ctx, G) {
+  plinth(ctx, G, '#a5a294');
+  const q = insetBase(G, 0.90, 0);
+  const H = 12;
+  const top = extrude(ctx, q.T, q.R, q.B, q.L, H, '#b8b4a5', '#8f8c7f', '#c4c0b0', OUTLINE);
+  // Stands tier: concentric diamonds stepping down to the pitch.
+  const s1 = insetBase(G, 0.78, -H);
+  polygon(ctx, [s1.T, s1.R, s1.B, s1.L], '#999688', '#4d4a41', 1);
+  const s2 = insetBase(G, 0.66, -H);
+  polygon(ctx, [s2.T, s2.R, s2.B, s2.L], '#7e7b6f', '#4d4a41', 1);
+  const k = 0.56;
+  const field = insetBase(G, k, -H);
+  polygon(ctx, [field.T, field.R, field.B, field.L], '#5d9a4b', '#2b4f24', 1);
+  // alternating mown stripes
+  ctx.save();
+  ctx.beginPath(); ctx.moveTo(field.T.x, field.T.y); ctx.lineTo(field.R.x, field.R.y); ctx.lineTo(field.B.x, field.B.y); ctx.lineTo(field.L.x, field.L.y); ctx.closePath(); ctx.clip();
+  ctx.fillStyle = 'rgba(170,220,140,0.22)';
+  for (let i = -3; i <= 3; i += 2) ctx.fillRect(i * 11, -40, 11, 80);
+  ctx.restore();
+  // pitch markings (drawn at the raised top level)
+  ctx.save();
+  ctx.translate(0, -H);
+  ctx.strokeStyle = 'rgba(245,245,220,0.82)'; ctx.lineWidth = 1;
+  ctx.strokeRect(-22, -8, 44, 16);
+  ctx.beginPath(); ctx.moveTo(0, -8); ctx.lineTo(0, 8); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, 0, 9, 4.5, 0, 0, Math.PI * 2); ctx.stroke();
+  ctx.restore();
+  // floodlight towers at the corners
+  for (const [lx, ly] of [[s1.T.x * 0.92 - 2, s1.T.y * 0.92 - 4], [s1.R.x * 0.92, s1.R.y * 0.92 + 2], [s1.L.x * 0.92, s1.L.y * 0.92 + 2]]) {
+    ctx.strokeStyle = OUTLINE; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(lx, ly); ctx.lineTo(lx, ly - 28); ctx.stroke();
+    ctx.fillStyle = '#f2c14e'; ctx.fillRect(Math.round(lx - 7), Math.round(ly - 35), 14, 8); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(lx - 6.5), Math.round(ly - 34.5), 13, 7);
+    ctx.fillStyle = '#fff4c2'; ctx.fillRect(Math.round(lx - 4), Math.round(ly - 33), 8, 3);
+  }
+  // scoreboard on the near stand
+  const bx = top.Bp.x + 10, by = top.Bp.y - 16;
+  ctx.fillStyle = '#1e2a3a'; ctx.fillRect(Math.round(bx - 13), Math.round(by - 10), 26, 13); ctx.strokeStyle = OUTLINE; ctx.lineWidth = 1; ctx.strokeRect(Math.round(bx - 12.5), Math.round(by - 9.5), 25, 12);
+  ctx.fillStyle = '#f2c14e'; ctx.fillRect(Math.round(bx - 9), Math.round(by - 6), 18, 2); ctx.fillRect(Math.round(bx - 5), Math.round(by - 2), 10, 2);
+  return { height: H + 30, smoke: [] };
+}
+
+function drawCivic(ctx, G, b) {
+  switch (b.kind) {
+    case 'police': return drawPolice(ctx, G, b);
+    case 'fire': return drawFire(ctx, G, b);
+    case 'school': return drawSchool(ctx, G, b);
+    case 'hospital': return drawHospital(ctx, G, b);
+    case 'park': return drawPark(ctx, G);
+    case 'stadium': return drawStadium(ctx, G);
+    default: return drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 24 });
+  }
+}
+
+
 // ---- Generic fallback (replaced/extended by later building prompts) --------
 function drawGeneric(ctx, G, b, colors) {
   const k = 0.72;
@@ -695,6 +860,8 @@ export function getBuildingSprite(b) {
   } else if (b.type === 'I' || b.kind === 'I') {
     const plan = chooseSpritePlan(b);
     meta = plan.tier === 'block' ? drawFactoryComplex(ctx, G, b) : drawFactory(ctx, G, b, plan.family === 'factory-large');
+  } else if (['police', 'fire', 'school', 'hospital', 'park', 'stadium'].includes(b.kind)) {
+    meta = drawCivic(ctx, G, b);
   } else {
     meta = drawGeneric(ctx, G, b, GENERIC_COLORS[b.kind] || { h: 20 + (b.level || 1) * 6 });
   }
