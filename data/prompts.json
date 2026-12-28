@@ -1016,8 +1016,8 @@
         1,
         48
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 142/142 pass; README with real screenshot + badges, docs/ARCHITECTURE.md, docs/QA.md, docs/STYLE-GUIDE.md, LICENSE, Project_state ledger; 15 local doc links resolve"
     },
     {
       "id": 50,
