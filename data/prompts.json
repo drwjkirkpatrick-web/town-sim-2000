@@ -365,8 +365,8 @@
         15,
         16
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 66/66 incl. 5 demand tests; Chromium probe shows positive RCI and R demand 34→4 under 20% tax; bars scaled"
     },
     {
       "id": 18,

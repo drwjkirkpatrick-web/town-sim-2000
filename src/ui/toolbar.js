@@ -196,7 +196,7 @@ export function buildToolbar(container, { onSelect, onAction, onToggle, tooltip 
         const bar = bars.querySelector(`[data-rci="${key}"]`);
         if (!bar) continue;
         const v = Math.max(-100, Math.min(100, Number(demand[key]) || 0));
-        const px = Math.max(2, Math.round(Math.abs(v) / 100 * 21));
+        const px = Math.max(2, Math.round(Math.abs(v) / 100 * 28));
         bar.classList.toggle('up', v >= 0);
         bar.classList.toggle('down', v < 0);
         bar.style.height = `${px}px`;

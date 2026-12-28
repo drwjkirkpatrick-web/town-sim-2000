@@ -247,7 +247,7 @@ button { cursor: pointer; }
 .tool-btn .dense-flag { position: absolute; right: 1px; bottom: 0; font: 900 8px var(--font-mono); background: #111; color: var(--gold); padding: 0 2px; }
 .rci-panel { margin: 4px 5px 0; padding: 4px 5px 3px; background: #b8b8b6; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); }
 .rci-title { text-align: center; font: 700 8px var(--font-mono); letter-spacing: 1px; color: #333; margin-bottom: 3px; }
-.rci-bars { height: 46px; display: flex; align-items: stretch; justify-content: center; gap: 10px; position: relative; }
+.rci-bars { height: 58px; display: flex; align-items: stretch; justify-content: center; gap: 10px; position: relative; }
 .rci-bars::before { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; border-top: 1px solid #333; }
 .rci-col { display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; width: 14px; }
 .rci-bar { position: absolute; left: 2px; width: 10px; border: 1px solid #111; min-height: 2px; }

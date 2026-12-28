@@ -15,6 +15,7 @@ import { applyDrag } from './core/placement.js';
 import { undo, placeBuilding } from './core/actions.js';
 import { computePower } from './core/power.js';
 import { computeWater, isNearWater } from './core/water.js';
+import { updateDemand } from './core/demand.js';
 import { PUMP, WATER_TOWER } from './core/catalog.js';
 import { PLANT_BY_ID } from './core/catalog.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
@@ -40,7 +41,7 @@ let stateView = {
   renderer: null,
 };
 
-computePower(state); computeWater(state);
+computePower(state); computeWater(state); updateDemand(state);
 const renderer = new CityRenderer(canvas);
 renderer.setState(state);
 renderer.centerOn(17, 27, 0.95);
@@ -299,6 +300,7 @@ function flashLed() {
 function refreshUtilities() {
   computePower(state);
   computeWater(state);
+  updateDemand(state);
 }
 
 function startCity(next, { loaded = false, source = null } = {}) {
