@@ -14,6 +14,21 @@ Town Sim 2000 is an original, zero-dependency browser city builder in the spirit
 
 No build step. No framework. No copied sprites, sounds or text — just plain ES modules, Canvas 2D, CSS bevels and a lot of tiny procedural buildings.
 
+## Blender sprite renders
+
+Every tile, tree and building has a polished 3D render sitting in `sprites/`, produced from the game's own palette and proportions by a headless-Blender pipeline:
+
+```bash
+env -u PYTHONPATH -u PYTHONHOME python3.10 scripts/blender/render_all.py --group all
+```
+
+- `scripts/blender/ts2_render.py` models each item with the exact hex colors from `src/render/` (palette.js, TREE_SPECIES, the building style tables), renders one item per run on a self-calibrating 2:1 dimetric camera (unit tile = 64 px, game pixel heights preserved), and writes transparent RGBA PNGs.
+- `render_all.py` runs items one at a time, verifies every PNG numerically (opaque fraction, brightness), tight-crops the 2× supersample, and builds `sprites/manifest.json` plus contact sheets (`sprites/sheet-*.png`).
+- Current state: **57/57 green** — 10 tiles (incl. zone glyphs R/C/I), all 24 tree species, 23 buildings (houses through stadium).
+- Jetson-specific: denoising must be off (`scene.cycles.use_denoising = False` — the arm64 OpenImageDenoise outputs solid black), camera/sun rotations must be set explicitly (background renders ignore TRACK_TO constraints), and `PYTHONPATH` must be stripped when launching Blender.
+
+These are reference/polish assets for UI work — the game itself still draws everything in code at runtime.
+
 ## Play
 
 **Live (verified 2026-12-27, zero console errors):** https://drwjkirkpatrick-web.github.io/town-sim-2000/

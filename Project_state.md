@@ -14,6 +14,7 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - [x] Research dossier (`docs/RESEARCH.md`) and 50-prompt plan (`docs/PLAN.md`, `data/prompts.json`, `PROMPTS.md`)
 - [x] Prompts 01–48 complete: scaffold, 1990s chrome, seeded iso terrain, renderer/camera/tools, title and New City, clock/speeds, save/load/autosave, roads/rail/bridges, power, water + underground view, R/C/I light/dense zoning and overlays, procedural buildings, 2×2 blocks, construction/abandonment, civic services, budget, ordinances, approval + City Hall, fires/dispatch, natural disasters, The Town Crier, minimap, query, graphs, draggable windows, Web Audio sound desk, ambient life, handbook, scenarios, terraform tools, milestones, visual style guide, responsive mobile layout, accessibility, perf readout, integration/soak/prompt-contract tests, browser smoke QA, balance pass.
 - [x] `README.md`, `docs/ARCHITECTURE.md`, `docs/STYLE-GUIDE.md`, `docs/QA.md` + `docs/QA.json` written.
+- [x] **Blender sprite pipeline (2026-12-28):** `scripts/blender/ts2_render.py` + `render_all.py` render every tile, tree and building as polished 3D sprites (headless Cycles on the Jetson, game palette, auto-calibrated 2:1 dimetric camera, 2× supersample, tight-crop RGBA PNGs) into `sprites/` with per-item pixel-stat verification and contact sheets — 57/57 items green (10 tiles, 24 trees, 23 buildings), `sprites/manifest.json` records sizes and stats.
 
 ### In Progress
 - [x] **Prompt 49:** documentation set, link check, README, architecture, QA and state ledger.
