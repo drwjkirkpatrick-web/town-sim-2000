@@ -518,6 +518,25 @@ button { cursor: pointer; }
 .ord-summary:not(.rev) strong { color: #8a2a20; }
 .ord-summary small { color: #555; }
 
+/* ---- City Hall / advisors --------------------------------------------- */
+.hall-body { display: flex; flex-direction: column; gap: 9px; font-size: 12px; }
+.hall-top { padding: 8px; background: #d2d0c8; border: 2px solid; border-color: var(--silver-hi) var(--silver-dark) var(--silver-dark) var(--silver-hi); }
+.hall-readout { display: flex; align-items: baseline; gap: 8px; margin-bottom: 5px; }
+.hall-readout strong { font: 800 22px var(--font-mono); color: #17357f; }
+.hall-readout span { font-weight: 700; }
+.hall-meter { height: 16px; background: #8f8d85; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); }
+.hall-meter-fill { height: 100%; background: #3c9b4a; }
+.hall-meter-fill.ok { background: #7a9a38; }
+.hall-meter-fill.warn { background: #d18b25; }
+.hall-meter-fill.bad { background: #b83b31; }
+.hall-advisors { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.hall-card { display: flex; gap: 8px; padding: 7px; background: #eee9d4; border: 1px solid #8c8775; }
+.hall-card.tone-bad { background: #f4ddd7; border-color: #b3261e; }
+.hall-card.tone-warn { background: #f4ecd4; border-color: #a57a12; }
+.hall-avatar { flex: none; width: 32px; height: 32px; display: grid; place-items: center; color: #fff; font: 800 12px var(--font-mono); border: 2px solid #111; box-shadow: 2px 2px 0 rgba(0,0,0,.25); }
+.hall-text strong { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .5px; }
+.hall-text p { margin: 3px 0 0; line-height: 1.35; font-size: 11px; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

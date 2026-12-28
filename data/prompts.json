@@ -586,8 +586,8 @@
         25,
         27
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 102/102 incl. 3 approval tests; Chromium City Hall: approval 69%, 4 advisor cards; docs/qa/prompt-28.png reviewed"
     },
     {
       "id": 29,
