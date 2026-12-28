@@ -7,7 +7,7 @@ const tip = (title, desc, cost = '') => ({ title, desc, cost });
 
 export const TOOL_ROWS = [
   [
-    { id: 'pointer', icon: 'pointer', name: 'Pointer', key: 'V', hint: 'Hover tiles. Hold Space and drag to pan.', ...tip('Pointer', 'Hover tiles and read the bottom strip. Space + drag pans the view.', 'Shortcut V') },
+    { id: 'pointer', icon: 'pointer', name: 'Pointer', key: 'V', hint: 'Hover tiles. Hold Shift and drag to pan.', ...tip('Pointer', 'Hover tiles and read the bottom strip. Shift + drag pans the view.', 'Shortcut V') },
     { id: 'bulldoze', icon: 'bulldoze', name: 'Bulldozer', key: 'X', hint: 'Drag to clear tiles — $2 each.', ...tip('Bulldozer', 'Drag to clear zones, roads, wires, pipes and buildings. No refunds.', '$2 per tile') },
     { id: 'query', icon: 'query', name: 'Query', key: 'Q', hint: 'Click a tile to inspect it.', ...tip('Query Tool', 'Click any tile for an inspection card with land value, services and building facts.', 'Shortcut Q') },
   ],

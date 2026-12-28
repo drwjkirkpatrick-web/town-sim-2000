@@ -1,7 +1,7 @@
 // Mouse, wheel and keyboard camera controls for the isometric canvas.
-// Left-drag is reserved for building tools; right/middle-drag (or Space+left)
+// Left-drag is reserved for building tools; right/middle-drag (or Shift+left)
 // pans, the wheel zooms toward the cursor, and arrow/WASD keys pan as well.
-export function initCameraControls({ canvas, renderer, statusCoords, onHover, isSpaceHeld }) {
+export function initCameraControls({ canvas, renderer, statusCoords, onHover, isPanModifier }) {
   let panning = false;
   let panPointer = null;
   let lastX = 0, lastY = 0;
@@ -33,7 +33,7 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
   }
 
   const onPointerDown = (ev) => {
-    const wantPan = ev.button === 1 || ev.button === 2 || (ev.button === 0 && isSpaceHeld?.());
+    const wantPan = ev.button === 1 || ev.button === 2 || (ev.button === 0 && isPanModifier?.());
     if (!wantPan) return;
     ev.preventDefault();
     panning = true;

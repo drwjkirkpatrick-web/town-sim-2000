@@ -3,11 +3,13 @@
 import { initMenus } from './ui/menus.js';
 import { initCameraControls } from './ui/cameraControls.js';
 import { buildToolbar, buildQuickbar, createTooltip, ALL_TOOLS } from './ui/toolbar.js';
+import { buildHud } from './ui/hud.js';
 import { initTitleScreen } from './ui/title.js';
 import { openNewCityDialog } from './ui/newCityDialog.js';
 import { openModal, closeModal, button } from './ui/modal.js';
 import { createCityState } from './core/state.js';
 import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
+import { createClock, advanceClock, setSpeed, togglePause, formatGameDate, speedLabel } from './core/clock.js';
 import { CityRenderer } from './render/renderer.js';
 
 const menubar = document.querySelector('#menubar');
@@ -34,34 +36,29 @@ renderer.centerOn(17, 27, 0.95);
 const placeholder = document.querySelector('#attract-placeholder');
 if (placeholder) placeholder.remove();
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-
 function formatMoney(n) {
   const v = Math.round(Number(n) || 0);
   return `${v < 0 ? '-$' : '$'}${Math.abs(v).toLocaleString('en-US')}`;
 }
 
-function dateParts(st) {
-  return { month: MONTHS[st.monthIndex % 12], year: st.startYear + Math.floor(st.monthIndex / 12) };
-}
-
 function updateChrome() {
-  const d = dateParts(state);
-  titleReadout.textContent = `${d.month} ${d.year} · ${state.name} · ${formatMoney(state.money)}`;
+  const d = formatGameDate(state.startYear, state.monthIndex);
+  titleReadout.textContent = `${d.label} · ${state.name} · ${formatMoney(state.money)}`;
   toolbar?.setRCI?.(state.demand);
+  hud?.update?.(state);
 }
 
 // ---- Camera controls -------------------------------------------------------
-let spaceHeld = false;
-window.addEventListener('keydown', (ev) => { if (ev.code === 'Space' && !isTyping(ev)) spaceHeld = true; });
-window.addEventListener('keyup', (ev) => { if (ev.code === 'Space') spaceHeld = false; });
-window.addEventListener('blur', () => { spaceHeld = false; });
+let shiftHeld = false;
+window.addEventListener('keydown', (ev) => { if (ev.key === 'Shift') shiftHeld = true; });
+window.addEventListener('keyup', (ev) => { if (ev.key === 'Shift') shiftHeld = false; });
+window.addEventListener('blur', () => { shiftHeld = false; });
 
 const cameraControls = initCameraControls({
   canvas,
   renderer,
   statusCoords,
-  isSpaceHeld: () => spaceHeld,
+  isPanModifier: () => shiftHeld,
   onHover: (hit) => {
     if (uiState.tool !== 'pointer') return;
     if (hit) {
@@ -107,6 +104,22 @@ const quickbar = buildQuickbar(document.querySelector('#quickbar'), {
   onAction: (action) => handleAction(action),
 });
 
+// ---- HUD + simulation clock -----------------------------------------------
+const hud = buildHud(document.querySelector('#hud'), {
+  onSpeed: (speed) => setGameSpeed(speed),
+});
+const clock = createClock(0, 1);
+hud.setSpeed(1);
+uiState.speed = 1;
+
+function setGameSpeed(speed) {
+  const next = setSpeed(clock, speed);
+  hud.setSpeed(next);
+  uiState.speed = next;
+  statusHint.textContent = next === 0 ? 'Simulation paused. Press Space to resume.' : `Simulation speed: ${speedLabel(next)}.`;
+  window.dispatchEvent(new CustomEvent('town:speed', { detail: { speed: next } }));
+}
+
 function selectTool(id) {
   const item = toolById.get(id);
   if (!item || item.action || item.toggle) return;
@@ -151,6 +164,11 @@ function startCity(next) {
   toolbar.setUnderground(false);
   renderer.underground = false;
   selectTool('pointer');
+  clock.monthIndex = state.monthIndex;
+  clock.accumulator = 0;
+  setSpeed(clock, 1);
+  hud.setSpeed(1);
+  uiState.speed = 1;
   statusTool.textContent = 'Pointer';
   statusHint.textContent = `Welcome to ${state.name}, Mayor. Zone homes, shops and factories — then connect roads, power and water.`;
   window.dispatchEvent(new CustomEvent('town:city-started', { detail: { state } }));
@@ -292,7 +310,12 @@ const shortcutMap = new Map(ALL_TOOLS.filter(t => t.key && !t.action).map(t => [
 window.addEventListener('keydown', (ev) => {
   if (isTyping(ev) || ev.metaKey || ev.ctrlKey || ev.altKey) return;
   if (titleIsOpen || modalLayer.querySelector('.modal-backdrop')) return;
+  if (ev.code === 'Space') {
+    if (!ev.repeat) { ev.preventDefault(); setGameSpeed(togglePause(clock)); }
+    return;
+  }
   const key = ev.key.toLowerCase();
+  if (key === '1' || key === '2' || key === '3') { ev.preventDefault(); setGameSpeed(Number(key)); return; }
   if (key === 'h') { handleAction('open-handbook'); return; }
   const id = shortcutMap.get(key);
   if (id) {
@@ -301,15 +324,32 @@ window.addEventListener('keydown', (ev) => {
   }
 });
 
+// ---- Monthly heartbeat -----------------------------------------------------
+let lastClockFrame = performance.now();
+function clockLoop(now) {
+  const dt = Math.max(0, now - lastClockFrame);
+  lastClockFrame = now;
+  if (!titleIsOpen && !document.hidden && !modalLayer.querySelector('.modal-backdrop')) {
+    const ticks = advanceClock(clock, dt);
+    for (let i = 0; i < ticks; i++) {
+      state.monthIndex = clock.monthIndex;
+      updateChrome();
+      window.dispatchEvent(new CustomEvent('town:month', { detail: { state, monthIndex: state.monthIndex } }));
+    }
+  }
+  requestAnimationFrame(clockLoop);
+}
+requestAnimationFrame(clockLoop);
+
 renderer.start();
 updateChrome();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolbar, quickbar, uiState, title,
+  renderer, cameraControls, toolbar, quickbar, hud, clock, uiState, title,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed,
   getActiveTool: () => uiState.tool,
 };
 console.info('Town Sim 2000 ready');

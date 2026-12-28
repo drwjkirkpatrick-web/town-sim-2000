@@ -228,8 +228,8 @@
       "dependsOn": [
         9
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 38/38 pass; Chromium probe verified pause, 3× cadence, HUD speed buttons and modal pause; docs/qa/prompt-10.png"
     },
     {
       "id": 11,
