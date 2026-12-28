@@ -707,8 +707,8 @@
         25,
         33
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 122/122 incl. 2 graph tests; Chromium graph window with 5 tabs and 3 monthly samples; docs/qa/prompt-34.png"
     },
     {
       "id": 35,

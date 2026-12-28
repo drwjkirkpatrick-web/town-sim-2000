@@ -580,6 +580,13 @@ button { cursor: pointer; }
 .query-value { font-family: var(--font-mono); font-size: 10px; text-align: right; }
 .query-reflection { margin: 0; padding: 7px 9px; background: #e7dec4; border-left: 4px solid #8a5b00; font-style: italic; line-height: 1.4; }
 
+/* ---- Graphs ------------------------------------------------------------ */
+.graphs-body { display: flex; flex-direction: column; gap: 8px; }
+.graph-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.graph-tab.active { background: var(--gold); border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); }
+.graph-canvas { width: 100%; height: 300px; border: 2px solid; border-color: var(--silver-dark) var(--silver-hi) var(--silver-hi) var(--silver-dark); image-rendering: pixelated; background: #f1ead4; }
+.graph-note { margin: 0; font-size: 10px; color: #4a4a45; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

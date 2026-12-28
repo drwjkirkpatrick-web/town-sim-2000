@@ -14,6 +14,8 @@ import { openCityHall } from './ui/cityHall.js';
 import { openNewspaperWindow } from './ui/newspaperWindow.js';
 import { initMinimap } from './ui/minimap.js';
 import { openQueryCard } from './ui/queryWindow.js';
+import { openGraphsWindow } from './ui/graphsWindow.js';
+import { recordHistory } from './core/history.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -429,6 +431,7 @@ function startCity(next, { loaded = false, source = null } = {}) {
   statusHint.textContent = loaded
     ? `Welcome back, Mayor. “${state.name}” loaded from ${source || 'save'}.`
     : `Welcome to ${state.name}, Mayor. Zone homes, shops and factories — then connect roads, power and water.`;
+  recordHistory(state);
   if (!loaded) {
     autosave(localStorage, state);
     flashLed();
@@ -443,6 +446,10 @@ function continueLatest() {
   const res = loadFromSlot(localStorage, latest.slot);
   if (!res.ok) { statusHint.textContent = res.error; return; }
   startCity(res.state, { loaded: true, source: latest.slot === 'autosave' ? 'autosave' : latest.slot.replace('slot', 'slot ') });
+}
+
+function openGraphsFlow() {
+  return openGraphsWindow(modalLayer, { getState: () => state });
 }
 
 function openNewspaperFlow(archive = false) {
@@ -644,6 +651,7 @@ const handlers = {
   'open-ordinances': () => openOrdinanceFlow(),
   'open-cityhall': () => openCityHallFlow(),
   'open-newspaper': () => openNewspaperFlow(false),
+  'open-graphs': () => openGraphsFlow(),
   'open-query': () => selectTool('query'),
   'open-newspaper-archive': () => openNewspaperFlow(true),
   'open-save': () => openSaveFlow(),
@@ -720,6 +728,7 @@ function clockLoop(now) {
       if (state.tornadoFx) { state.tornadoFx.monthsLeft = (state.tornadoFx.monthsLeft || 0) - 1; if (state.tornadoFx.monthsLeft <= 0) state.tornadoFx = null; }
       refreshUtilities();
       updateChrome();
+      recordHistory(state);
       if (fireSweep.burned > 0) publishExtra(state, 'FIRE GUTS CITY BLOCK', `A blaze destroyed ${fireSweep.burned} building${fireSweep.burned === 1 ? '' : 's'} this month. The fire department urges residents to check smoke alarms and keep hydrants clear.`);
       if (state.monthIndex > 0 && state.monthIndex % 12 === 0) {
         publishIssue(state, { reason: 'annual' });
@@ -754,7 +763,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, openGraphsFlow, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };
