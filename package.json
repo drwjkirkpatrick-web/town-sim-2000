@@ -1,6 +1,6 @@
 {
   "name": "town-sim-2000",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "Town Sim 2000 — an original browser city builder in the spirit of 1990s isometric simulators.",
