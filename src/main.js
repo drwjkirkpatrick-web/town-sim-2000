@@ -21,6 +21,7 @@ import { openOptionsWindow } from './ui/optionsWindow.js';
 import { openHandbook } from './ui/handbook.js';
 import { updateTutorial, markTutorial } from './core/tutorial.js';
 import { setupScenario, evaluateScenario, scenarioGoalText } from './core/scenarios.js';
+import { checkMilestones, milestoneList } from './core/milestones.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -475,6 +476,13 @@ function openOptionsFlow() {
   return openOptionsWindow(modalLayer, { sound, getState: () => state, onChange: () => { updateMenuChecks(); renderer.render(); } });
 }
 
+function showMilestoneReward(unlocked) {
+  const wrap = document.createElement('div'); wrap.className = 'info-body';
+  wrap.append(Object.assign(document.createElement('h3'), { textContent: unlocked.length > 1 ? 'Civic milestones reached!' : `${unlocked[0].name} unveiled!` }));
+  for (const m of unlocked) wrap.append(Object.assign(document.createElement('p'), { textContent: `${m.name} — ${m.desc}` }));
+  openModal(modalLayer, { title: 'A Milestone for the Town', content: wrap, className: 'info-dialog', width: 450, footer: button('Wonderful', 'btn90 primary', () => closeModal()) });
+}
+
 function showScenarioVictory(ev) {
   const wrap = document.createElement('div'); wrap.className = 'info-body';
   wrap.append(Object.assign(document.createElement('h3'), { textContent: `${ev.name} — complete!` }));
@@ -769,6 +777,8 @@ function clockLoop(now) {
       refreshUtilities();
       updateChrome();
       recordHistory(state);
+      const unlockedMilestones = checkMilestones(state);
+      if (unlockedMilestones.length) showMilestoneReward(unlockedMilestones);
       if (state.scenarioId !== 'freeplay') {
         const ev = evaluateScenario(state);
         if (ev.completed && !state.flags.scenarioWon) { state.flags.scenarioWon = true; showScenarioVictory(ev); }
@@ -807,7 +817,7 @@ window.TownSim = {
   renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
-  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openHandbookFlow, setupScenario, evaluateScenario, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
+  selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openHandbookFlow, setupScenario, evaluateScenario, checkMilestones, milestoneList, openNewspaperFlow, openGraphsFlow, openOptionsFlow, sound, openQueryAt, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
   saveApi: { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity, hasSavedCity },
   getActiveTool: () => uiState.tool,
 };

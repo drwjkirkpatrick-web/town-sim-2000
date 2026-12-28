@@ -850,8 +850,8 @@
         24,
         40
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 137/137 incl. 2 milestone tests; landmark sprites, reward popup and save persistence"
     },
     {
       "id": 42,

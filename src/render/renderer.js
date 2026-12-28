@@ -206,6 +206,7 @@ export class CityRenderer {
         items.push({ kind: 'ground', depth, x, y, i, elev });
         const tile = st ? st.tiles[i] : null;
         if (tile?.wire && !this.underground) items.push({ kind: 'wire', depth: depth + 0.28, x, y, i, elev });
+        if (tile?.landmark) items.push({ kind: 'landmark', depth: depth + 0.40, x, y, i, elev });
         const blocked = tile && (tile.road || tile.rail || tile.building != null || tile.wire || tile.landmark);
         if (t.tree[i] && !t.water[i] && !blocked && !this.underground) items.push({ kind: 'tree', depth: depth + 0.35, x, y, i, elev });
       }
@@ -221,13 +222,14 @@ export class CityRenderer {
         items.push({ kind: 'building', depth: maxSum + 0.45, building: b });
       }
     }
-    const rank = { ground: 0, wire: 1, tree: 2, building: 3 };
+    const rank = { ground: 0, wire: 1, tree: 2, landmark: 2, building: 3 };
     items.sort((a, b) => (a.depth - b.depth) || (rank[a.kind] - rank[b.kind]));
     for (const item of items) {
       if (item.kind === 'ground') this.drawGround(item);
       else if (item.kind === 'wire') this.drawWireItem(item);
       else if (item.kind === 'tree') this.drawTreeItem(item);
       else if (item.kind === 'building') this.drawBuildingItem(item);
+      else if (item.kind === 'landmark') this.drawLandmarkItem(item);
     }
     if (!this.underground) this.drawAmbient();
     this.drawDisasterFx();
@@ -725,6 +727,40 @@ export class CityRenderer {
       ctx.closePath();
       ctx.lineWidth = 2.5; ctx.strokeStyle = p.valid === false ? '#6b120a' : '#1b1b1b'; ctx.stroke();
       ctx.lineWidth = 1; ctx.strokeStyle = p.valid === false ? '#ffb0a6' : '#fff7c2'; ctx.stroke();
+    }
+  }
+
+  drawLandmarkItem(item) {
+    const ctx = this.ctx, st = this.state, zoom = this.camera.zoom;
+    if (!st) return;
+    const tile = st.tiles[item.i];
+    const c = this.tileScreen(item.x, item.y, item.elev);
+    const cx = c.x, cy = c.y;
+    const z = zoom;
+    ctx.lineJoin = 'miter';
+    // stone pad
+    ctx.fillStyle = '#b9b4a4'; ctx.strokeStyle = '#2b2820'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(cx, cy - 8 * z); ctx.lineTo(cx + 16 * z, cy); ctx.lineTo(cx, cy + 8 * z); ctx.lineTo(cx - 16 * z, cy); ctx.closePath(); ctx.fill(); ctx.stroke();
+    if (tile.landmark === 'fountain') {
+      ctx.fillStyle = '#3b7fd4'; ctx.beginPath(); ctx.ellipse(cx, cy - 3 * z, 10 * z, 5 * z, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#9fd6ff'; ctx.fillRect(Math.round(cx - 1.5 * z), Math.round(cy - 17 * z), Math.max(2, 3 * z), Math.round(10 * z));
+      ctx.fillStyle = '#e8e2d0'; ctx.fillRect(Math.round(cx - 3 * z), Math.round(cy - 7 * z), Math.round(6 * z), Math.round(5 * z));
+    } else if (tile.landmark === 'arch') {
+      ctx.strokeStyle = '#7a5a12'; ctx.lineWidth = Math.max(3, 5 * z);
+      ctx.beginPath(); ctx.moveTo(cx - 10 * z, cy - 2 * z); ctx.lineTo(cx - 10 * z, cy - 20 * z); ctx.quadraticCurveTo(cx, cy - 30 * z, cx + 10 * z, cy - 20 * z); ctx.lineTo(cx + 10 * z, cy - 2 * z); ctx.stroke();
+      ctx.strokeStyle = '#f2c14e'; ctx.lineWidth = Math.max(2, 3 * z);
+      ctx.beginPath(); ctx.moveTo(cx - 10 * z, cy - 3 * z); ctx.lineTo(cx - 10 * z, cy - 20 * z); ctx.quadraticCurveTo(cx, cy - 29 * z, cx + 10 * z, cy - 20 * z); ctx.lineTo(cx + 10 * z, cy - 3 * z); ctx.stroke();
+    } else if (tile.landmark === 'monument') {
+      ctx.fillStyle = '#8f8b7f'; ctx.beginPath(); ctx.moveTo(cx - 5 * z, cy - 4 * z); ctx.lineTo(cx - 3 * z, cy - 28 * z); ctx.lineTo(cx, cy - 34 * z); ctx.lineTo(cx + 3 * z, cy - 28 * z); ctx.lineTo(cx + 5 * z, cy - 4 * z); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c8c2b2'; ctx.fillRect(Math.round(cx - 2 * z), Math.round(cy - 26 * z), Math.max(1.5, 2 * z), Math.round(20 * z));
+      ctx.fillStyle = '#f2c14e'; ctx.fillRect(Math.round(cx - 2 * z), Math.round(cy - 35 * z), Math.max(2, 4 * z), Math.max(2, 4 * z));
+    } else {
+      // civic plaza with star medallion
+      ctx.fillStyle = '#6f9f48'; polygon(ctx, [pt(cx, cy - 11 * z), pt(cx + 19 * z, cy), pt(cx, cy + 11 * z), pt(cx - 19 * z, cy)], '#6f8f5a', '#2b2820', 1);
+      ctx.fillStyle = '#f2c14e'; ctx.beginPath();
+      for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = (k % 2 ? 4 : 9) * z; const px = cx + Math.cos(a) * rr, py = cy - 3 * z + Math.sin(a) * rr * 0.55; k ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+      ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#3f6fae'; ctx.fillRect(Math.round(cx - 1.5 * z), Math.round(cy - 24 * z), Math.max(2, 3 * z), Math.round(14 * z));
     }
   }
 
