@@ -1035,8 +1035,8 @@
       "dependsOn": [
         49
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "Public repo drwjkirkpatrick-web/town-sim-2000 pushed; GitHub Pages enabled from main root; curl -sI https://drwjkirkpatrick-web.github.io/town-sim-2000/ → HTTP/2 200; live Chromium 1280x800: title 'Town Sim 2000', New City→Liveburg $20,000, 30 tools, 0 console/page errors, docs/qa/release-live.png; v1.0.0 documented in docs/RELEASE.md"
     }
   ]
 }

@@ -4,6 +4,7 @@
 
 [![Tests](https://img.shields.io/badge/tests-142%20passing-2f7d32)](#testing)
 [![Play](https://img.shields.io/badge/play-live%20on%20GitHub%20Pages-1f3f8f)](https://drwjkirkpatrick-web.github.io/town-sim-2000/)
+[![Release](https://img.shields.io/badge/release-v1.0.0-2f7d32)](https://github.com/drwjkirkpatrick-web/town-sim-2000/releases/tag/v1.0.0)
 [![License](https://img.shields.io/badge/license-MIT-6b6b6b)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/runtime%20deps-zero-f2c14e)](#architecture)
 
@@ -15,7 +16,7 @@ No build step. No framework. No copied sprites, sounds or text — just plain ES
 
 ## Play
 
-**Live:** https://drwjkirkpatrick-web.github.io/town-sim-2000/
+**Live (verified 2026-12-27, zero console errors):** https://drwjkirkpatrick-web.github.io/town-sim-2000/
 
 Or run it locally:
 
@@ -94,6 +95,7 @@ More detail in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), design rules in [do
 - [docs/STYLE-GUIDE.md](docs/STYLE-GUIDE.md) — palette, typography, pixel rules
 - [docs/PLAN.md](docs/PLAN.md) — 5-phase, 50-prompt plan
 - [docs/RESEARCH.md](docs/RESEARCH.md) — SimCity 2000 research notes
+- [docs/RELEASE.md](docs/RELEASE.md) — v1.0.0 release evidence and verification
 - [Project_state.md](Project_state.md) — living build ledger
 - [PROMPTS.md](PROMPTS.md) — all 50 prompts with status and evidence
 

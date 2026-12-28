@@ -1,7 +1,7 @@
 # Project State: Town Sim 2000
 
 > **Last updated:** 2026-12-27
-> **Current phase:** Phase 5 — docs and release (prompt 50 next)
+> **Current phase:** Complete — v1.0.0 released
 > **Overall health:** green — 142 tests passing, browser QA 13/13, zero console errors
 
 ---
@@ -16,10 +16,8 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - [x] `README.md`, `docs/ARCHITECTURE.md`, `docs/STYLE-GUIDE.md`, `docs/QA.md` + `docs/QA.json` written.
 
 ### In Progress
-- [ ] **Prompt 49 (this commit):** documentation set and link check.
-
-### Not Started
-- [ ] **Prompt 50:** publish public GitHub repo, enable GitHub Pages, verify live URL in Chromium, tag v1.0.0.
+- [x] **Prompt 49:** documentation set, link check, README, architecture, QA and state ledger.
+- [x] **Prompt 50:** public repo created and pushed, GitHub Pages enabled, live URL verified in Chromium, v1.0.0 tagged.
 
 ## 3. Architecture & Key Decisions
 | Decision | Rationale | Date |
@@ -42,7 +40,7 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - Relative asset paths matter on Pages project sites → keep all URLs relative (already true; no leading-slash imports in app code).
 
 ## 6. Next Step (only ONE)
-> **Next:** Prompt 50 — create public repo `drwjkirkpatrick-web/town-sim-2000`, push `main`, enable Pages, verify live page in Chromium, tag `v1.0.0`.
+> **Next:** None required — v1.0.0 is live. Future ideas: additional scenarios, more civic buildings, shareable city seeds, and optional import/export polish.
 
 ## 7. Environment & Tooling Notes
 - Node v22.22.2, npm 10.9.7; Chromium in `~/.cache/ms-playwright/chromium-1234/`; `playwright-core` resolvable from `/home/walker/node_modules`.
@@ -54,6 +52,7 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - Research: `docs/RESEARCH.md`
 - Plan: `docs/PLAN.md`
 - Prompt contract: `data/prompts.json` → `PROMPTS.md`
+- Release: `docs/RELEASE.md`
 - Architecture: `docs/ARCHITECTURE.md`
 - QA: `docs/QA.md`, `docs/QA.json`
 - Style guide: `docs/STYLE-GUIDE.md`
@@ -68,3 +67,4 @@ Build an original, browser-based isometric city builder — "Town Sim 2000" — 
 - 2026-12-27 — Built prompts 42–45: style guide, responsive/touch layout, accessibility, perf counters/soak.
 - 2026-12-27 — Prompts 46–48: integration + contract tests (140→142), smoke QA script, QA report, balance pass.
 - 2026-12-27 — Prompt 49: README, architecture, QA, style guide, state ledger.
+- 2026-12-27 — Prompt 50: released v1.0.0 at https://drwjkirkpatrick-web.github.io/town-sim-2000/ (Pages verified HTTP 200, live Chromium check 0 errors).
