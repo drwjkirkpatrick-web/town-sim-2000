@@ -97,9 +97,9 @@ export function initCameraControls({ canvas, renderer, statusCoords, onHover, is
       case 'ArrowDown': case 's': case 'S': renderer.panByScreen(0, -step); break;
       case '+': case '=': renderer.setZoom(renderer.camera.zoom * 1.15); break;
       case '-': case '_': renderer.setZoom(renderer.camera.zoom / 1.15); break;
-      case 'q': case 'Q': case '[': renderer.rotate(-1); break;
-      case 'e': case 'E': case ']': renderer.rotate(1); break;
-      case 'c': case 'C': renderer.centerOn(renderer.terrain.center.x, renderer.terrain.center.y); break;
+      case '[': renderer.rotate(-1); break;
+      case ']': renderer.rotate(1); break;
+      case 'Home': renderer.centerOn(renderer.terrain.center.x, renderer.terrain.center.y); break;
       default: handled = false;
     }
     if (handled) ev.preventDefault();

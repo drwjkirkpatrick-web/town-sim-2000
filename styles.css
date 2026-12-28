@@ -323,3 +323,6 @@ button { cursor: pointer; }
 
 #city-canvas.panning { cursor: grabbing; }
 #city-canvas:hover { cursor: default; }
+
+#city-canvas.tool-cursor { cursor: crosshair; }
+#city-canvas.panning { cursor: grabbing !important; }

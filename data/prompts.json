@@ -171,8 +171,8 @@
         5,
         6
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 20/20 pass; Chromium probe verified icons, tooltip, shortcuts, dense toggle; docs/qa/prompt-07.png"
     },
     {
       "id": 8,
