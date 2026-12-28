@@ -913,8 +913,8 @@
         7,
         43
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "a11y tests pass; role=status aria-live on hint, focus-visible CSS, reduced-motion disables ambient + day tint, zone glyphs/patterns; toolbar aria-labels present"
     },
     {
       "id": 45,
@@ -934,8 +934,8 @@
         19,
         44
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "perf tests pass: 1,000-building soak < 800ms, 6,000 pop; renderer perf counters + F3 readout; history cap 120; culling in renderer"
     },
     {
       "id": 46,
@@ -956,8 +956,8 @@
         29,
         45
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 140/140 pass incl. integration (24-month + 36-month soak, save round-trip) and prompts contract (50 sequential, evidence, PROMPTS.md in sync)"
     },
     {
       "id": 47,
