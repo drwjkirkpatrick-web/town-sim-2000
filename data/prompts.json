@@ -1,0 +1,1042 @@
+{
+  "project": "town-sim-2000",
+  "title": "Town Sim 2000 \u2014 50-Prompt Build Contract",
+  "version": "1.0.0",
+  "statusValues": [
+    "pending",
+    "in_progress",
+    "done"
+  ],
+  "phases": [
+    {
+      "id": 1,
+      "name": "Foundation & 1990s shell",
+      "range": "01\u201310",
+      "blurb": "A zero-dependency browser app, original pixel-art chrome, isometric math, terrain, renderer, input and clock."
+    },
+    {
+      "id": 2,
+      "name": "Zones, roads & utilities",
+      "range": "11\u201321",
+      "blurb": "Saving, road/rail networks, power, water, zoning, RCI pressure, zone growth and the procedural building set."
+    },
+    {
+      "id": 3,
+      "name": "The living city",
+      "range": "22\u201331",
+      "blurb": "Land value and services, population and jobs, budget, ordinances, approval, disasters and the newspaper."
+    },
+    {
+      "id": 4,
+      "name": "Information, windows & life",
+      "range": "32\u201341",
+      "blurb": "Minimap, query, graphs, draggable windows, sound, animated street life, handbook, scenarios, terrain tools and rewards."
+    },
+    {
+      "id": 5,
+      "name": "Polish, proof & release",
+      "range": "42\u201350",
+      "blurb": "Fidelity, touch, accessibility, performance, tests, browser QA, balance, documentation and launch."
+    }
+  ],
+  "prompts": [
+    {
+      "id": 1,
+      "phase": 1,
+      "title": "Scaffold & prove the stack",
+      "kind": "foundation",
+      "summary": "Create the zero-dependency static app, dev server, test runner and first page shell.",
+      "build": "Add package.json scripts, scripts/serve.mjs (static files, MIME types, path traversal guard, port 4173), index.html, src/main.js, styles.css, tests/smoke.test.js and .gitignore.",
+      "acceptance": [
+        "`npm start` serves the app at http://127.0.0.1:4173",
+        "`npm test` runs node:test and passes",
+        "server refuses paths outside the project root"
+      ],
+      "verify": "npm test && curl -sI http://127.0.0.1:4173/ | head -1",
+      "dependsOn": [],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 2,
+      "phase": 1,
+      "title": "1990s desktop chrome",
+      "kind": "visual",
+      "summary": "Build the unmistakable early-90s application frame: menu bar, beveled title bar, status bar and window chrome.",
+      "build": "Design tokens in styles.css (silver bevels, ink, focus blue, pixel radii, fonts), menu bar with File/Speed/Options/Disasters/Windows/Newspaper/Help, title bar readout, status strip, and reusable window-frame styles.",
+      "acceptance": [
+        "Raised and sunken 3D bevels use shared tokens",
+        "Menu bar, centered title readout and status strip render at 1280x800",
+        "No rounded modern cards or drop-shadow SaaS styling"
+      ],
+      "verify": "npm test; screenshot docs/qa/prompt-02.png",
+      "dependsOn": [
+        1
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 3,
+      "phase": 1,
+      "title": "Seeded randomness & isometric math",
+      "kind": "engine",
+      "summary": "Make the city deterministic and every grid/screen conversion testable.",
+      "build": "src/core/rng.js (mulberry32, hash, pick, range) and src/core/iso.js (tileToScreen, screenToTile at ground level, 4-way rotation helpers, footprint diamond, tile picking candidates).",
+      "acceptance": [
+        "Same seed produces the same sequence",
+        "round-trip grid\u2192screen\u2192grid passes at every elevation",
+        "four rotations are bijections and pick-consistent"
+      ],
+      "verify": "node --test tests/rng.test.js tests/iso.test.js",
+      "dependsOn": [
+        2
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 4,
+      "phase": 1,
+      "title": "Procedural terrain generator",
+      "kind": "engine",
+      "summary": "Generate a 64\u00d764 tile region with coast, rolling hills, a buildable basin, beaches and trees.",
+      "build": "src/core/terrain.js: value-noise height field, coast/water mask, central grading mask, beach + tree placement, metadata seed. Expose generateTerrain(seed, opts) and heightAt helpers.",
+      "acceptance": [
+        "64\u00d764 map always has land, water, buildable flat tiles and trees",
+        "generation is deterministic for a seed",
+        "every tile has integer height 0..7 and water tiles are height 0"
+      ],
+      "verify": "node --test tests/terrain.test.js",
+      "dependsOn": [
+        3
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 5,
+      "phase": 1,
+      "title": "Canvas terrain renderer",
+      "kind": "visual",
+      "summary": "Paint the world as crisp 2:1 isometric pixel art with cliffs, shoreline, sparkling water and clustered trees.",
+      "build": "src/render/palette.js, src/render/sprites.js and src/render/renderer.js: DPR-aware canvas, camera transform, ground diamonds, raised cliff faces, water shimmer, tree sprites and painter-sorted tile pass.",
+      "acceptance": [
+        "Viewport fills the window without blurry upscaling",
+        "hills show two-tone cliff faces and coast reads as deep blue water",
+        "trees, beaches and grass variants break up the grid"
+      ],
+      "verify": "npm test; screenshot docs/qa/prompt-05.png",
+      "dependsOn": [
+        3,
+        4
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 6,
+      "phase": 1,
+      "title": "Elevation-aware picking & camera",
+      "kind": "ui",
+      "summary": "Let the player find any tile under the cursor and move around the city like it is 1992.",
+      "build": "Add screenToTile picking that searches nearby heights, footprint highlight polygons, hover tile readout, drag pan (right/middle/space), wheel zoom to cursor, keyboard pan, zoom limits and 90\u00b0 rotate actions.",
+      "acceptance": [
+        "Hover highlight hugs the top face of raised tiles",
+        "wheel zoom keeps the tile under the cursor fixed",
+        "pan, zoom, center and rotate work from mouse and keyboard"
+      ],
+      "verify": "node --test tests/iso.test.js; browser smoke",
+      "dependsOn": [
+        4,
+        5
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 7,
+      "phase": 1,
+      "title": "Floating pixel-icon tool palette",
+      "kind": "visual",
+      "summary": "Create the left-hand 3-column tool palette with original 16\u00d716 pixel icons and grouped tools.",
+      "build": "src/ui/icons.js with a compact pixel-map renderer; src/ui/toolbar.js builds grouped buttons (pointer, bulldoze, terrain, zones, networks, utilities, services, view), tooltips, active/disabled states and the RCI gauge slot.",
+      "acceptance": [
+        "Every tool has a distinct original pixel icon",
+        "palette is a floating beveled window over the canvas",
+        "active tool, hover tooltip and keyboard shortcut label are visible"
+      ],
+      "verify": "npm test; screenshot docs/qa/prompt-07.png",
+      "dependsOn": [
+        5,
+        6
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 8,
+      "phase": 1,
+      "title": "City state, costs & command actions",
+      "kind": "engine",
+      "summary": "Introduce the single source of truth for tiles, buildings, money and player edits.",
+      "build": "src/core/state.js and src/core/actions.js: createCityState, tile access, ledger, canAfford, apply zone/bulldoze/net place/edit primitives, one-step undo snapshot and event log. Wire toolbar selection to highlight state.",
+      "acceptance": [
+        "costs are validated and deducted exactly once",
+        "bulldozing clears every layer on a tile and refunds nothing",
+        "undo restores the previous snapshot"
+      ],
+      "verify": "node --test tests/state.test.js",
+      "dependsOn": [
+        7
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 9,
+      "phase": 1,
+      "title": "Title screen & New City flow",
+      "kind": "ui",
+      "summary": "Open on a living attract-mode city and a period-correct title, then start a named city.",
+      "build": "Title overlay with pixelated wordmark, attract-mode backdrop, Continue/New City/How to Play; New City dialog with city name, difficulty starting funds ($20k easy / $10k medium / $5k hard), seed, scenario and founding a fresh map.",
+      "acceptance": [
+        "first load shows the title over a rendered city",
+        "New City creates a playable named city with correct starting funds",
+        "Continue is disabled when no save exists"
+      ],
+      "verify": "node --test; browser smoke",
+      "dependsOn": [
+        8
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 10,
+      "phase": 1,
+      "title": "Clock, speed & monthly heartbeat",
+      "kind": "engine",
+      "summary": "Start time in January 2000 and let the mayor pause or accelerate the simulation.",
+      "build": "src/core/clock.js + HUD speed controls: month/year calendar, pause/1x/2x/3x, keyboard Space/1/2/3, monthly tick event, title-bar date refresh and date-driven sky tint hook.",
+      "acceptance": [
+        "month advances only while unpaused",
+        "speed multiplier changes tick cadence",
+        "date rolls over to January of the next year after December"
+      ],
+      "verify": "node --test tests/clock.test.js",
+      "dependsOn": [
+        9
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 11,
+      "phase": 2,
+      "title": "Save slots, autosave & city exchange",
+      "kind": "engine",
+      "summary": "Never lose a town: versioned localStorage saves, three slots, autosave and JSON import/export.",
+      "build": "src/core/save.js with injected storage, versioned snapshot/restore, slot metadata, autosave, exportCity/importCity validation and migration hook. Wire Save/Load window.",
+      "acceptance": [
+        "round-trip save restores terrain, layers, buildings, money and date",
+        "corrupt or future-version saves fail gracefully",
+        "autosave writes without clobbering manual slots"
+      ],
+      "verify": "node --test tests/save.test.js",
+      "dependsOn": [
+        10
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 12,
+      "phase": 2,
+      "title": "Roads & bridges",
+      "kind": "engine",
+      "summary": "Drag roads across land and water with automatic lane markings and bridge decks.",
+      "build": "src/core/networks.js road placement path, $10/tile, water crossing surcharge, road adjacency mask; src/render/road sprites for 16 connection masks, sidewalk trim, yellow centre dashes and red truss bridges.",
+      "acceptance": [
+        "dragging a road lays an L-shaped path for the cost shown",
+        "roads auto-connect in all 16 neighbour masks",
+        "a road over water renders and charges as a bridge"
+      ],
+      "verify": "node --test tests/roads.test.js; screenshot",
+      "dependsOn": [
+        8,
+        11
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 13,
+      "phase": 2,
+      "title": "Power plants & the power grid",
+      "kind": "engine",
+      "summary": "Pick from five plants, connect them with pylons and measure capacity against demand.",
+      "build": "Plant catalog (coal, oil, wind, solar, nuclear) with cost, output, upkeep and pollution; plant picker modal; wire tool with 16-way pylon sprites; BFS from plants through wires; capacity, load and brownout flags.",
+      "acceptance": [
+        "only tiles connected to a plant count as powered",
+        "capacity is summed from powered plants and compared to demand",
+        "unpowered zones stop growing and show a warning"
+      ],
+      "verify": "node --test tests/power.test.js",
+      "dependsOn": [
+        12
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 14,
+      "phase": 2,
+      "title": "Waterworks & underground view",
+      "kind": "engine",
+      "summary": "Lay pipes, place shoreline pumps and towers, and flip underground to inspect the water network.",
+      "build": "Water catalog (pump $250, tower $500, pipe $8), pump must be within 2 tiles of water and needs power, pipe BFS, coverage radius, capacity vs demand; underground render mode showing pipes and wires.",
+      "acceptance": [
+        "pumps without water adjacency are rejected with a clear reason",
+        "pipes connected to a powered pump supply nearby buildings",
+        "underground toggle swaps to a readable pipe overlay"
+      ],
+      "verify": "node --test tests/water.test.js",
+      "dependsOn": [
+        13
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 15,
+      "phase": 2,
+      "title": "R/C/I zoning (light & dense)",
+      "kind": "engine",
+      "summary": "Drag free-size residential, commercial and industrial zones with light or dense designation.",
+      "build": "Zone tool with rectangle drag preview, $5 light / $10 dense per tile (no charge for identical zoning), rezoning rules, de-zone tool, occupied-tile protection and undo integration.",
+      "acceptance": [
+        "rectangle drag charges per newly zoned tile only",
+        "zoning over an identical zone is free; changing type or density charges",
+        "occupied building tiles cannot be overwritten"
+      ],
+      "verify": "node --test tests/zoning.test.js",
+      "dependsOn": [
+        8,
+        14
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 16,
+      "phase": 2,
+      "title": "Zone map overlays",
+      "kind": "visual",
+      "summary": "Make empty zones readable at a glance in green, blue and yellow without hiding the terrain.",
+      "build": "Add stippled transparent zone diamonds, R/C/I letter marks, density corner ticks, inner borders and color-blind-safe symbols; hover/valid preview uses the same language.",
+      "acceptance": [
+        "empty R/C/I zones are distinguishable by color and glyph",
+        "dense zones show a clear stacked marker",
+        "terrain texture remains visible underneath"
+      ],
+      "verify": "npm test; screenshot",
+      "dependsOn": [
+        15
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 17,
+      "phase": 2,
+      "title": "RCI demand model",
+      "kind": "engine",
+      "summary": "Give the city a heartbeat: what wants to grow, and why.",
+      "build": "src/core/demand.js computing R/C/I demand from jobs, population, tax rates, approval, land value and vacant zoned supply; smoothing; expose history; wire the toolbar RCI bars with tooltips.",
+      "acceptance": [
+        "new cities begin with positive demand in all three sectors",
+        "over-taxing a sector reduces its demand",
+        "bars display above/below zero and update after a tick"
+      ],
+      "verify": "node --test tests/demand.test.js",
+      "dependsOn": [
+        12,
+        15,
+        16
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 18,
+      "phase": 2,
+      "title": "Zone growth simulation",
+      "kind": "engine",
+      "summary": "Let zoned tiles become buildings when they have road access, power, water (for dense) and demand.",
+      "build": "src/core/growth.js: eligibility checks, monthly growth attempts, deterministic variant/level choice, building creation with pop/jobs, zone tile occupancy, growth counters and debug summary.",
+      "acceptance": [
+        "a powered, road-connected zone in demand develops within a few months",
+        "unpowered or roadless zones never develop",
+        "dense growth requires water service"
+      ],
+      "verify": "node --test tests/growth.test.js",
+      "dependsOn": [
+        13,
+        14,
+        15,
+        17
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 19,
+      "phase": 2,
+      "title": "Procedural building sprite factory",
+      "kind": "visual",
+      "summary": "Draw the town's architecture in code: houses, apartments, shops, offices and factories with isometric depth.",
+      "build": "src/render/buildingSprites.js: isometric prism helpers, tiered facades, slanted window panes, pitched roofs, storefront awnings, chimneys, rooftop tanks, antennas and cached sprites per kind/variant; integrate building draw items sorted with terrain.",
+      "acceptance": [
+        "at least 5 building kinds across 3 visual tiers exist",
+        "sprites use transparent backgrounds and cached canvases",
+        "buildings sit on the terrain and overlap correctly by depth"
+      ],
+      "verify": "node --test tests/sprites.test.js; screenshot",
+      "dependsOn": [
+        5,
+        18
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 20,
+      "phase": 2,
+      "title": "Dense 2\u00d72 landmarks & building lifecycle",
+      "kind": "visual",
+      "summary": "Let thriving dense districts sprout larger 2\u00d72 buildings, show construction and fade abandoned blocks.",
+      "build": "2\u00d72 growth path for dense zones when land value and demand are high; construction scaffold/crane overlay for N months; abandonment when services collapse; darkened abandoned sprite; smoke emitters on factories and plants.",
+      "acceptance": [
+        "2\u00d72 buildings reserve all four tiles and cannot overlap",
+        "construction completes on schedule and then houses residents",
+        "abandoned buildings darken and stop contributing population"
+      ],
+      "verify": "node --test tests/lifecycle.test.js; screenshot",
+      "dependsOn": [
+        18,
+        19
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 21,
+      "phase": 2,
+      "title": "Civic services & special buildings",
+      "kind": "engine",
+      "summary": "Give the mayor real tools: police, fire, school, hospital, park and stadium.",
+      "build": "Catalog entries with footprint, cost, monthly upkeep and service radius; placement validation; 2\u00d72/3\u00d73 sprites with distinctive silhouettes; service tool picker; monthly cost hook; query metadata.",
+      "acceptance": [
+        "each service reserves its full footprint and rejects overlaps/water",
+        "placing a service deducts cost and adds monthly upkeep",
+        "sprites are visually distinct for police, fire, school, hospital, park and stadium"
+      ],
+      "verify": "node --test tests/services.test.js",
+      "dependsOn": [
+        8,
+        20
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 22,
+      "phase": 3,
+      "title": "Coverage, land value & liveability fields",
+      "kind": "engine",
+      "summary": "Turn public services and pollution into per-tile maps that drive growth and land value.",
+      "build": "src/core/fields.js: service coverage (police, fire, school, health, park, stadium), pollution from industry/traffic/coal, crime, land value, education and health indices; periodic recompute; overlay selector (Land Value, Pollution, Crime, Fire, Power, Water).",
+      "acceptance": [
+        "fields respond to adding a police station or park",
+        "pollution falls with distance from industry and rises near coal plants",
+        "land value rises with parks/water and falls with pollution/crime"
+      ],
+      "verify": "node --test tests/fields.test.js",
+      "dependsOn": [
+        21
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 23,
+      "phase": 3,
+      "title": "Railways & transit",
+      "kind": "engine",
+      "summary": "Run rail tracks and stations that broaden commute access and lift nearby value.",
+      "build": "Rail tool with $20/tile straight/elevated track (bridge over water), 16-mask rail sprites, station placement (2\u00d72), commute coverage, traffic and land-value bonus, upkeep; integrate with query and overlays.",
+      "acceptance": [
+        "rail connects and draws continuous steel tracks",
+        "a station serves nearby zones and relieves road traffic",
+        "rail costs and upkeep appear in the budget"
+      ],
+      "verify": "node --test tests/rail.test.js",
+      "dependsOn": [
+        12,
+        22
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 24,
+      "phase": 3,
+      "title": "Population, jobs & migration",
+      "kind": "engine",
+      "summary": "Simulate residents, workers, unemployment and moving trucks month by month.",
+      "build": "src/core/population.js: aggregate population, workforce, R/C/I jobs, unemployment, labor participation, migration inflow/outflow, education/health effects on attractiveness; monthly stats and history snapshots.",
+      "acceptance": [
+        "residential buildings add population, shops and factories add jobs",
+        "high unemployment and low approval cause net outflow",
+        "monthly stats are deterministic and capped sanely"
+      ],
+      "verify": "node --test tests/population.test.js",
+      "dependsOn": [
+        18,
+        21,
+        23
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 25,
+      "phase": 3,
+      "title": "Monthly city budget engine",
+      "kind": "engine",
+      "summary": "Make property tax the engine of the city and track every dollar.",
+      "build": "src/core/budget.js: monthly R/C/I tax revenue based on tax base and rates, service/utility/rail upkeep, bond interest, ordinance net, net cash, annual projections and history; bankruptcy detection.",
+      "acceptance": [
+        "raising tax rates raises revenue but lowers demand",
+        "every placed service adds its monthly upkeep",
+        "cash updates monthly and negative balance beyond the limit triggers a warning"
+      ],
+      "verify": "node --test tests/budget.test.js",
+      "dependsOn": [
+        24
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 26,
+      "phase": 3,
+      "title": "Budget window & bonds",
+      "kind": "ui",
+      "summary": "Open the ledger: adjust taxes and funding, inspect projections and issue or repay bonds.",
+      "build": "Budget window UI with R/C/I tax steppers 0\u201320%, department funding sliders, year-to-date / estimate columns, cashflow totals, bond issue ($10k at 8%) and repay controls; keyboard and pointer accessible.",
+      "acceptance": [
+        "tax buttons update the live rate and projected revenue",
+        "issuing a bond adds cash and a monthly interest line",
+        "repaying a bond reduces debt and interest"
+      ],
+      "verify": "node --test tests/budgetWindow.test.js; browser smoke",
+      "dependsOn": [
+        25
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 27,
+      "phase": 3,
+      "title": "City ordinances",
+      "kind": "ui",
+      "summary": "Offer 12 council ordinances with real trade-offs and a readable ledger.",
+      "build": "src/core/ordinances.js catalog and effects (sales tax, income tax, gambling, parking fees, volunteer fire, smoking ban, free clinics, neighbourhood watch, pro-reading, tourism ads, business ads, beautification, energy conservation, pollution controls \u2014 12 selected); Ordinance window with categories, checkboxes and annual net total.",
+      "acceptance": [
+        "each ordinance toggles once and applies its documented modifier",
+        "ordinance net appears in monthly budget and projections",
+        "ordinance window shows grouped costs and benefits"
+      ],
+      "verify": "node --test tests/ordinances.test.js",
+      "dependsOn": [
+        25,
+        26
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 28,
+      "phase": 3,
+      "title": "Approval rating, advisors & City Hall",
+      "kind": "ui",
+      "summary": "Tell the mayor how the town feels and what to fix next.",
+      "build": "src/core/approval.js weighted approval (taxes, services, pollution, unemployment, crime, housing), advisor note generator, City Hall popover with approval meter, four advisor tips and re-election milestone flavor.",
+      "acceptance": [
+        "approval falls when taxes rise and rises with parks/services",
+        "advisor notes name the lowest-scoring live issue",
+        "City Hall panel renders approval and tips"
+      ],
+      "verify": "node --test tests/approval.test.js",
+      "dependsOn": [
+        22,
+        25,
+        27
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 29,
+      "phase": 3,
+      "title": "Fire & emergency dispatch",
+      "kind": "engine",
+      "summary": "Fires start, spread, threaten neighbours and can be fought by the fire department.",
+      "build": "src/core/disasters.js fire model: ignition sources, spread chance by density/fire coverage, burn timer, destroyed-building clearing, emergency dispatch action, fire overlay/siren and monthly ignition roll.",
+      "acceptance": [
+        "fire spreads to neighbours when fire coverage is low",
+        "dispatch suppresses/extinguishes active fires faster",
+        "burned buildings are removed and tiles can be rezoned"
+      ],
+      "verify": "node --test tests/fire.test.js",
+      "dependsOn": [
+        22,
+        28
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 30,
+      "phase": 3,
+      "title": "Tornadoes, earthquakes & floods",
+      "kind": "engine",
+      "summary": "Unleash classic SimCity catastrophes with visible effects and a No Disasters option.",
+      "build": "Natural disaster implementations: tornado path that moves and damages buildings, earthquake that randomly damages buildings, flood that hits low-elevation tiles near water; Disasters menu, No Disasters toggle, random hazard chance by difficulty; deterministic tests via seeded RNG.",
+      "acceptance": [
+        "each disaster produces deterministic damage under a fixed seed",
+        "No Disasters blocks random hazards but manual menu disasters still work where allowed",
+        "damage respects tiles, clears or downgrades buildings and logs a headline"
+      ],
+      "verify": "node --test tests/naturalDisasters.test.js",
+      "dependsOn": [
+        22,
+        29
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 31,
+      "phase": 3,
+      "title": "The Town Crier newspaper",
+      "kind": "ui",
+      "summary": "Deliver a period-correct newspaper with dynamic front-page stories, advice and archive.",
+      "build": "src/core/newspaper.js: issue generator with variable city name/year/funds/pop/approval and headline templates; annual delivery + major event extras; Newspaper window styled as newsprint with masthead, lead story, briefs, Miss Sim advice and archive tabs.",
+      "acceptance": [
+        "issue text reflects live city name, date and statistics",
+        "annual tick queues a new issue and event triggers add extras",
+        "archive keeps the last 12 issues and renders the front page"
+      ],
+      "verify": "node --test tests/newspaper.test.js; screenshot",
+      "dependsOn": [
+        24,
+        28,
+        30
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 32,
+      "phase": 4,
+      "title": "Minimap & city form",
+      "kind": "ui",
+      "summary": "Give the mayor a live map of the whole region with a draggable viewport.",
+      "build": "src/ui/minimap.js: offscreen terrain/zones/roads/buildings minimap, viewport rectangle, click-to-center, layer toggle (zones / power / water), collapse button and resize handling.",
+      "acceptance": [
+        "minimap reflects placed zones and roads after edits",
+        "clicking/dragging recenters the main camera",
+        "viewport rectangle tracks pan and zoom"
+      ],
+      "verify": "node --test tests/minimap.test.js; browser smoke",
+      "dependsOn": [
+        5,
+        31
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 33,
+      "phase": 4,
+      "title": "Query tool & inspection card",
+      "kind": "ui",
+      "summary": "Inspect any tile: what is here, who lives here and whether it has power or water.",
+      "build": "Query tool on click; info card showing coordinates, altitude, zone/density, building name, residents/jobs, land value, pollution, crime, fire/police coverage, power/water flags, traffic and a short original reflection line.",
+      "acceptance": [
+        "querying an empty tile, zone and building all return coherent fields",
+        "inspection card updates live and closes cleanly",
+        "building name and tier appear for built structures"
+      ],
+      "verify": "node --test tests/query.test.js",
+      "dependsOn": [
+        22,
+        32
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 34,
+      "phase": 4,
+      "title": "Graphs & city history",
+      "kind": "ui",
+      "summary": "Chart the story of the town across time.",
+      "build": "src/ui/graphs.js + history buffer in state: 120-month series for population, funds, approval, RCI demand and unemployment; tabbed canvas line charts with axes, labels and current value.",
+      "acceptance": [
+        "history grows monthly and caps at 120 samples",
+        "each graph tab draws a readable line with current value",
+        "empty-history state shows a helpful placeholder"
+      ],
+      "verify": "node --test tests/graphs.test.js; screenshot",
+      "dependsOn": [
+        25,
+        33
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 35,
+      "phase": 4,
+      "title": "Draggable window manager",
+      "kind": "ui",
+      "summary": "Make the desktop feel real: multiple floating city windows with focus, drag and close.",
+      "build": "src/ui/windows.js: registry of city windows, open/close/focus, z-index stacking, drag by title bar with viewport clamping, close box and window-menu check marks; migrate Budget, Ordinances, Newspaper, Graphs, Query and Save onto it.",
+      "acceptance": [
+        "opening a window brings it to front and updates menu state",
+        "dragging clamps the title bar inside the viewport",
+        "Escape closes the top window and focus returns to the canvas"
+      ],
+      "verify": "node --test tests/windows.test.js; browser smoke",
+      "dependsOn": [
+        2,
+        34
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 36,
+      "phase": 4,
+      "title": "Sound & music desk",
+      "kind": "audio",
+      "summary": "Give the town a voice with synthesized clicks, cash, sirens and a mellow procedural soundtrack.",
+      "build": "src/audio/sound.js: WebAudio-only engine unlocked on first gesture; UI blips, build thud, cash chime, bulldozer, fire siren; gentle scheduler-based chord/pad theme; persisted master/music/sfx toggles in Options.",
+      "acceptance": [
+        "no AudioContext is created before a user gesture",
+        "mute toggles silence SFX and music independently",
+        "sound calls are safe no-ops when WebAudio is unavailable"
+      ],
+      "verify": "node --test tests/sound.test.js; browser smoke",
+      "dependsOn": [
+        1,
+        35
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 37,
+      "phase": 4,
+      "title": "Animated city life",
+      "kind": "visual",
+      "summary": "Bring the streets to life: cars, smoke, shimmer, birds and a slow day/night tint.",
+      "build": "Add deterministic vehicle sprites travelling along road links, factory/plant smoke puffs, water glitter, drifting bird flocks and a slow ambient day/night overlay; respect reduced-motion and performance budget.",
+      "acceptance": [
+        "cars appear only on roads and move without affecting simulation",
+        "smoke emitters track their factories after pan/zoom",
+        "day/night cycle changes tint gradually and can be disabled"
+      ],
+      "verify": "node --test tests/ambient.test.js; screenshot",
+      "dependsOn": [
+        5,
+        18,
+        36
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 38,
+      "phase": 4,
+      "title": "Mayor's handbook & guided start",
+      "kind": "ui",
+      "summary": "Teach the loop without a manual: a live checklist for the first town.",
+      "build": "src/ui/handbook.js + tutorial reducer: steps for zoning, roads, power, water, observing growth, opening budget and reading the paper; auto-check from game events; dismiss/minimize; Help menu entry.",
+      "acceptance": [
+        "steps tick themselves off from real game actions",
+        "progress persists in the save",
+        "handbook can be reopened from Help"
+      ],
+      "verify": "node --test tests/tutorial.test.js; browser smoke",
+      "dependsOn": [
+        8,
+        37
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 39,
+      "phase": 4,
+      "title": "Scenarios & victory goals",
+      "kind": "content",
+      "summary": "Offer more than a blank map: Harbor Rebound and Millennium Boom.",
+      "build": "src/core/scenarios.js with Free Play, Harbor Rebound (pre-damaged waterfront town, rebuild to population 2,500 and approval 55) and Millennium Boom (reach 5,000 residents with positive cash); setup generators, goal tracker chip, victory modal and restart.",
+      "acceptance": [
+        "scenario setup produces valid deterministic cities",
+        "goal progress updates from live stats and completes once",
+        "victory modal appears once and Free Play has no goal"
+      ],
+      "verify": "node --test tests/scenarios.test.js",
+      "dependsOn": [
+        18,
+        21,
+        28,
+        38
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 40,
+      "phase": 4,
+      "title": "Terraform & landscape tools",
+      "kind": "engine",
+      "summary": "Reshape the land after founding: raise, lower, plant trees and add water at a price.",
+      "build": "Terrain tools (raise $20, lower $20, forest $10, water $30) with occupied-tile protection, neighbour-slope smoothing, tree sprites and land-value/water effects; integrate undo and overlay refresh.",
+      "acceptance": [
+        "raising/lowering changes height within 0..7 and charges correctly",
+        "occupied or road tiles reject terraforming",
+        "water and forest edits update terrain rendering and queries"
+      ],
+      "verify": "node --test tests/terraform.test.js",
+      "dependsOn": [
+        4,
+        39
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 41,
+      "phase": 4,
+      "title": "Milestones & reward landmarks",
+      "kind": "content",
+      "summary": "Celebrate a growing town with civic monuments and a mayor's legacy list.",
+      "build": "src/core/milestones.js thresholds (pop 500 fountain, 2,000 arch, 6,000 monument, 12,000 skyline plaque), automatic placement on a valid nearby tile, reward popup, query metadata and save persistence.",
+      "acceptance": [
+        "each threshold fires once and grants its landmark",
+        "landmark placement never overwrites roads/buildings and persists",
+        "milestone list shows locked/unlocked states"
+      ],
+      "verify": "node --test tests/milestones.test.js",
+      "dependsOn": [
+        24,
+        40
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 42,
+      "phase": 5,
+      "title": "Visual fidelity pass",
+      "kind": "visual",
+      "summary": "Push the whole game closer to a 1994 software box come to life while keeping every pixel original.",
+      "build": "Refine palette, title wordmark, attract city, toolbar icon family, facade details, selected/hover outlines, newsprint and modal chrome; write docs/STYLE-GUIDE.md with palette swatches and do/don't rules; compare 1280\u00d7800 and 1440\u00d7900 screenshots.",
+      "acceptance": [
+        "title, shell, toolbar and city all share one 1990s palette and bevel language",
+        "no external art assets or copyrighted sprites are used",
+        "STYLE-GUIDE.md documents the palette, typography and pixel rules"
+      ],
+      "verify": "npm test; screenshot review",
+      "dependsOn": [
+        2,
+        5,
+        7,
+        41
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 43,
+      "phase": 5,
+      "title": "Responsive layout & touch controls",
+      "kind": "ui",
+      "summary": "Make the game comfortably playable on a phone or tablet without losing the desktop look.",
+      "build": "CSS media queries for \u2264 820px and \u2264 520px, bottom-sheet/collapsible tool palette, compact top bar, pinch-zoom and two-finger pan via pointer events, larger hit targets and safe-area padding.",
+      "acceptance": [
+        "390\u00d7844 has no horizontal overflow and the toolbar is reachable",
+        "pinch zoom and two-finger pan work on touch-like pointer events",
+        "desktop layout remains unchanged at 1280\u00d7800"
+      ],
+      "verify": "browser smoke at 390\u00d7844; npm test",
+      "dependsOn": [
+        6,
+        7,
+        42
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 44,
+      "phase": 5,
+      "title": "Keyboard, ARIA & accessibility",
+      "kind": "ui",
+      "summary": "Let everyone play: shortcuts, focus states, live announcements and color-blind cues.",
+      "build": "Document and implement shortcuts (tools, space pause, 1\u20133 speed, M map, B budget, Esc cancel), aria-labels, focus-visible rings, live region announcements, prefers-reduced-motion handling and zone glyphs independent of hue.",
+      "acceptance": [
+        "all toolbar buttons have accessible names and focus rings",
+        "reduced-motion disables ambient motion",
+        "zone identity survives grayscale via letters/patterns"
+      ],
+      "verify": "node --test tests/a11y.test.js; browser smoke",
+      "dependsOn": [
+        7,
+        43
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 45,
+      "phase": 5,
+      "title": "Performance & frame budget",
+      "kind": "engine",
+      "summary": "Keep a big town smooth by drawing only what matters.",
+      "build": "Visible-tile culling, sprite cache keyed by kind/variant/state, pre-rendered terrain chunk layers, minimal per-frame allocations, rAF frame cap, debug perf readout (FPS, draw calls, cache hits) and a 1,000-building soak benchmark.",
+      "acceptance": [
+        "frame time stays under budget on the Jetson Chromium benchmark",
+        "sprite cache size is bounded and hit rate reported",
+        "1,000-building soak completes without errors or runaway memory"
+      ],
+      "verify": "node --test tests/perf.test.js; browser perf readout",
+      "dependsOn": [
+        5,
+        19,
+        44
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 46,
+      "phase": 5,
+      "title": "Test suite completion",
+      "kind": "qa",
+      "summary": "Lock the whole simulation down with unit, integration and contract tests.",
+      "build": "Add integration tests (founding \u2192 zone \u2192 power/water/road \u2192 growth \u2192 tax revenue), multi-year soak, save migration and prompts-contract tests; run full suite with no skips; update test counts in docs.",
+      "acceptance": [
+        "npm test runs the full suite green",
+        "integration city grows, earns tax and survives 24 simulated months",
+        "prompts contract test validates 50 sequential prompts and evidence"
+      ],
+      "verify": "npm test",
+      "dependsOn": [
+        18,
+        25,
+        29,
+        45
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 47,
+      "phase": 5,
+      "title": "Browser QA & screenshot trail",
+      "kind": "qa",
+      "summary": "Drive the real game in Chromium and capture proof for every major flow.",
+      "build": "scripts/smoke.mjs (Playwright/Chromium) covering title \u2192 New City \u2192 zone \u2192 road \u2192 power \u2192 water \u2192 growth \u2192 budget \u2192 newspaper \u2192 save \u2192 load; collect console errors, screenshots docs/qa/*.png and docs/QA.json with pass/fail/timing.",
+      "acceptance": [
+        "smoke run has zero page errors and zero console errors",
+        "all interaction steps pass with stable selectors",
+        "screenshots are captured for title, city, budget, newspaper and mobile"
+      ],
+      "verify": "node scripts/smoke.mjs; docs/QA.json",
+      "dependsOn": [
+        1,
+        46
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 48,
+      "phase": 5,
+      "title": "Balance & bugfix pass",
+      "kind": "qa",
+      "summary": "Tune the economy and fix everything QA surfaced.",
+      "build": "Play a 10-year simulated town, tune costs, growth cadence, tax yields, demand and disaster damage; fix QA failures; add regression tests for each fix and re-run smoke.",
+      "acceptance": [
+        "a well-managed starter town grows steadily and stays solvent",
+        "neglect (no power/water or 20% tax) visibly stalls or shrinks the town",
+        "every QA failure has a regression test or documented reason"
+      ],
+      "verify": "npm test && node scripts/smoke.mjs",
+      "dependsOn": [
+        25,
+        47
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 49,
+      "phase": 5,
+      "title": "Documentation, README & project state",
+      "kind": "docs",
+      "summary": "Make the project welcoming and resumable: README, architecture, QA and living state.",
+      "build": "README.md in Phosphorus voice with hero, badges, features, screenshots, how to play/run and how to test; docs/ARCHITECTURE.md, docs/QA.md, docs/STYLE-GUIDE.md, LICENSE, Project_state.md, PROMPTS.md regenerated.",
+      "acceptance": [
+        "README shows a real screenshot and accurate test count",
+        "Project_state.md has one atomic next step and session log",
+        "all docs link only to files present in the repo"
+      ],
+      "verify": "npm test; link check",
+      "dependsOn": [
+        1,
+        48
+      ],
+      "status": "pending",
+      "evidence": null
+    },
+    {
+      "id": 50,
+      "phase": 5,
+      "title": "Release v1.0.0",
+      "kind": "release",
+      "summary": "Publish town-sim-2000 to GitHub with a live browser build and tag the release.",
+      "build": "Create public repo drwjkirkpatrick-web/town-sim-2000, push main, enable GitHub Pages from root, verify the live URL in Chromium, tag v1.0.0, update README badges/link and record release evidence.",
+      "acceptance": [
+        "GitHub Pages URL serves the playable game over HTTPS",
+        "live page loads with zero console errors at 1280\u00d7800",
+        "v1.0.0 tag points at the verified release commit"
+      ],
+      "verify": "curl -sI <pages-url> | head -1; live browser check",
+      "dependsOn": [
+        49
+      ],
+      "status": "pending",
+      "evidence": null
+    }
+  ]
+}
