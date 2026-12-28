@@ -40,7 +40,7 @@ def all_items():
     if 'tree-valley-oak' not in keys:
         # tree items are generated in a loop; expand from TREES table
         import re
-        names = re.findall(r"^\('([a-z\-]+)', '(?:round|conifer|columnar|birch|willow|bush|dead)'", src, re.M)
+        names = re.findall(r"^\s*\('([a-z\-]+)', '(?:round|conifer|columnar|birch|willow|bush|dead)'", src, re.M)
         keys.extend('tree-%s' % n for n, in [(n,) for n in names])
     return keys
 
@@ -90,6 +90,12 @@ def finalize(item, rec):
     im = im.crop((x0, y0, x1, y1))
     im = im.resize((im.width // 2, im.height // 2), Image.LANCZOS)
     im.save(final_png)
+    # anchor: world-origin pixel from the raw canvas, rebased onto the crop
+    raw_stats = rec.get('raw') or {}
+    ax_raw = raw_stats.get('ax_raw', (x0 + x1) / 2.0)
+    ay_raw = raw_stats.get('ay_raw', (y0 + y1) / 2.0)
+    rec['ax'] = int(round((ax_raw - x0) / 2.0))
+    rec['ay'] = int(round((ay_raw - y0) / 2.0))
     # stats over opaque pixels
     px = im.load()
     n = op = 0

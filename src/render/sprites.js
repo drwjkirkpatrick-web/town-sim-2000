@@ -4,6 +4,7 @@
 import { hash2d } from '../core/rng.js';
 import { TREE_VARIETIES } from '../core/variety.js';
 import { PALETTE } from './palette.js';
+import { getRenderAsset } from './renderAssets.js';
 
 export function createCanvas(w, h) {
   const c = document.createElement('canvas');
@@ -203,6 +204,20 @@ let treeCache = null;
 export function getTreeSprites() {
   if (!treeCache) treeCache = Array.from({ length: TREE_VARIETIES }, (_, v) => drawTreeSprite(v));
   return treeCache;
+}
+
+function treeSlug(name) {
+  return String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+// Swap in the polished rendered sprites (sprites/tree-*.png) once the art
+// pack has loaded. Mutates the cached sprite objects in place so the
+// renderer's cached treeSprites array picks the renders up on the next frame.
+export function applyRenderedTrees() {
+  for (const sprite of getTreeSprites()) {
+    const art = getRenderAsset('trees', 'tree-' + treeSlug(sprite.species));
+    if (art) { sprite.canvas = art.img; sprite.ax = art.ax; sprite.ay = art.ay; }
+  }
 }
 
 export function drawTree(ctx, x, y, variant, zoom = 1) {

@@ -3,6 +3,7 @@
 // civic services to the same factory. All art is original and code-drawn.
 import { HALF_W, HALF_H } from '../core/iso.js';
 import { styleFor } from './variety.js';
+import { getRenderAsset } from './renderAssets.js';
 
 const OUTLINE = '#1b1a17';
 const cache = new Map();
@@ -1105,9 +1106,44 @@ export function getBuildingSprite(b) {
     ctx.fillRect(0, 0, W, H);
     ctx.globalCompositeOperation = 'source-over';
   }
+  const rendered = renderedBuildingSprite(b, meta, key);
+  if (rendered) {
+    cache.set(key, rendered);
+    return rendered;
+  }
   const sprite = { canvas, ax, ay, meta, key, w: W, h: H };
   cache.set(key, sprite);
   return sprite;
+}
+
+// Item id for the rendered art pack (null when the kind has no render).
+function renderedBuildingId(b) {
+  const plan = chooseSpritePlan(b);
+  if (plan.family === 'generic') return null;
+  if (plan.family === 'plant') return 'building-' + (b.source || 'coal') + '-plant';
+  if (plan.family === 'pump') return 'building-pump';
+  if (plan.family === 'water-tower') return 'building-water-tower';
+  if (plan.family === 'rail-station') return 'building-station';
+  return 'building-' + plan.family;
+}
+
+// Rendered building sprites (sprites/building-*.png): polished 3D renders
+// with the same footprint anchors; meta (smoke emitters etc.) comes from the
+// procedural pass so ambient life keeps working.
+function renderedBuildingSprite(b, meta, key) {
+  const art = getRenderAsset('buildings', renderedBuildingId(b));
+  if (!art) return null;
+  let cv = art.img;
+  if (b.abandoned) {
+    const ab = canvasOf(art.img.width, art.img.height);
+    ab.ctx.drawImage(art.img, 0, 0);
+    ab.ctx.globalCompositeOperation = 'source-atop';
+    ab.ctx.fillStyle = 'rgba(20,18,16,0.56)';
+    ab.ctx.fillRect(0, 0, art.img.width, art.img.height);
+    ab.ctx.globalCompositeOperation = 'source-over';
+    cv = ab.canvas;
+  }
+  return { canvas: cv, ax: art.ax, ay: art.ay, meta, key: key + '|r', w: art.img.width, h: art.img.height };
 }
 
 export function buildingSmokeEmitters(b) {

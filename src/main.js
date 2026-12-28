@@ -47,6 +47,9 @@ import { foundCity, hasSavedCity, randomCityName } from './core/founding.js';
 import { autosave, latestSave, loadFromSlot, saveToSlot, listSlots, deleteSlot, exportCity, importCity } from './core/save.js';
 import { createClock, advanceClock, setSpeed, togglePause, formatGameDate, speedLabel } from './core/clock.js';
 import { CityRenderer } from './render/renderer.js';
+import { loadRenderAssets } from './render/renderAssets.js';
+import { clearSpriteCache } from './render/buildingSprites.js';
+import { applyRenderedTrees } from './render/sprites.js';
 
 const menubar = document.querySelector('#menubar');
 const statusHint = document.querySelector('#status-hint');
@@ -825,6 +828,14 @@ window.TownSim = {
   getActiveTool: () => uiState.tool,
 };
 console.info('Town Sim 2000 ready');
+
+// Swap in the polished rendered art pack (sprites/) when present; the game
+// keeps its procedural drawing as the fallback when it is missing.
+loadRenderAssets().then((ok) => {
+  if (!ok) return;
+  clearSpriteCache();
+  applyRenderedTrees();
+});
 
 function isTyping(ev) {
   const tag = (ev.target?.tagName || '').toLowerCase();

@@ -917,7 +917,13 @@ def main():
     bpy.ops.render.render(write_still=True)
 
     ok = os.path.exists(out_png)
+    # Anchor = where the world origin (footprint centre at ground level) lands
+    # in the raw canvas: the camera target sits at the canvas centre, and the
+    # origin is hu/2 world units below it on the vertical screen axis.
+    ax_raw = canvas_w / 2.0
+    ay_raw = canvas_h / 2.0 + (hu / 2.0) * PXZ * scale
     print('STATS ' + json.dumps(dict(item=item_id, ok=ok, size=os.path.getsize(out_png) if ok else 0,
-                                     w=canvas_w, h=canvas_h, px_per_z=round(PXZ, 2))))
+                                     w=canvas_w, h=canvas_h, px_per_z=round(PXZ, 2),
+                                     ax_raw=round(ax_raw, 1), ay_raw=round(ay_raw, 1))))
 
 main()

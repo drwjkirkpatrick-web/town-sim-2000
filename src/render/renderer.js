@@ -11,6 +11,7 @@ import { roadMask, railMask, wireMask, pipeMask } from '../core/networks.js';
 import { getBuildingSprite } from './buildingSprites.js';
 import { ambientCars, birdFlock, dayNightFactor, fractionalTileToScreen } from './ambient.js';
 import { drawTree, getTreeSprites, drawGroundDetails, drawWaterGlints } from './sprites.js';
+import { getRenderAsset } from './renderAssets.js';
 import { TREE_VARIETIES } from '../core/variety.js';
 
 export class CityRenderer {
@@ -318,28 +319,63 @@ export class CityRenderer {
       ctx.stroke();
     }
 
-    // Top face
-    const color = this.groundColors(i);
-    this.diamondPath(ctx, cx, cy, hw, hh);
-    ctx.fillStyle = color;
-    ctx.fill();
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    if (t.water[i]) {
-      this.drawWater(cx, cy, x, y, i, hw, hh);
-    } else if (t.beach[i]) {
-      drawGroundDetails(ctx, cx, cy, x, y, t.seed, 'beach', zoom, this.time);
-    } else {
-      drawGroundDetails(ctx, cx, cy, x, y, t.seed, 'grass', zoom, this.time);
+    // Top face — a polished rendered tile (sprites/tile-*.png) when the art
+    // pack loaded, otherwise the procedural fill and speckles.
+    const groundKind = t.water[i] ? 'water' : (t.beach[i] ? 'beach' : 'grass');
+    const tileArt = getRenderAsset('tiles', 'tile-' + groundKind);
+    if (tileArt) {
+      // Procedural base first so antialiased clip edges blend into ground, not sky.
+      const color = this.groundColors(i);
+      this.diamondPath(ctx, cx, cy, hw, hh);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // Deterministic mirroring per tile breaks up the repeat of the single stamp.
+      const bits = Math.floor(hash2d(x * 3 + 1, y * 5 + 2, t.seed + 733) * 4);
+      const sx = (bits & 1) ? -1 : 1;
+      const sy = (bits & 2) ? -1 : 1;
+      ctx.save();
+      this.diamondPath(ctx, cx, cy, hw, hh);
+      ctx.clip();
+      ctx.translate(cx, cy);
+      ctx.scale(sx, sy);
+      ctx.drawImage(tileArt.img, Math.round(-tileArt.ax * zoom), Math.round(-tileArt.ay * zoom),
+        Math.round(tileArt.w * zoom), Math.round(tileArt.h * zoom));
+      ctx.restore();
+      if (t.water[i]) drawWaterGlints(ctx, cx, cy, x, y, t.seed, zoom, this.time);
       // Subtle elevation shading on the top face: raised ground stays legible.
-      if (elev >= 5) {
+      if (!t.water[i] && elev >= 5) {
         ctx.globalAlpha = 0.08;
         ctx.fillStyle = '#fff6c8';
         this.diamondPath(ctx, cx, cy, hw, hh);
         ctx.fill();
         ctx.globalAlpha = 1;
+      }
+    } else {
+      const color = this.groundColors(i);
+      this.diamondPath(ctx, cx, cy, hw, hh);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      if (t.water[i]) {
+        this.drawWater(cx, cy, x, y, i, hw, hh);
+      } else if (t.beach[i]) {
+        drawGroundDetails(ctx, cx, cy, x, y, t.seed, 'beach', zoom, this.time);
+      } else {
+        drawGroundDetails(ctx, cx, cy, x, y, t.seed, 'grass', zoom, this.time);
+        // Subtle elevation shading on the top face: raised ground stays legible.
+        if (elev >= 5) {
+          ctx.globalAlpha = 0.08;
+          ctx.fillStyle = '#fff6c8';
+          this.diamondPath(ctx, cx, cy, hw, hh);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
       }
     }
     if (this.underground) {

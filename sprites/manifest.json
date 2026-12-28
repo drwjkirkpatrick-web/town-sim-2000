@@ -1,5 +1,7 @@
 {
  "building-apartment": {
+  "ax": 34,
+  "ay": 48,
   "final": "sprites/building-apartment.png",
   "h": 66,
   "item": "building-apartment",
@@ -8,6 +10,8 @@
   "ok": true,
   "opaque_frac": 0.5233,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 122.1,
    "h": 187,
    "item": "building-apartment",
    "ok": true,
@@ -15,10 +19,12 @@
    "size": 35348,
    "w": 168
   },
-  "seconds": 2.5,
+  "seconds": 2.9,
   "w": 67
  },
  "building-apartment-block": {
+  "ax": 34,
+  "ay": 71,
   "final": "sprites/building-apartment-block.png",
   "h": 88,
   "item": "building-apartment-block",
@@ -27,6 +33,8 @@
   "ok": true,
   "opaque_frac": 0.5561,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 186.3,
    "h": 289,
    "item": "building-apartment-block",
    "ok": true,
@@ -34,10 +42,12 @@
    "size": 72699,
    "w": 296
   },
-  "seconds": 3.1,
+  "seconds": 3.3,
   "w": 68
  },
  "building-coal-plant": {
+  "ax": 38,
+  "ay": 58,
   "final": "sprites/building-coal-plant.png",
   "h": 75,
   "item": "building-coal-plant",
@@ -46,6 +56,8 @@
   "ok": true,
   "opaque_frac": 0.4457,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 158.1,
    "h": 255,
    "item": "building-coal-plant",
    "ok": true,
@@ -53,10 +65,12 @@
    "size": 54351,
    "w": 296
   },
-  "seconds": 2.9,
+  "seconds": 2.8,
   "w": 73
  },
  "building-factory": {
+  "ax": 34,
+  "ay": 34,
   "final": "sprites/building-factory.png",
   "h": 52,
   "item": "building-factory",
@@ -65,6 +79,8 @@
   "ok": true,
   "opaque_frac": 0.5071,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 100.3,
    "h": 161,
    "item": "building-factory",
    "ok": true,
@@ -72,10 +88,12 @@
    "size": 27366,
    "w": 168
   },
-  "seconds": 2.4,
+  "seconds": 2.5,
   "w": 68
  },
  "building-factory-complex": {
+  "ax": 34,
+  "ay": 41,
   "final": "sprites/building-factory-complex.png",
   "h": 60,
   "item": "building-factory-complex",
@@ -84,6 +102,8 @@
   "ok": true,
   "opaque_frac": 0.5331,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 148.4,
    "h": 244,
    "item": "building-factory-complex",
    "ok": true,
@@ -91,10 +111,12 @@
    "size": 51093,
    "w": 296
   },
-  "seconds": 2.7,
+  "seconds": 2.8,
   "w": 67
  },
  "building-factory-large": {
+  "ax": 34,
+  "ay": 42,
   "final": "sprites/building-factory-large.png",
   "h": 60,
   "item": "building-factory-large",
@@ -103,6 +125,8 @@
   "ok": true,
   "opaque_frac": 0.5292,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 117.0,
    "h": 180,
    "item": "building-factory-large",
    "ok": true,
@@ -110,10 +134,12 @@
    "size": 30222,
    "w": 168
   },
-  "seconds": 2.4,
+  "seconds": 2.6,
   "w": 68
  },
  "building-fire": {
+  "ax": 52,
+  "ay": 46,
   "final": "sprites/building-fire.png",
   "h": 72,
   "item": "building-fire",
@@ -122,6 +148,8 @@
   "ok": true,
   "opaque_frac": 0.5159,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 165.0,
    "h": 264,
    "item": "building-fire",
    "ok": true,
@@ -129,10 +157,12 @@
    "size": 62087,
    "w": 296
   },
-  "seconds": 3.1,
+  "seconds": 3.3,
   "w": 103
  },
  "building-hospital": {
+  "ax": 52,
+  "ay": 56,
   "final": "sprites/building-hospital.png",
   "h": 81,
   "item": "building-hospital",
@@ -141,6 +171,8 @@
   "ok": true,
   "opaque_frac": 0.5295,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 175.4,
    "h": 276,
    "item": "building-hospital",
    "ok": true,
@@ -152,6 +184,8 @@
   "w": 103
  },
  "building-house": {
+  "ax": 34,
+  "ay": 37,
   "final": "sprites/building-house.png",
   "h": 55,
   "item": "building-house",
@@ -160,6 +194,8 @@
   "ok": true,
   "opaque_frac": 0.3885,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 100.3,
    "h": 161,
    "item": "building-house",
    "ok": true,
@@ -167,10 +203,12 @@
    "size": 26160,
    "w": 168
   },
-  "seconds": 3.2,
+  "seconds": 2.6,
   "w": 68
  },
  "building-nuclear-plant": {
+  "ax": 40,
+  "ay": 31,
   "final": "sprites/building-nuclear-plant.png",
   "h": 49,
   "item": "building-nuclear-plant",
@@ -179,6 +217,8 @@
   "ok": true,
   "opaque_frac": 0.5431,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 154.1,
    "h": 251,
    "item": "building-nuclear-plant",
    "ok": true,
@@ -186,10 +226,12 @@
    "size": 50844,
    "w": 296
   },
-  "seconds": 2.9,
+  "seconds": 3.0,
   "w": 80
  },
  "building-office": {
+  "ax": 34,
+  "ay": 67,
   "final": "sprites/building-office.png",
   "h": 85,
   "item": "building-office",
@@ -198,6 +240,8 @@
   "ok": true,
   "opaque_frac": 0.495,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 155.2,
    "h": 225,
    "item": "building-office",
    "ok": true,
@@ -205,10 +249,12 @@
    "size": 42415,
    "w": 168
   },
-  "seconds": 2.8,
+  "seconds": 3.0,
   "w": 68
  },
  "building-office-block": {
+  "ax": 34,
+  "ay": 79,
   "final": "sprites/building-office-block.png",
   "h": 95,
   "item": "building-office-block",
@@ -217,6 +263,8 @@
   "ok": true,
   "opaque_frac": 0.5065,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 225.5,
    "h": 334,
    "item": "building-office-block",
    "ok": true,
@@ -224,10 +272,12 @@
    "size": 76776,
    "w": 296
   },
-  "seconds": 3.3,
+  "seconds": 3.4,
   "w": 67
  },
  "building-oil-plant": {
+  "ax": 35,
+  "ay": 34,
   "final": "sprites/building-oil-plant.png",
   "h": 49,
   "item": "building-oil-plant",
@@ -236,6 +286,8 @@
   "ok": true,
   "opaque_frac": 0.4625,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 148.4,
    "h": 244,
    "item": "building-oil-plant",
    "ok": true,
@@ -243,10 +295,12 @@
    "size": 48342,
    "w": 296
   },
-  "seconds": 2.9,
+  "seconds": 2.8,
   "w": 71
  },
  "building-park": {
+  "ax": 34,
+  "ay": 36,
   "final": "sprites/building-park.png",
   "h": 57,
   "item": "building-park",
@@ -255,6 +309,8 @@
   "ok": true,
   "opaque_frac": 0.4704,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 100.3,
    "h": 161,
    "item": "building-park",
    "ok": true,
@@ -262,10 +318,12 @@
    "size": 26820,
    "w": 168
   },
-  "seconds": 2.9,
+  "seconds": 2.8,
   "w": 69
  },
  "building-police": {
+  "ax": 52,
+  "ay": 49,
   "final": "sprites/building-police.png",
   "h": 75,
   "item": "building-police",
@@ -274,6 +332,8 @@
   "ok": true,
   "opaque_frac": 0.5074,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 160.0,
    "h": 257,
    "item": "building-police",
    "ok": true,
@@ -281,10 +341,12 @@
    "size": 65230,
    "w": 296
   },
-  "seconds": 3.2,
+  "seconds": 3.3,
   "w": 103
  },
  "building-pump": {
+  "ax": 32,
+  "ay": 27,
   "final": "sprites/building-pump.png",
   "h": 46,
   "item": "building-pump",
@@ -293,6 +355,8 @@
   "ok": true,
   "opaque_frac": 0.4331,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 89.4,
    "h": 148,
    "item": "building-pump",
    "ok": true,
@@ -300,10 +364,12 @@
    "size": 23058,
    "w": 168
   },
-  "seconds": 2.3,
+  "seconds": 2.6,
   "w": 65
  },
  "building-school": {
+  "ax": 52,
+  "ay": 46,
   "final": "sprites/building-school.png",
   "h": 72,
   "item": "building-school",
@@ -312,6 +378,8 @@
   "ok": true,
   "opaque_frac": 0.498,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 165.0,
    "h": 264,
    "item": "building-school",
    "ok": true,
@@ -319,10 +387,12 @@
    "size": 65213,
    "w": 296
   },
-  "seconds": 3.2,
+  "seconds": 3.3,
   "w": 103
  },
  "building-shop": {
+  "ax": 34,
+  "ay": 39,
   "final": "sprites/building-shop.png",
   "h": 57,
   "item": "building-shop",
@@ -331,6 +401,8 @@
   "ok": true,
   "opaque_frac": 0.4637,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 111.2,
    "h": 174,
    "item": "building-shop",
    "ok": true,
@@ -338,10 +410,12 @@
    "size": 32499,
    "w": 168
   },
-  "seconds": 2.4,
+  "seconds": 2.7,
   "w": 67
  },
  "building-solar-plant": {
+  "ax": 47,
+  "ay": 27,
   "final": "sprites/building-solar-plant.png",
   "h": 52,
   "item": "building-solar-plant",
@@ -350,6 +424,8 @@
   "ok": true,
   "opaque_frac": 0.4577,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 121.8,
    "h": 212,
    "item": "building-solar-plant",
    "ok": true,
@@ -357,10 +433,12 @@
    "size": 47328,
    "w": 296
   },
-  "seconds": 3.3,
+  "seconds": 3.4,
   "w": 94
  },
  "building-stadium": {
+  "ax": 86,
+  "ay": 72,
   "final": "sprites/building-stadium.png",
   "h": 116,
   "item": "building-stadium",
@@ -369,6 +447,8 @@
   "ok": true,
   "opaque_frac": 0.4129,
   "raw": {
+   "ax_raw": 212.0,
+   "ay_raw": 218.3,
    "h": 353,
    "item": "building-stadium",
    "ok": true,
@@ -376,10 +456,12 @@
    "size": 132310,
    "w": 424
   },
-  "seconds": 4.6,
+  "seconds": 4.7,
   "w": 172
  },
  "building-station": {
+  "ax": 54,
+  "ay": 31,
   "final": "sprites/building-station.png",
   "h": 58,
   "item": "building-station",
@@ -388,6 +470,8 @@
   "ok": true,
   "opaque_frac": 0.4403,
   "raw": {
+   "ax_raw": 148.0,
+   "ay_raw": 132.3,
    "h": 225,
    "item": "building-station",
    "ok": true,
@@ -395,10 +479,12 @@
    "size": 51741,
    "w": 296
   },
-  "seconds": 3.0,
+  "seconds": 5.5,
   "w": 106
  },
  "building-water-tower": {
+  "ax": 22,
+  "ay": 42,
   "final": "sprites/building-water-tower.png",
   "h": 52,
   "item": "building-water-tower",
@@ -407,6 +493,8 @@
   "ok": true,
   "opaque_frac": 0.4396,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 122.1,
    "h": 187,
    "item": "building-water-tower",
    "ok": true,
@@ -414,10 +502,12 @@
    "size": 24598,
    "w": 168
   },
-  "seconds": 2.4,
+  "seconds": 3.6,
   "w": 43
  },
  "building-wind-plant": {
+  "ax": 24,
+  "ay": 57,
   "final": "sprites/building-wind-plant.png",
   "h": 67,
   "item": "building-wind-plant",
@@ -426,6 +516,8 @@
   "ok": true,
   "opaque_frac": 0.2346,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 138.2,
    "h": 206,
    "item": "building-wind-plant",
    "ok": true,
@@ -433,10 +525,12 @@
    "size": 24795,
    "w": 168
   },
-  "seconds": 2.3,
+  "seconds": 2.4,
   "w": 43
  },
  "tile-beach": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-beach.png",
   "h": 41,
   "item": "tile-beach",
@@ -445,6 +539,8 @@
   "ok": true,
   "opaque_frac": 0.4971,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 56.8,
    "h": 103,
    "item": "tile-beach",
    "ok": true,
@@ -456,6 +552,8 @@
   "w": 71
  },
  "tile-cliff": {
+  "ax": 36,
+  "ay": 33,
   "final": "sprites/tile-cliff.png",
   "h": 50,
   "item": "tile-cliff",
@@ -464,6 +562,8 @@
   "ok": true,
   "opaque_frac": 0.5431,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 89.0,
    "h": 141,
    "item": "tile-cliff",
    "ok": true,
@@ -471,10 +571,12 @@
    "size": 21459,
    "w": 152
   },
-  "seconds": 2.2,
+  "seconds": 2.3,
   "w": 71
  },
  "tile-grass": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-grass.png",
   "h": 41,
   "item": "tile-grass",
@@ -483,6 +585,8 @@
   "ok": true,
   "opaque_frac": 0.4971,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 56.8,
    "h": 103,
    "item": "tile-grass",
    "ok": true,
@@ -490,10 +594,12 @@
    "size": 16399,
    "w": 152
   },
-  "seconds": 2.3,
+  "seconds": 3.0,
   "w": 71
  },
  "tile-power": {
+  "ax": 36,
+  "ay": 38,
   "final": "sprites/tile-power.png",
   "h": 62,
   "item": "tile-power",
@@ -502,6 +608,8 @@
   "ok": true,
   "opaque_frac": 0.3971,
   "raw": {
+   "ax_raw": 84.0,
+   "ay_raw": 118.2,
    "h": 183,
    "item": "tile-power",
    "ok": true,
@@ -509,10 +617,12 @@
    "size": 30351,
    "w": 168
   },
-  "seconds": 2.6,
+  "seconds": 2.5,
   "w": 71
  },
  "tile-rail": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-rail.png",
   "h": 41,
   "item": "tile-rail",
@@ -521,6 +631,8 @@
   "ok": true,
   "opaque_frac": 0.5125,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 56.8,
    "h": 103,
    "item": "tile-rail",
    "ok": true,
@@ -528,10 +640,12 @@
    "size": 19579,
    "w": 152
   },
-  "seconds": 2.2,
+  "seconds": 2.3,
   "w": 71
  },
  "tile-road": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-road.png",
   "h": 41,
   "item": "tile-road",
@@ -540,6 +654,8 @@
   "ok": true,
   "opaque_frac": 0.4971,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 56.8,
    "h": 103,
    "item": "tile-road",
    "ok": true,
@@ -547,10 +663,12 @@
    "size": 18858,
    "w": 152
   },
-  "seconds": 2.2,
+  "seconds": 2.3,
   "w": 71
  },
  "tile-water": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-water.png",
   "h": 41,
   "item": "tile-water",
@@ -559,6 +677,8 @@
   "ok": true,
   "opaque_frac": 0.4971,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 56.8,
    "h": 103,
    "item": "tile-water",
    "ok": true,
@@ -570,6 +690,8 @@
   "w": 71
  },
  "tile-zone-c": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-zone-c.png",
   "h": 42,
   "item": "tile-zone-c",
@@ -578,6 +700,8 @@
   "ok": true,
   "opaque_frac": 0.4762,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 70.8,
    "h": 120,
    "item": "tile-zone-c",
    "ok": true,
@@ -589,6 +713,8 @@
   "w": 71
  },
  "tile-zone-i": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-zone-i.png",
   "h": 42,
   "item": "tile-zone-i",
@@ -597,6 +723,8 @@
   "ok": true,
   "opaque_frac": 0.4762,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 70.8,
    "h": 120,
    "item": "tile-zone-i",
    "ok": true,
@@ -604,10 +732,12 @@
    "size": 20352,
    "w": 152
   },
-  "seconds": 2.5,
+  "seconds": 2.7,
   "w": 71
  },
  "tile-zone-r": {
+  "ax": 36,
+  "ay": 18,
   "final": "sprites/tile-zone-r.png",
   "h": 42,
   "item": "tile-zone-r",
@@ -616,6 +746,8 @@
   "ok": true,
   "opaque_frac": 0.4762,
   "raw": {
+   "ax_raw": 76.0,
+   "ay_raw": 70.8,
    "h": 120,
    "item": "tile-zone-r",
    "ok": true,
@@ -627,6 +759,8 @@
   "w": 71
  },
  "tree-ancient-snag": {
+  "ax": 14,
+  "ay": 32,
   "final": "sprites/tree-ancient-snag.png",
   "h": 38,
   "item": "tree-ancient-snag",
@@ -635,6 +769,8 @@
   "ok": true,
   "opaque_frac": 0.2827,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-ancient-snag",
    "ok": true,
@@ -642,10 +778,12 @@
    "size": 18234,
    "w": 160
   },
-  "seconds": 2.9,
+  "seconds": 2.2,
   "w": 27
  },
  "tree-autumn-maple": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-autumn-maple.png",
   "h": 65,
   "item": "tree-autumn-maple",
@@ -654,6 +792,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-autumn-maple",
    "ok": true,
@@ -665,6 +805,8 @@
   "w": 41
  },
  "tree-balsam-fir": {
+  "ax": 23,
+  "ay": 54,
   "final": "sprites/tree-balsam-fir.png",
   "h": 60,
   "item": "tree-balsam-fir",
@@ -673,6 +815,8 @@
   "ok": true,
   "opaque_frac": 0.4319,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-balsam-fir",
    "ok": true,
@@ -684,6 +828,8 @@
   "w": 46
  },
  "tree-berry-thicket": {
+  "ax": 16,
+  "ay": 37,
   "final": "sprites/tree-berry-thicket.png",
   "h": 43,
   "item": "tree-berry-thicket",
@@ -692,6 +838,8 @@
   "ok": true,
   "opaque_frac": 0.3601,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-berry-thicket",
    "ok": true,
@@ -703,6 +851,8 @@
   "w": 31
  },
  "tree-blue-spruce": {
+  "ax": 23,
+  "ay": 54,
   "final": "sprites/tree-blue-spruce.png",
   "h": 60,
   "item": "tree-blue-spruce",
@@ -711,6 +861,8 @@
   "ok": true,
   "opaque_frac": 0.4319,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-blue-spruce",
    "ok": true,
@@ -718,10 +870,12 @@
    "size": 23665,
    "w": 160
   },
-  "seconds": 2.4,
+  "seconds": 2.5,
   "w": 46
  },
  "tree-copper-beech": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-copper-beech.png",
   "h": 65,
   "item": "tree-copper-beech",
@@ -730,6 +884,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-copper-beech",
    "ok": true,
@@ -741,6 +897,8 @@
   "w": 41
  },
  "tree-flowering-dogwood": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-flowering-dogwood.png",
   "h": 65,
   "item": "tree-flowering-dogwood",
@@ -749,6 +907,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-flowering-dogwood",
    "ok": true,
@@ -756,10 +916,12 @@
    "size": 25095,
    "w": 160
   },
-  "seconds": 2.4,
+  "seconds": 2.5,
   "w": 41
  },
  "tree-flowering-shrub": {
+  "ax": 16,
+  "ay": 24,
   "final": "sprites/tree-flowering-shrub.png",
   "h": 30,
   "item": "tree-flowering-shrub",
@@ -768,6 +930,8 @@
   "ok": true,
   "opaque_frac": 0.4742,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-flowering-shrub",
    "ok": true,
@@ -775,10 +939,12 @@
    "size": 18459,
    "w": 160
   },
-  "seconds": 2.2,
+  "seconds": 2.3,
   "w": 31
  },
  "tree-golden-ginkgo": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-golden-ginkgo.png",
   "h": 65,
   "item": "tree-golden-ginkgo",
@@ -787,6 +953,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-golden-ginkgo",
    "ok": true,
@@ -798,6 +966,8 @@
   "w": 41
  },
  "tree-hawthorn": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-hawthorn.png",
   "h": 65,
   "item": "tree-hawthorn",
@@ -806,6 +976,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-hawthorn",
    "ok": true,
@@ -813,10 +985,12 @@
    "size": 24384,
    "w": 160
   },
-  "seconds": 2.5,
+  "seconds": 2.6,
   "w": 41
  },
  "tree-italian-cypress": {
+  "ax": 14,
+  "ay": 53,
   "final": "sprites/tree-italian-cypress.png",
   "h": 59,
   "item": "tree-italian-cypress",
@@ -825,6 +999,8 @@
   "ok": true,
   "opaque_frac": 0.4251,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-italian-cypress",
    "ok": true,
@@ -832,10 +1008,12 @@
    "size": 20137,
    "w": 160
   },
-  "seconds": 2.2,
+  "seconds": 2.3,
   "w": 25
  },
  "tree-juniper-bush": {
+  "ax": 16,
+  "ay": 24,
   "final": "sprites/tree-juniper-bush.png",
   "h": 30,
   "item": "tree-juniper-bush",
@@ -844,6 +1022,8 @@
   "ok": true,
   "opaque_frac": 0.4742,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-juniper-bush",
    "ok": true,
@@ -851,10 +1031,12 @@
    "size": 18331,
    "w": 160
   },
-  "seconds": 2.2,
+  "seconds": 2.3,
   "w": 31
  },
  "tree-lombardy-poplar": {
+  "ax": 14,
+  "ay": 53,
   "final": "sprites/tree-lombardy-poplar.png",
   "h": 59,
   "item": "tree-lombardy-poplar",
@@ -863,6 +1045,8 @@
   "ok": true,
   "opaque_frac": 0.4251,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-lombardy-poplar",
    "ok": true,
@@ -874,6 +1058,8 @@
   "w": 25
  },
  "tree-ponderosa-pine": {
+  "ax": 23,
+  "ay": 54,
   "final": "sprites/tree-ponderosa-pine.png",
   "h": 60,
   "item": "tree-ponderosa-pine",
@@ -882,6 +1068,8 @@
   "ok": true,
   "opaque_frac": 0.4319,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-ponderosa-pine",
    "ok": true,
@@ -889,10 +1077,12 @@
    "size": 23533,
    "w": 160
   },
-  "seconds": 2.4,
+  "seconds": 2.5,
   "w": 46
  },
  "tree-quaking-aspen": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-quaking-aspen.png",
   "h": 65,
   "item": "tree-quaking-aspen",
@@ -901,6 +1091,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-quaking-aspen",
    "ok": true,
@@ -912,6 +1104,8 @@
   "w": 41
  },
  "tree-red-cedar": {
+  "ax": 23,
+  "ay": 54,
   "final": "sprites/tree-red-cedar.png",
   "h": 60,
   "item": "tree-red-cedar",
@@ -920,6 +1114,8 @@
   "ok": true,
   "opaque_frac": 0.4319,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-red-cedar",
    "ok": true,
@@ -927,7 +1123,7 @@
    "size": 23487,
    "w": 160
   },
-  "seconds": 2.4,
+  "seconds": 2.6,
   "w": 46
  },
  "tree-round": {
@@ -937,6 +1133,8 @@
   "seconds": 1.9
  },
  "tree-scarlet-oak": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-scarlet-oak.png",
   "h": 65,
   "item": "tree-scarlet-oak",
@@ -945,6 +1143,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-scarlet-oak",
    "ok": true,
@@ -952,10 +1152,12 @@
    "size": 24742,
    "w": 160
   },
-  "seconds": 2.6,
+  "seconds": 2.7,
   "w": 41
  },
  "tree-shade-elm": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-shade-elm.png",
   "h": 65,
   "item": "tree-shade-elm",
@@ -964,6 +1166,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-shade-elm",
    "ok": true,
@@ -971,10 +1175,12 @@
    "size": 24321,
    "w": 160
   },
-  "seconds": 2.4,
+  "seconds": 2.5,
   "w": 41
  },
  "tree-silver-birch": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-silver-birch.png",
   "h": 65,
   "item": "tree-silver-birch",
@@ -983,6 +1189,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-silver-birch",
    "ok": true,
@@ -990,10 +1198,12 @@
    "size": 25014,
    "w": 160
   },
-  "seconds": 2.5,
+  "seconds": 2.4,
   "w": 41
  },
  "tree-sugar-maple": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-sugar-maple.png",
   "h": 65,
   "item": "tree-sugar-maple",
@@ -1002,6 +1212,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-sugar-maple",
    "ok": true,
@@ -1013,6 +1225,8 @@
   "w": 41
  },
  "tree-valley-oak": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-valley-oak.png",
   "h": 65,
   "item": "tree-valley-oak",
@@ -1021,6 +1235,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-valley-oak",
    "ok": true,
@@ -1028,10 +1244,12 @@
    "size": 24309,
    "w": 160
   },
-  "seconds": 2.5,
+  "seconds": 2.6,
   "w": 41
  },
  "tree-weeping-birch": {
+  "ax": 22,
+  "ay": 47,
   "final": "sprites/tree-weeping-birch.png",
   "h": 53,
   "item": "tree-weeping-birch",
@@ -1040,6 +1258,8 @@
   "ok": true,
   "opaque_frac": 0.4243,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-weeping-birch",
    "ok": true,
@@ -1047,10 +1267,12 @@
    "size": 23562,
    "w": 160
   },
-  "seconds": 2.4,
+  "seconds": 2.5,
   "w": 43
  },
  "tree-weeping-willow": {
+  "ax": 22,
+  "ay": 47,
   "final": "sprites/tree-weeping-willow.png",
   "h": 53,
   "item": "tree-weeping-willow",
@@ -1059,6 +1281,8 @@
   "ok": true,
   "opaque_frac": 0.4243,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-weeping-willow",
    "ok": true,
@@ -1070,6 +1294,8 @@
   "w": 43
  },
  "tree-wild-cherry": {
+  "ax": 20,
+  "ay": 59,
   "final": "sprites/tree-wild-cherry.png",
   "h": 65,
   "item": "tree-wild-cherry",
@@ -1078,6 +1304,8 @@
   "ok": true,
   "opaque_frac": 0.5092,
   "raw": {
+   "ax_raw": 80.0,
+   "ay_raw": 121.4,
    "h": 183,
    "item": "tree-wild-cherry",
    "ok": true,
