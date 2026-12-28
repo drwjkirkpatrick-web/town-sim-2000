@@ -13,7 +13,7 @@ export function openOrdinanceWindow(layer, { getState, onChange } = {}) {
   wrap.append(intro, list, summary);
 
   const modal = openModal(layer, {
-    title: 'City Ordinances', content: wrap, className: 'ordinance-dialog', width: 660,
+    title: 'City Ordinances', content: wrap, className: 'ordinance-dialog', width: 660, floating: true,
     footer: button('Done', 'btn90 primary', () => closeModal()),
   });
 

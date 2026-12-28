@@ -74,5 +74,5 @@ export function openGraphsWindow(layer, { getState } = {}) {
     drawGraph(canvas, history, id);
   }
   select(current);
-  return openModal(layer, { title: 'City Graphs', content: wrap, className: 'graphs-dialog', width: 680, footer: button('Done', 'btn90 primary', () => closeModal()) });
+  return openModal(layer, { title: 'City Graphs', content: wrap, className: 'graphs-dialog', width: 680, floating: true, footer: button('Done', 'btn90 primary', () => closeModal()) });
 }

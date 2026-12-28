@@ -36,7 +36,7 @@ export function openSaveWindow(layer, { getState, onLoad, onChanged, storage = g
     content: wrap,
     footer: button('Done', 'btn90 primary', () => closeModal()),
     className: 'save-dialog',
-    width: 640,
+    width: 640, floating: true,
   });
 
   function setStatus(msg, isError = false) {

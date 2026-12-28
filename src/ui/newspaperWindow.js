@@ -67,7 +67,7 @@ export function openNewspaperWindow(layer, { getState, archive = false } = {}) {
   });
 
   const modal = openModal(layer, {
-    title: 'The Town Crier', content: wrap, className: 'newspaper-dialog', width: 760,
+    title: 'The Town Crier', content: wrap, className: 'newspaper-dialog', width: 760, floating: true,
     footer: button('Done', 'btn90 primary', () => closeModal()),
   });
   if (archive) requestAnimationFrame(() => select.focus());

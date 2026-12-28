@@ -10,7 +10,7 @@ export function openQueryCard(layer, { getState, tile, onChange } = {}) {
   if (!current) return null;
   const wrap = el('div', 'query-body');
   const modal = openModal(layer, {
-    title: `Query — ${tile.x}, ${tile.y}`, content: wrap, className: 'query-dialog', width: 470,
+    title: `Query — ${tile.x}, ${tile.y}`, content: wrap, className: 'query-dialog', width: 470, floating: true,
     footer: button('Done', 'btn90 primary', () => closeModal()),
   });
   function row(label, value, cls = '') {

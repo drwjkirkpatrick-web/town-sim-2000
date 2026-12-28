@@ -727,8 +727,8 @@
         2,
         34
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 124/124 incl. 2 window geometry tests; Chromium: two floating windows, drag moved 100px, z-order updated, Escape closed top; docs/qa/prompt-35.png"
     },
     {
       "id": 36,

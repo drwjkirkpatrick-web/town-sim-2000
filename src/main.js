@@ -6,7 +6,7 @@ import { buildToolbar, buildQuickbar, createTooltip, ALL_TOOLS } from './ui/tool
 import { buildHud } from './ui/hud.js';
 import { initTitleScreen } from './ui/title.js';
 import { openNewCityDialog } from './ui/newCityDialog.js';
-import { openModal, closeModal, button } from './ui/modal.js';
+import { openModal, closeModal, closeAllModals, button } from './ui/modal.js';
 import { openSaveWindow } from './ui/saveWindow.js';
 import { openBudgetWindow } from './ui/budgetWindow.js';
 import { openOrdinanceWindow } from './ui/ordinanceWindow.js';
@@ -411,7 +411,7 @@ function refreshUtilities() {
 }
 
 function startCity(next, { loaded = false, source = null } = {}) {
-  closeModal();
+  closeAllModals();
   title.hide();
   titleIsOpen = false;
   applyStateToView(next, { zoom: loaded ? renderer.camera.zoom : 1.05 });
@@ -555,7 +555,7 @@ function openNewCityFlow(fromTitle = false) {
 }
 
 function showTitle() {
-  closeModal();
+  closeAllModals();
   titleIsOpen = true;
   title.show();
   title.refresh(hasSavedCity());
@@ -710,7 +710,7 @@ let lastClockFrame = performance.now();
 function clockLoop(now) {
   const dt = Math.max(0, now - lastClockFrame);
   lastClockFrame = now;
-  if (!titleIsOpen && !document.hidden && !modalLayer.querySelector('.modal-backdrop')) {
+  if (!titleIsOpen && !document.hidden && !modalLayer.querySelector('.modal-backdrop, .floating-window')) {
     const ticks = advanceClock(clock, dt);
     for (let i = 0; i < ticks; i++) {
       state.monthIndex = clock.monthIndex;

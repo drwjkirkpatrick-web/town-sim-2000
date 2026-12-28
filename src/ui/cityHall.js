@@ -34,7 +34,7 @@ export function openCityHall(layer, { getState, onChange } = {}) {
   });
   wrap.append(top, intro, grid);
   return openModal(layer, {
-    title: `City Hall — ${state.name}`, content: wrap, className: 'hall-dialog', width: 620,
+    title: `City Hall — ${state.name}`, content: wrap, className: 'hall-dialog', width: 620, floating: true,
     footer: button('Done', 'btn90 primary', () => closeModal()),
   });
 }

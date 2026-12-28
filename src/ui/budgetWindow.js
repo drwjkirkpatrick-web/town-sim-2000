@@ -23,7 +23,7 @@ export function openBudgetWindow(layer, { getState, onChange } = {}) {
   wrap.append(top, taxRow, ledger, fundingBox, bondsBox, notice);
 
   const modal = openModal(layer, {
-    title: `Budget — ${state0.name}`, content: wrap, className: 'budget-dialog', width: 740,
+    title: `Budget — ${state0.name}`, content: wrap, className: 'budget-dialog', width: 740, floating: true,
     footer: button('Done', 'btn90 primary', () => closeModal()),
   });
 
