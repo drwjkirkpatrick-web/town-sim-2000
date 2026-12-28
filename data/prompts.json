@@ -667,8 +667,8 @@
         5,
         31
       ],
-      "status": "pending",
-      "evidence": null
+      "status": "done",
+      "evidence": "npm test — 118/118 incl. 2 minimap tests; Chromium minimap visible with map, viewport box, layer select, collapse; docs/qa/prompt-32.png"
     },
     {
       "id": 33,

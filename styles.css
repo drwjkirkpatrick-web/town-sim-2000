@@ -562,6 +562,13 @@ button { cursor: pointer; }
 .paper-seal { width: 24px; height: 24px; margin: 6px auto 0; display: grid; place-items: center; border-radius: 50%; border: 2px solid #8e3327; color: #8e3327; font-size: 12px; }
 .paper-footer { margin-top: 8px; padding-top: 4px; border-top: 1px solid #1c1a15; text-align: center; font: 7px var(--font-mono); letter-spacing: .6px; text-transform: uppercase; color: #4a4438; }
 
+/* ---- Minimap extras ---------------------------------------------------- */
+.minimap-collapse { width: 15px; height: 15px; font-size: 12px; line-height: 10px; }
+.minimap-row { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: 4px; }
+.minimap-layer { height: 20px; border: 1px solid #777; background: #f4f1e4; font: 700 9px var(--font-ui); }
+.minimap-hint { font: 8px var(--font-mono); color: #444; }
+.minimap-window { display: flex; flex-direction: column; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; transition-duration: 0.001ms !important; }
 }

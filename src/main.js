@@ -12,6 +12,7 @@ import { openBudgetWindow } from './ui/budgetWindow.js';
 import { openOrdinanceWindow } from './ui/ordinanceWindow.js';
 import { openCityHall } from './ui/cityHall.js';
 import { openNewspaperWindow } from './ui/newspaperWindow.js';
+import { initMinimap } from './ui/minimap.js';
 import { openPlantPicker } from './ui/plantPicker.js';
 import { openRailPicker } from './ui/railPicker.js';
 import { initToolController } from './ui/toolController.js';
@@ -73,6 +74,7 @@ function updateChrome() {
   titleReadout.textContent = `${d.label} · ${state.name} · ${formatMoney(state.money)}`;
   toolbar?.setRCI?.(state.demand);
   hud?.update?.(state);
+  minimap?.update?.();
 }
 
 // ---- Camera controls -------------------------------------------------------
@@ -191,6 +193,8 @@ const hud = buildHud(document.querySelector('#hud'), {
 const clock = createClock(0, 1);
 hud.setSpeed(1);
 uiState.speed = 1;
+const minimap = initMinimap(document.querySelector('#minimap-window'), { getState: () => state, getRenderer: () => renderer });
+setInterval(() => minimap.update(), 250);
 
 function setGameSpeed(speed) {
   const next = setSpeed(clock, speed);
@@ -622,6 +626,7 @@ const handlers = {
   'view-rotate-cw': () => renderer.rotate(1),
   'view-rotate-ccw': () => renderer.rotate(-1),
   'view-center': () => renderer.centerOn(state.terrain.center.x, state.terrain.center.y),
+  'open-minimap': () => { const el = document.querySelector('#minimap-window'); if (minimap.isCollapsed()) minimap.setCollapsed(false); else el.hidden = !el.hidden; },
   'toggle-underground': toggleUnderground,
   'new-city': () => openNewCityFlow(false),
   'quit-title': () => showTitle(),
@@ -738,7 +743,7 @@ updateMenuChecks();
 
 // Debug handle used by screenshots, smoke tests and later prompts.
 window.TownSim = {
-  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
+  renderer, cameraControls, toolController, toolbar, quickbar, hud, clock, minimap, uiState, title, computePower, computeWater, refreshUtilities, runGrowthTick, updatePopulation, monthlyBudget, projectBudget,
   get state() { return state; },
   get terrain() { return state.terrain; },
   selectTool, handleAction, startCity, showTitle, openNewCityFlow, openHelp, setGameSpeed, continueLatest, openSaveFlow, openBudgetFlow, openOrdinanceFlow, openCityHallFlow, openNewspaperFlow, disasterFireFlow, runDisaster, dispatchFlow, toggleNoDisasters, flashLed,
